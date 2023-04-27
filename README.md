@@ -5,12 +5,10 @@
 Python 3+
 
 Package dependencies:
-* *psycopg2*
-* *pandas*
-* *dash* (including *flask*)
-* *folium*
-* *unittest*
+* *pandas* and *psycopg2*
+* *dash* (including *flask*) and *folium*
 * *plotly* (including *matplotlib*)
+* *unittest*
 
 Optional packages:
 - *geopandas* and *shapely* for some map facilities
@@ -75,9 +73,5 @@ bpsi
 * you can open the graphical user interface by running bpsi.gui.main.py and pasting the outputted link in your browser
 * you can collect data statistics and generate visualizations by running files in bpsi.reports
 * you can extend the provided code with your contributions
-
----
-
-Please report any encountered errors and questions to rmch@campus.ul.pt
 
 *Enjoy*

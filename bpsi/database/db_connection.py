@@ -1,25 +1,29 @@
 '''
 @info database connector for query execution
 @author Rui Henriques
-@version 1.0
+@version 1.1
 '''
 
 import psycopg2, pandas.io.sql as psql
 from itertools import zip_longest
+from dotenv import load_dotenv
+from os import environ
+
+load_dotenv("../../.env")
 
 class Database(object):
 
     def __init__(self):
         
         #A: connection details
-        user = 'postgres'
-        password = 'root'
-        host = '127.0.0.1' #localhost
-        port = '5432'
-        database = 'bpsi'
+        user = environ["DB_USER"]
+        password = environ["DB_PASSWORD"]
+        host = environ["DB_HOST"]
+        port = environ["DB_PORT"]
+        database = environ["DB_NAME"]
         
         #B: database connection
-        self.conn = psycopg2.connect(user=user,password=password,host=host,port=port,database=database)
+        self.conn = psycopg2.connect(user=user, password=password, host=host, port=port, database=database)
 
     def __end__(self):
         if(self.conn): self.conn.close()
@@ -30,7 +34,7 @@ class Database(object):
             cursor = self.conn.cursor()
             cursor.execute(query)
             self.conn.commit()
-        except Exception as error : 
+        except Exception as error: 
             print('Error while executing a query to PostgreSQL:', query, '\nError:', error)
             success = False
         finally: 
@@ -44,26 +48,28 @@ class Database(object):
             cursor.execute("select exists(select * from information_schema.tables where table_name='%s')"%tablename)
             exists = cursor.fetchone()[0]
             if exists:
-                success = self.execute_query('DROP TABLE '+tablename)
+                success = self.execute_query('DROP TABLE '+ tablename)
                 if success: print('Drop query successful executed')
                 return success
             else: print('Non-existing table')
-        except Exception as error : 
+        except Exception as error: 
             print('Error while executing a query to PostgreSQL', error)
         return False
         
     def create_table(self, tablename, head_dic):
         print(tablename)
-        createTableQuery = 'CREATE TABLE '+tablename+' ('
-        for key in head_dic: createTableQuery += key+' '+head_dic[key]+','
-        success = self.execute_query(createTableQuery[:-1]+')')
+        create_table_query = 'CREATE TABLE '+ tablename +' ('
+        if head_dic != {}:
+            for key in head_dic: create_table_query += key + ' ' + head_dic[key] + ','
+            create_table_query = create_table_query[:-1]
+        success = self.execute_query(create_table_query + ')')
         if success: print('Create query successful executed')
         return success
     
     def get_table(self, tablename, columns=None, where=None):
-        cols = "*" if columns==None else "("+','.join(columns)+")"
-        query = "SELECT "+cols+" FROM "+tablename
-        if where is not None: query=query+" "+where
+        cols = "*" if columns == None else "(" + ','.join(columns) + ")"
+        query = "SELECT " + cols + " FROM " + tablename
+        if where is not None: query = query + " " + where
         return psql.read_sql(query, self.conn)
 
     def get_table_from_query(self, query):
@@ -80,12 +86,12 @@ class Database(object):
     def populate_from_df(self, tablename, head_dic, df):
         N = 100000
         for i in range(int(len(df)/N)+1):
-            insertTableQuery = 'INSERT INTO '+tablename+' ('+','.join(list(head_dic))+')\nVALUES\n'
+            insertTableQuery = 'INSERT INTO '+ tablename + ' (' + ','.join(list(head_dic)) + ')\nVALUES\n'
             insertTableQuery = insertTableQuery.replace('(id,','(')
-            for j in range(i*N,min(len(df),(i+1)*N)):
+            for j in range(i*N, min(len(df), (i+1)*N)):
                 row = df.iloc[[j]].values[0]
                 row = [str(entry) for entry in row]
-                values = '(\''+'\',\''.join(row)+'\'),\n'
+                values = '(\'' + '\',\''.join(row)+'\'),\n'
                 insertTableQuery += values.replace('\'nan\'','null').replace('.0\'','\'')
             success = self.execute_query(insertTableQuery[:-2]+';')
             if not(success): return success
@@ -96,13 +102,13 @@ class Database(object):
         N = 100000
         next(data_reader)
         for next_n_lines in zip_longest(*[data_reader] * N):
-            insertTableQuery = 'INSERT INTO '+tablename+' ('+','.join(list(head_dic))+')\nVALUES\n'
+            insertTableQuery = 'INSERT INTO ' + tablename+' (' + ','.join(list(head_dic)) + ')\nVALUES\n'
             insertTableQuery = insertTableQuery.replace('(id,','(')
             for row in next_n_lines:
                 if row is None : break
-                values = '(\''+('\',\''.join(row))+'\'),\n'
+                values = '(\''+('\',\''.join(row)) + '\'),\n'
                 insertTableQuery += values.replace('\'\'','null').replace('\'None\'','null').replace(';',',')
-            success = self.execute_query(insertTableQuery[:-2]+';')
+            success = self.execute_query(insertTableQuery[:-2] + ';')
             if not(success): return success
         print('Populate queries executed successfully')
         return True     
@@ -114,4 +120,5 @@ class Database(object):
 
 if __name__ == '__main__':
     db_psi = Database()
+    db_psi.create_table('ola', {})
     db_psi.remove_table('ola')

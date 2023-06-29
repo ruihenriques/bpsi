@@ -23,6 +23,7 @@ You can install them by:
     $ conda create --name bpsienv
     $ activate bpsienv
     $ conda install -n bpsienv requirements.txt
+    $ (???)
     $ deactivate
     ```
     
@@ -31,6 +32,7 @@ You can install them by:
     $ python -m venv bpsienv
     $ source bpsienv/bin/activate
     $ pip install -r requirements.txt
+    $ pip install -e .
     $ deactivate
     ```
 

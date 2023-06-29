@@ -8,9 +8,7 @@
 import csv, unidecode
 from bpsi.database.db_manager import DataManager
 
-year = 2016
 path = '../../data/Prescricao_Dispensa/'
-tables = ["prescription_"+str(year),"drug_box_"+str(year),"users_"+str(year)]
 
 heads = [{
     'id':'serial primary key',
@@ -110,8 +108,9 @@ class PrescriptionDataManager(DataManager):
         return row[1][:-3]+","+row[2][:-3]+","+spec+","+self.process_drug(row[9])+","+demographics+","+box+","+quantities_price
 
 if __name__ == '__main__':
-    presc_data_manager = PrescriptionDataManager()
-    presc_data_manager.repopulate_database()
-    #presc_data_manager.db.execute_query("UPDATE drug_box SET box_id=347 WHERE box_id=2 and drug='Triazolam'")
-    
-    
+    min_year, max_year = 2016, 2019
+    for year in range(min_year, max_year+1):
+        tables = ["prescription_"+str(year),"drug_box_"+str(year),"users_"+str(year)]
+        presc_data_manager = PrescriptionDataManager()
+        presc_data_manager.repopulate_database()
+        #presc_data_manager.db.execute_query("UPDATE drug_box SET box_id=347 WHERE box_id=2 and drug='Triazolam'")

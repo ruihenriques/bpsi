@@ -48,5 +48,8 @@ package.nls.*.json
 l10n/
 # virtual environment
 env/
+bpsi.egg-info/
 # thesis data
 data/
+# environment data
+.env

@@ -5,7 +5,6 @@
 @version 1.0
 '''
 
-import csv, unidecode
 from bpsi.database.db_manager import DataManager
 
 heads = {
@@ -21,14 +20,14 @@ heads = {
 class DosageDataManager(DataManager):
 
     def __init__(self):
-        DataManager.__init__(self,['drug_box_'+str(y)+'_full' for y in range(2016,2020)],[heads,heads,heads,heads])
+        DataManager.__init__(self,['drug_box_' + str(y) for y in range(2016,2020)], [heads, heads, heads, heads])
         
     def transform_data(self):
         outfiles = []
         for year in range(2016,2020):
             tablename = 'drug_box_'+str(year)
             df = self.db.get_table(tablename)
-            outfile = '../../data/temp_'+tablename+"_full.csv" 
+            outfile = '../../data/temp_'+tablename+".csv" 
             with open(outfile, 'w') as f:
                 f.write(','.join(self.heads[1].keys())+'\n')
                 for __, row in df.iterrows():

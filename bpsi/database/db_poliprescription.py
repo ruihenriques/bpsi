@@ -37,6 +37,7 @@ class PoliPrescriptionDataManager(DataManager):
             data = data[data.value >= n]
             data[['drug_class']]=drug_class
             dfs.append(data)
+        print(dfs)
         df = pd.concat(dfs)
         df.rename(columns={'value':'count'}, inplace=True)
         print(df)

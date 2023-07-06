@@ -109,7 +109,7 @@ class PrescriptionDataManager(DataManager):
 
 if __name__ == '__main__':
     min_year, max_year = 2016, 2019
-    for year in range(min_year, max_year+1):
+    for year in range(min_year, max_year + 1):
         tables = ["prescription_"+str(year),"drug_box_"+str(year),"users_"+str(year)]
         presc_data_manager = PrescriptionDataManager()
         presc_data_manager.repopulate_database()

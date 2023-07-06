@@ -21,8 +21,8 @@ def get_prescription_data(db_psi, groupby, criteria, granularity,
     if idate is not None:
         if idate.year==fdate.year: mfilter = "year="+str(idate.year)
         else: mfilter = "year>="+str(idate.year)+" and year<="+str(fdate.year)
-    if mfilter: mfilter += " and "
-    mfilter += "locations_nuts.nivel1 = 'continente'"
+    #if mfilter: mfilter += " and "
+    # mfilter += "locations_nuts.nivel1 = 'continente'"
     if municipality is not None:
         if mfilter: mfilter += " and "
         mfilter += "locations_nuts.municipality in ("+str(municipality)[1:-1]+")"
@@ -51,7 +51,7 @@ def get_prescription_data(db_psi, groupby, criteria, granularity,
     
     '''B: JOIN, CRITERIA and GROUP BY'''
     mjoin += "inner join users on prescription.user_id = users.user_id "
-    mjoin += "inner join locations_nuts on users.municipality = locations_nuts.municipality "
+    # mjoin += "inner join locations_nuts on users.municipality = locations_nuts.municipality "
     if poli: #and ('drug' in groupby or 'specialty' in groupby):
         mjoin += "inner join prescription_ryear on prescription.presc_id = prescription_ryear.presc_id "
     #if district is not None or 'district' in groupby or municipality is not None or 'municipality' in groupby or 'nuts' in groupby or 'nuts1' in groupby: 
@@ -111,7 +111,7 @@ def get_prescription_data(db_psi, groupby, criteria, granularity,
             iquery = iquery.replace('poliprescription.drug','prescription_'+str(year)+'.drug').replace('prescription_'+str(year)+'.drug_class','poliprescription.drug_class')
             if 'drug' in groupby or 'specialty' in groupby or 'drug_class' in groupby: 
                 iquery = iquery.replace('poliprescription.specialty','prescription_'+str(year)+'.specialty')
-        iquery = iquery.replace("users.municipality","users.estimated_municipality").replace("users","users_"+str(year)+'_municipality_unique')
+        iquery = iquery.replace("users.municipality","users.estimated_municipality").replace("users","users_"+str(year))
         iquery = iquery.replace("poliprescription.box_id","prescription_"+str(year)+".box_id")
         print(iquery)
         idf = db_psi.get_table_from_query(iquery)

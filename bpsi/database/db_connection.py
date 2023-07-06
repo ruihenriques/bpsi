@@ -9,7 +9,8 @@ from itertools import zip_longest
 from dotenv import load_dotenv
 from os import environ
 
-load_dotenv("../../.env")
+# Run this from root folder
+load_dotenv("/home/funky/tese/.env")
 
 class Database(object):
 

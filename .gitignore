@@ -53,3 +53,5 @@ bpsi.egg-info/
 data/
 # environment data
 .env
+# extra stuff
+stuff/

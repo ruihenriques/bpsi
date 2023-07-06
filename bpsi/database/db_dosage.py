@@ -7,6 +7,8 @@
 
 from bpsi.database.db_manager import DataManager
 
+min_year, max_year = 2016, 2019
+
 heads = {
     'box_id':'integer',
     'drug':'varchar(32)',
@@ -20,11 +22,11 @@ heads = {
 class DosageDataManager(DataManager):
 
     def __init__(self):
-        DataManager.__init__(self,['drug_box_' + str(y) for y in range(2016,2020)], [heads, heads, heads, heads])
+        DataManager.__init__(self,['drug_box_' + str(y) for y in range(min_year, max_year + 1)], [heads, heads, heads, heads])
         
     def transform_data(self):
         outfiles = []
-        for year in range(2016,2020):
+        for year in range(min_year, max_year + 1):
             tablename = 'drug_box_'+str(year)
             df = self.db.get_table(tablename)
             outfile = '../../data/temp_'+tablename+".csv" 

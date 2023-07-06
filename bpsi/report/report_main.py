@@ -19,7 +19,7 @@ def figures_to_html(figs, filename="dashboard", maps=False):
 if __name__ == '__main__':
     
     from bpsi.report.epidemiology import c01_drugs_major, c02_demography, c03_geography, c04_specialty, c05_hospitalizations, c06_economic
-    figures_to_html(c01_drugs_major.get_figures(),filename="data/v1_01_drugs_major")
+    #figures_to_html(c01_drugs_major.get_figures(),filename="data/v1_01_drugs_major")
     #figures_to_html(c02_demography.get_figures(),filename="data/v1_02_demography")
     #figures_to_html(c03_geography.get_figures(),filename="data/v1_03_geography")
     #figures_to_html(c04_specialty.get_figures(),filename="data/v1_04_specialty")
@@ -28,7 +28,7 @@ if __name__ == '__main__':
     
     from bpsi.report.malprescription import c00_poliprescription, c02_drugs_pop, c03_economic_pop, c04_demography_pop
     from bpsi.report.malprescription import c05_geography_pop, c06_specialty_pop, c07_hospitalizations_pop 
-    #figures_to_html(c00_poliprescription.get_figures(),filename="data/v2_00_poliprescription")
+    figures_to_html(c00_poliprescription.get_figures(),filename="data/v2_00_poliprescription")
     #figures_to_html(c02_drugs_pop.get_figures(),filename="data/v2_02_drugs_pop")
     #figures_to_html(c03_economic_pop.get_figures(),filename="data/v2_03_economic_pop")
     #figures_to_html(c04_demography_pop.get_figures(),filename="data/v2_04_demography_pop")

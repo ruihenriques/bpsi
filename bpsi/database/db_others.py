@@ -9,7 +9,7 @@ import csv, unidecode
 from bpsi.database.db_manager import DataManager
 
 path_zone, path_drug = '../../data/Zonamento/', '../../data/Dominio/'
-tables = ["locations", "municipality_density", "district_density", "drug_class", "specialty_group", "municipality_economy","nuts", "all_density", "drug_box_full"]
+tables = ["locations", "municipality_density", "district_density", "drug_class", "specialty_group", "municipality_economy", "locations_nuts", "municipality_population", "drug_box"]
 heads = [{
     'id':'serial primary key',
     'municipality':'varchar(32)',

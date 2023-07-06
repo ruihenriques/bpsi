@@ -9,10 +9,8 @@ import csv, unidecode
 from bpsi.database.db_connection import Database
 from bpsi.database.db_manager import DataManager
 
-year = 2016
 path = '../../data/'
 types = {'URGencia':'URG','INTernamento':'INT','CONsulta':'CON','CuidadosSaudePrimarios':'CSP'}
-tables = ["records_"+itype.lower()+"_"+str(year) for itype in types.values()]
 head = {
     'id':'serial primary key',
     'user_id':'varchar(32)', 
@@ -46,7 +44,7 @@ class RecordDataManager(DataManager):
                     if itype.startswith('INT'): break
                     #break
                 #break
-            print("preprocessed:"+outfile);
+            print("preprocessed:"+outfile)
             outfiles.append(outfile)
         print()
         return outfiles
@@ -58,7 +56,9 @@ def create_locals_db():
     db.execute_query("create table locals as ("+query+")")
 
 if __name__ == '__main__':
-    record_data_manager = RecordDataManager()
-    record_data_manager.repopulate_database()
-    #create_locals_db()
-    
+    min_year, max_year = 2016, 2019
+    for year in range(min_year, max_year + 1):
+        tables = ["records_"+itype.lower()+"_"+str(year) for itype in types.values()]
+        record_data_manager = RecordDataManager()
+        record_data_manager.repopulate_database()
+        #create_locals_db()

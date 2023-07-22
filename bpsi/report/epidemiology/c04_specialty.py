@@ -15,7 +15,7 @@ idate, fdate, district = datetime(2018,1,1), datetime(2019,12,31), None
 
 def double_pie_chart_spec():
     result = []
-    pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+    pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
     for criterion in ['ddds_taken','#prescriptions']: #"#users"
         data = query_prescription.get_prescription_data(db, groupby=["drug_class","specialty_group"], criteria=criterion, 
                                                         granularity="overall", idate=idate, fdate=fdate, district=district)
@@ -32,7 +32,7 @@ def double_pie_chart_spec():
 
 def class_spec_bar():
     result = []
-    pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+    pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
     for criterion in ['ddds_taken','#prescriptions']: #"#users"
         fname = '2_barspec_'+criterion
         data = query_prescription.get_prescription_data(db, groupby=["specialty","drug_class"], criteria=criterion, granularity="overall", idate=idate, fdate=fdate, district=district)
@@ -48,7 +48,7 @@ def class_spec_bar():
 
 def spec_drug_distribution():
     result = []
-    pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+    pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
     for dclass in ['antidepressivo','antipsicotico','benzodiazepina']:#None
         drugclass = None if dclass is None else [dclass]
         for criterion in ['ddds_taken','#prescriptions']: #"#users"

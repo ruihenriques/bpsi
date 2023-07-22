@@ -78,7 +78,7 @@ def dhd_histo():
                                                      drug_class=None, idate=idate, fdate=fdate, district=district)
     data = pd.merge(data, data2, on="presc_id")
     print(data)
-    pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]                   
+    pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]                   
     data[['value']]=(data[['value']]*1000)/(365.0*pop)
     print(data)
     print(data)

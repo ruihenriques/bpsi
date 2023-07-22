@@ -35,7 +35,7 @@ def class_spec_bar():
         #data["specialty"].replace({"-1": "NA"}, inplace=True)
         print(data)
         if criterion.startswith("ddds"):
-            pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+            pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
             data[['value']]=(data[['value']]*1000)/(365.0*pop)
         fig = plot_utils.get_bar_chart(data, primary="specialty_group", secondary="type", stacked=False)
         fig.update_layout(barmode='group',xaxis={'categoryorder':'total descending'})

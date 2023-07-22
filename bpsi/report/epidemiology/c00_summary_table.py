@@ -29,11 +29,11 @@ def summary_table(criteria):
                 if "ddds" in criterion:
                     
                     for i, row in data.iterrows():
-                        if group==None: pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+                        if group==None: pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
                         else:
                             if group=='nuts':
                                 mwhere = 'where name = \''+row['population']+'\' and category=\'nuts ii\''
-                                pop = db.get_table('all_density', None, mwhere)['total'][0]
+                                pop = db.get_table('municipality_population', None, mwhere)['total'][0]
                             elif group=='district': 
                                 #print(row['population'])
                                 rows = db.get_table('district_density', None, 'where name = \''+row['population']+'\'')['population']
@@ -43,7 +43,7 @@ def summary_table(criteria):
                                 dic = {'F':'feminino','M':'masculino','[+80]':'yp80'}
                                 if '-' in row['population']: column = 'y'+row['population'][1:-1].replace('-','_')
                                 elif row['population'] in dic: column = dic[row['population']]
-                                pop = pop = db.get_table('all_density', None, 'where name = \'continente\'')[column][0]
+                                pop = pop = db.get_table('municipality_population', None, 'where name = \'continente\'')[column][0]
                          
                         #print(row['population'],pop)
                         data.at[i,'value'] = (row['value']*1000)/(365.0*pop)

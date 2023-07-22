@@ -22,7 +22,7 @@ def double_pie_chart_demographic():
                                                             idate=idate, fdate=fdate, drug_class=drugclass,district=district,poli=True)
             data.replace("[+80]","[80+]",inplace=True)
             if criterion.startswith("ddds"):
-                pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+                pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
                 data[['value']]=(data[['value']]*1000)/(365.0*pop)
             data['gender'] = pd.Categorical(data['gender'], ['F','M'])
             print(data)
@@ -39,7 +39,7 @@ def drug_gender_age_bar():
             data = query_prescription.get_prescription_data(db, groupby=["drug","gender","age"], criteria=criterion, granularity="overall", 
                                                             drug_class=drugclass, idate=idate, fdate=fdate,district=district,poli=True)
             if criterion.startswith("ddds"):
-                pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+                pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
                 data[['value']]=(data[['value']]*1000)/(365.0*pop)
             print(data)
             fig = plot_utils.get_bar_chart(data, primary="drug", secondary="gender", horizontal=False)
@@ -56,7 +56,7 @@ def age_class_drug_bar():
                                                         idate=idate, fdate=fdate,district=district,poli=True)
         data.replace("[+80]","[80+]",inplace=True)
         if criterion.startswith("ddds"):
-            pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+            pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
             data[['value']]=(data[['value']]*1000)/(365.0*pop)
         print(data)
         fig = plot_utils.get_bar_chart(data, primary="age", secondary="type")

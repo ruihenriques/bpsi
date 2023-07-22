@@ -16,7 +16,7 @@ idate, fdate, district = datetime(2016,1,1), datetime(2019,12,31), None
 
 def drugs_per_year():
     result = []
-    pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+    pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
     for criteria in [["#users"]]:#['ddds_taken'],["#prescriptions"],["#boxes"],["sales","copayment"]]:
         dataresult = []
         for criterion in criteria:
@@ -40,7 +40,7 @@ def drugs_per_year():
 def drugs_per_class_bar():
     result = []
     criteria = ["#prescriptions"]#"ddds_taken","#users"
-    pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+    pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
     for dclass in ['antidepressivo','antipsicotico','benzodiazepina']:
         for criterion in criteria: #prescription in [False]:#,True]:
             data = query_prescription.get_prescription_data(db, groupby=["drug"], criteria=criterion, granularity="annual", idate=idate, fdate=fdate, drug_class=[dclass], district=district)

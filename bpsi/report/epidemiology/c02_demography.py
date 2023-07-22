@@ -37,7 +37,7 @@ def drug_gender_bar():
             if 'ddds' in criterion:
                 for i, row in data.iterrows():
                     column = dic[row['gender']]
-                    pop = pop = db.get_table('all_density', None, 'where name = \'continente\'')[column][0]
+                    pop = pop = db.get_table('municipality_population', None, 'where name = \'continente\'')[column][0]
                     data.at[i,'value'] = ((row['value']*1000)/(365.0*pop))/2
             print(data)
             fig = plot_utils.get_bar_chart(data, primary="drug", secondary="gender", horizontal=False)
@@ -55,7 +55,7 @@ def age_class_drug_bar():
                 dic = {'[+80]':'yp80'}
                 if '-' in row['age']: column = 'y'+row['age'][1:-1].replace('-','_')
                 elif row['age'] in dic: column = dic[row['age']]
-                pop = pop = db.get_table('all_density', None, 'where name = \'continente\'')[column][0]
+                pop = pop = db.get_table('municipality_population', None, 'where name = \'continente\'')[column][0]
                 data.at[i,'value'] = (row['value']*1000)/(365.0*pop)
         print(data)
         fig = plot_utils.get_bar_chart(data, primary="age", secondary="type")

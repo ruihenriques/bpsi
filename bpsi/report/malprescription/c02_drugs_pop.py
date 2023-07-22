@@ -26,7 +26,7 @@ def drugs_per_year():
             data[['criterion']]="total" if criterion=="sales" else ("copay" if criterion=="copayment" else criterion)
             
             if criterion.startswith("ddds"):
-                pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+                pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
                 data[['value']]=(data[['value']]*1000)/(365.0*pop)
                 
             dataresult.append(data)
@@ -48,7 +48,7 @@ def drugs_per_class_bar():
                                                             idate=idate, fdate=fdate, drug_class=[dclass], district=district, poli=True)
             data['year'] = data['year'].astype(str)
             if criterion.startswith("ddds"):
-                pop = db.get_table('all_density', None, 'where name = \'continente\'')['total'][0]
+                pop = db.get_table('municipality_population', None, 'where name = \'continente\'')['total'][0]
                 data[['value']]=(data[['value']]*1000)/(365.0*pop)
             fig = plot_utils.get_bar_chart(data, primary='drug',secondary="year")
             fig.update_layout(barmode='group',xaxis={'categoryorder':'total descending'})

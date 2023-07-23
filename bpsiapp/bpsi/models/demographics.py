@@ -57,9 +57,6 @@ class Nuts2(models.Model):
 
     class Meta:
         ordering = ("name",)
-
-    def __str__(self):
-        return self.name
     
 class Nuts1(models.Model):
     name = models.CharField(max_length=30, primary_key=True)
@@ -76,6 +73,3 @@ class Nuts1(models.Model):
 
     class Meta:
         ordering = ("name",)
-
-    def __str__(self):
-        return self.name

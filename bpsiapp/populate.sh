@@ -1,1 +1,3 @@
 python manage.py populate_demographics
+python manage.py populate_med_specialties
+python manage.py populate_drugs

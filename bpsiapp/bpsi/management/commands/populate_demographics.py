@@ -31,7 +31,7 @@ class Command(BaseCommand):
             if nuts2 not in content["NUTS II"]:
                 content["NUTS II"][nuts2] = [nuts1]
 
-    def process_pop(self, content, file):
+    def process_demographics(self, content, file):
         reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter="\t")
         next(reader)
         next(reader)
@@ -39,7 +39,6 @@ class Command(BaseCommand):
             if row[0] == "Município":
                 row[1] = self.check_municipality_name(row[1])
             content[row[0]][row[1]] += [row[2:]]
-            print(content)
             # TODO: GET NEW POPULATION DATA, THE CURRENT DATA HAS OUT-OF-DATE REGIONS
                     
     def insert_data(self, content):
@@ -55,5 +54,5 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         content = {"Município": {}, "NUTS III": {}, "NUTS II": {}}
         self.process_nuts(content, path + "nuts.csv")
-        # self.process_pop(content, path + "pop.csv")
+        # self.process_demographics(content, path + "pop.csv")
         self.insert_data(content)

@@ -56,4 +56,5 @@ data/
 .env
 # extra stuff
 stuff/
-migrations/
+bpsiapp/bpsi/migrations/*
+!bpsiapp/bpsi/migrations/prescription_drug_migration.py

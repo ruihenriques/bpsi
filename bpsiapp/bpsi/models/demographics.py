@@ -33,13 +33,7 @@ class Nuts3(models.Model):
 
 class Nuts2(models.Model):
     name = models.CharField(max_length=30, primary_key=True)
-    nuts1 = models.ForeignKey("Nuts1", on_delete=models.CASCADE)
-
-    class Meta:
-        ordering = ("name",)
-    
-class Nuts1(models.Model):
-    name = models.CharField(max_length=30, primary_key=True)
+    nuts1 = models.CharField(max_length=30)
 
     class Meta:
         ordering = ("name",)

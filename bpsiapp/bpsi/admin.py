@@ -1,7 +1,20 @@
 from django.contrib import admin
 from .models import *
 
-admin.site.register(Nuts1)
-admin.site.register(Nuts2)
-admin.site.register(Nuts3)
+admin.site.register(MedicalSpecialty)
+admin.site.register(MedicalSpecialtyGroup)
+
 admin.site.register(Municipality)
+admin.site.register(Nuts3)
+admin.site.register(Nuts2)
+
+admin.site.register(User)
+
+admin.site.register(Location)
+
+admin.site.register(Drug)
+admin.site.register(DrugSubtype)
+admin.site.register(DrugBox)
+
+admin.site.register(Prescription)
+admin.site.register(PrescriptionDrug)

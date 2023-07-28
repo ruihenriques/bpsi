@@ -16,12 +16,11 @@ class Command(BaseCommand):
             content[1].append((spec_group, spec_major))
 
     def insert_data(self, content):
-        all_spec_groups = {}
         with transaction.atomic():
             for spec_group, spec_major in content[1]:
-                all_spec_groups[spec_group] = MedicalSpecialtyGroup.objects.get_or_create(name=spec_group, spec_major=spec_major)[0]
+                MedicalSpecialtyGroup.objects.get_or_create(name=spec_group, spec_major=spec_major)
             for spec, spec_group in content[0]:
-                MedicalSpecialty.objects.get_or_create(name=spec, spec_group=all_spec_groups[spec_group])[0]
+                MedicalSpecialty.objects.get_or_create(name=spec, spec_group_id=spec_group)
         
     def handle(self, *args, **options):
         content = [[], []]

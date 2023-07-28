@@ -42,14 +42,13 @@ class Command(BaseCommand):
             # TODO: GET NEW POPULATION DATA, THE CURRENT DATA HAS OUT-OF-DATE REGIONS
                     
     def insert_data(self, content):
-        all_nuts2, all_nuts3 = {}, {}
         with transaction.atomic():
             for nuts2, info in content["NUTS II"].items():
-                all_nuts2[nuts2] = Nuts2.objects.get_or_create(name=nuts2, nuts1=info[0])[0]
+                Nuts2.objects.get_or_create(name=nuts2, nuts1=info[0])
             for nuts3, info in content["NUTS III"].items():
-                all_nuts3[nuts3] = Nuts3.objects.get_or_create(name=nuts3, nuts2=all_nuts2[info[0]])[0]
+                Nuts3.objects.get_or_create(name=nuts3, nuts2_id=info[0])
             for municipality, info in content["Município"].items():
-                Municipality.objects.get_or_create(name=municipality, district=info[0], nuts3=all_nuts3[info[1]])
+                Municipality.objects.get_or_create(name=municipality, district=info[0], nuts3_id=info[1])
         
     def handle(self, *args, **options):
         content = {"Município": {}, "NUTS III": {}, "NUTS II": {}}

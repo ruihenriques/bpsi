@@ -22,7 +22,7 @@ class DrugBox(models.Model):
     mode = models.CharField(max_length=75)
     box = models.CharField(max_length=40)
     dosage_per_unit = models.CharField(max_length=20)
-    total_dosage = models.DecimalField(max_digits=5, decimal_places=2) # Dosage in grams
+    total_dosage = models.DecimalField(max_digits=5, decimal_places=3) # Dosage in grams
     ddds_per_box = models.DecimalField(max_digits=5, decimal_places=2) # Might transform into a derived field
 
     class Meta:

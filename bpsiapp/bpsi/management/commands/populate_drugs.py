@@ -18,6 +18,7 @@ class Command(BaseCommand):
             drug = self.check_drug_name(drug)
             if drug == "Pirlindol":
                 atc_code = "N06AX"
+            atc_code = atc_code.strip()
             drug_boxes.append([drug, mode, box, dosage_per_unit, total_dosage, ddds_package])
             if drug not in drugs:
                 drugs[drug] = [atc_code, ddd]
@@ -31,21 +32,20 @@ class Command(BaseCommand):
                 continue
             drug, type, subtype = self.check_drug_name(drug), type.title(), subtype.title() if type != "benzodiazepina" else "Benzodiazepina"
             try:
-                drugs[drug] += [subtype, note]
+                drugs[drug] = [subtype, note] + drugs[drug]
             except KeyError:
                 drugs[drug] = [subtype, note]
             if subtype not in drug_types:
                 drug_types[subtype] = type
 
     def insert_data(self, drug_boxes, drugs, drug_types):
-        all_subtypes, all_drugs = {}, {}
         with transaction.atomic():
             for subtype, type in drug_types.items():
-                all_subtypes[subtype] = DrugSubtype.objects.get_or_create(name=subtype, drug_type=type)[0]
+                DrugSubtype.objects.get_or_create(name=subtype, drug_type=type)
             for drug, info in drugs.items():
-                all_drugs[drug] = Drug.objects.get_or_create(name=drug, atc_code=info[0], drug_subtype=all_subtypes[info[2]], notes=info[3], ddd=info[1])[0]
+                Drug.objects.get_or_create(name=drug, atc_code=info[2], drug_subtype_id=info[0], notes=info[1], ddd=info[3])
             for drug_box in drug_boxes:
-                DrugBox.objects.get_or_create(drug=all_drugs[drug_box[0]], mode=drug_box[1], box=drug_box[2], dosage_per_unit=drug_box[3], total_dosage=drug_box[4], ddds_per_box=drug_box[5])
+                DrugBox.objects.get_or_create(drug_id=drug_box[0], mode=drug_box[1], box=drug_box[2], dosage_per_unit=drug_box[3], total_dosage=drug_box[4], ddds_per_box=drug_box[5])
         
     def handle(self, *args, **options):
         drug_boxes, drugs, drug_types = [], {}, {}

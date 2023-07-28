@@ -4,6 +4,11 @@ from django.db import transaction
 from django.core.management.base import BaseCommand
 
 path = "/home/funky/tese/data/Zonamento/"
+correct_municipality_names = {
+    "Castanheira de Pêra": "Castanheira de Pera",
+    "Vila da Praia da Vitória": "Praia da Vitória",
+    "Mêda": "Meda"
+}
 
 class Command(BaseCommand):
 
@@ -11,10 +16,10 @@ class Command(BaseCommand):
         return name if name[0].isupper() else name.capitalize()
 
     def check_municipality_name(self, name):
-        if name == "Castanheira de Pêra":
-            return "Castanheira de Pera"
-        elif name == "Vila da Praia da Vitória":
-            return "Praia da Vitória"
+        try:
+            return correct_municipality_names[name]
+        except KeyError:
+            pass
         split_name = name.split()[0]
         if split_name in ("Lagoa", "Calheta"):
             return split_name

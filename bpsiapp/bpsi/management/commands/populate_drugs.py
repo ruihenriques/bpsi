@@ -16,9 +16,7 @@ class Command(BaseCommand):
         for row in reader:
             (drug, mode, box, dosage_per_unit, total_dosage, atc_code, ddd, ddds_package) = row
             drug = self.check_drug_name(drug)
-            if drug == "Pirlindol":
-                atc_code = "N06AX"
-            atc_code = atc_code.strip()
+            atc_code = "N06AX" if drug == "Pirlindol" else atc_code.strip()
             drug_boxes.append([drug, mode, box, dosage_per_unit, total_dosage, ddds_package])
             if drug not in drugs:
                 drugs[drug] = [atc_code, ddd]
@@ -29,7 +27,7 @@ class Command(BaseCommand):
         for row in reader:
             (drug, type, subtype, note) = row
             if drug.startswith("Clorodiazepóxido + Brometo"):
-                continue
+                continue # No information about this drug
             drug, type, subtype = self.check_drug_name(drug), type.title(), subtype.title() if type != "benzodiazepina" else "Benzodiazepina"
             try:
                 drugs[drug] = [subtype, note] + drugs[drug]
@@ -52,3 +50,4 @@ class Command(BaseCommand):
         self.process_drug_boxes(drug_boxes, drugs, path + "ddds.txt")
         self.process_drug_types(drugs, drug_types, path + "drug_class.txt")
         self.insert_data(drug_boxes, drugs, drug_types)
+        print(drugs.keys())

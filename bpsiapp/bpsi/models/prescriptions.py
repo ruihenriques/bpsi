@@ -9,8 +9,8 @@ class Prescription(models.Model):
     med_specialty = models.ForeignKey("MedicalSpecialty", on_delete=models.CASCADE)
     prescribed_qty = models.IntegerField()
     dispensed_qty = models.IntegerField()
-    regular_price = models.DecimalField(max_digits=5, decimal_places=2,null=True)
-    copayment = models.DecimalField(max_digits=5, decimal_places=2, null=True)
+    regular_price = models.DecimalField(max_digits=7, decimal_places=2,null=True)
+    copayment = models.DecimalField(max_digits=7, decimal_places=2, null=True)
 
     class Meta:
         ordering = ("user", "week", "year")

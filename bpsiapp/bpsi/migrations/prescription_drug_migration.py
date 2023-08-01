@@ -16,4 +16,11 @@ class Migration(migrations.Migration):
                 REFERENCES bpsi_drugbox (drug_id, mode, box, dosage_per_unit)
                 ON DELETE CASCADE;
         """),
+        migrations.RunSQL("""
+            ALTER TABLE bpsi_location
+                ADD CONSTRAINT location_fkey
+                FOREIGN KEY (municipality, district)
+                REFERENCES bpsi_municipality (name, district)
+                ON DELETE CASCADE;
+        """),
     ]

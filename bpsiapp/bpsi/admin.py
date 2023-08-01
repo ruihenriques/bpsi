@@ -8,8 +8,6 @@ admin.site.register(Municipality)
 admin.site.register(Nuts3)
 admin.site.register(Nuts2)
 
-admin.site.register(User)
-
 admin.site.register(Location)
 
 admin.site.register(Drug)

@@ -16,6 +16,8 @@ class Command(BaseCommand):
         return name if name[0].isupper() else name.capitalize()
 
     def check_municipality_name(self, name):
+        if "None" in name:
+            return None
         try:
             return correct_municipality_names[name]
         except KeyError:
@@ -28,13 +30,17 @@ class Command(BaseCommand):
     def process_nuts(self, content, file):
         reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter=",")
         next(reader)
+        districts = set()
         for row in reader:
             (nuts1, nuts2, nuts3, district, municipality) = row
-            nuts1, nuts2, municipality = self.check_nuts_name(nuts1), self.check_nuts_name(nuts2), self.check_municipality_name(municipality)
+            districts.add(district)
+            nuts1, nuts2 = self.check_nuts_name(nuts1), self.check_nuts_name(nuts2)
             content["Município"][municipality] = [district, nuts3]
             content["NUTS III"][nuts3] = [nuts2]
             if nuts2 not in content["NUTS II"]:
                 content["NUTS II"][nuts2] = [nuts1]
+        for district in districts:
+            content["Município"]["None" + district] = [district, None]
 
     def process_demographics(self, content, file):
         reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter="\t")
@@ -47,13 +53,17 @@ class Command(BaseCommand):
             # TODO: GET NEW POPULATION DATA, THE CURRENT DATA HAS OUT-OF-DATE REGIONS
                     
     def insert_data(self, content):
+        nuts2_objects, nuts3_objects, municipality_objects = [], [], []
         with transaction.atomic():
             for nuts2, info in content["NUTS II"].items():
-                Nuts2.objects.get_or_create(name=nuts2, nuts1=info[0])
+                nuts2_objects.append(Nuts2(name=nuts2, nuts1=info[0]))
+            Nuts2.objects.bulk_create(nuts2_objects)
             for nuts3, info in content["NUTS III"].items():
-                Nuts3.objects.get_or_create(name=nuts3, nuts2_id=info[0])
+                nuts3_objects.append(Nuts3(name=nuts3, nuts2_id=info[0]))
+            Nuts3.objects.bulk_create(nuts3_objects)
             for municipality, info in content["Município"].items():
-                Municipality.objects.get_or_create(name=municipality, district=info[0], nuts3_id=info[1])
+                municipality_objects.append(Municipality(name=self.check_municipality_name(municipality), district=info[0], nuts3_id=info[1]))
+            Municipality.objects.bulk_create(municipality_objects)
         
     def handle(self, *args, **options):
         content = {"Município": {}, "NUTS III": {}, "NUTS II": {}}

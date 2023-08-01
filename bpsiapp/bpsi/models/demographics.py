@@ -1,9 +1,9 @@
 from django.db import models
 
 class Municipality(models.Model):
-    name = models.CharField(max_length=30, primary_key=True)
+    name = models.CharField(max_length=30, null=True)
     district = models.CharField(max_length=20)
-    nuts3 = models.ForeignKey("Nuts3", on_delete=models.CASCADE)
+    nuts3 = models.ForeignKey("Nuts3", on_delete=models.CASCADE, null=True)
     #pop_total = models.PositiveIntegerField()
     #pop_male = models.PositiveIntegerField()
     #pop_female = models.PositiveIntegerField()
@@ -16,10 +16,8 @@ class Municipality(models.Model):
     #pop_80_over = models.PositiveIntegerField()
 
     class Meta:
+        unique_together = ("name", "district")
         ordering = ("name", "district")
-
-    def __str__(self):
-        return self.name
 
 class Nuts3(models.Model):
     name = models.CharField(max_length=30, primary_key=True)
@@ -27,9 +25,6 @@ class Nuts3(models.Model):
 
     class Meta:
         ordering = ("name",)
-
-    def __str__(self):
-        return self.name
 
 class Nuts2(models.Model):
     name = models.CharField(max_length=30, primary_key=True)

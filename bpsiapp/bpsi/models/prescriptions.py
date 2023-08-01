@@ -2,9 +2,11 @@ from django.db import models
 
 class Prescription(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
-    user = models.ForeignKey("User", on_delete=models.CASCADE)
+    user = models.CharField(max_length=35)
     week = models.IntegerField()
     year = models.IntegerField()
+    age_group = models.CharField(max_length=7, null=True) # This might change with time!
+    gender = models.CharField(max_length=1, null=True) # This might change with time (transgender people)!
     pickup_location = models.ForeignKey("Location", on_delete=models.CASCADE)
     med_specialty = models.ForeignKey("MedicalSpecialty", on_delete=models.CASCADE)
     prescribed_qty = models.IntegerField()
@@ -14,6 +16,10 @@ class Prescription(models.Model):
 
     class Meta:
         ordering = ("user", "week", "year")
+        indexes = [
+            models.Index(fields=["year"]),
+            models.Index(fields=["year", "week"]),
+        ]
 
 class PrescriptionDrug(models.Model):
     prescription = models.ForeignKey("Prescription", on_delete=models.CASCADE)
@@ -24,4 +30,3 @@ class PrescriptionDrug(models.Model):
 
     class Meta:
         ordering = ("prescription", "drug", "mode", "box", "dosage_per_unit")
-        unique_together = ("prescription", "drug", "mode", "box", "dosage_per_unit")

@@ -2,7 +2,8 @@ from django.db import models
 
 class Location(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
-    municipality = models.ForeignKey("Municipality", on_delete=models.CASCADE)
+    municipality = models.CharField(max_length=30, null=True)
+    district = models.CharField(max_length=20)
 
     class Meta:
         ordering = ("municipality", "id")

@@ -16,8 +16,9 @@ class Command(BaseCommand):
         for row in reader:
             (drug, mode, box, dosage_per_unit, total_dosage, atc_code, ddd, ddds_package) = row
             drug = self.check_drug_name(drug)
-            atc_code = "N06AX" if drug == "Pirlindol" else atc_code.strip() # Found this ATC code online, must confirm 
-            drug_boxes.append([drug, mode, box, dosage_per_unit, total_dosage, ddds_package])
+            atc_code = "N06AX" if drug == "Pirlindol" else atc_code.strip() # Found this ATC code online, must confirm
+            if (drug, mode, box, dosage_per_unit) not in drug_boxes:
+                drug_boxes[(drug, mode, box, dosage_per_unit)] = DrugBox(drug_id=drug, mode=mode, box=box, dosage_per_unit=dosage_per_unit, total_dosage=total_dosage, ddds_per_box=ddds_package)
             if drug not in drugs:
                 drugs[drug] = [atc_code, ddd]
 
@@ -34,23 +35,19 @@ class Command(BaseCommand):
             except KeyError:
                 drugs[drug] = [subtype, note]
             if subtype not in drug_types:
-                drug_types[subtype] = type
+                drug_types[subtype] = DrugSubtype(name=subtype, drug_type=type)
 
     def insert_data(self, drug_boxes, drugs, drug_types):
-        drug_subtype_objects, drug_objects, drug_box_objects = [], [], []
+        drug_objects = []
         with transaction.atomic():
-            for subtype, type in drug_types.items():
-                drug_subtype_objects.append(DrugSubtype(name=subtype, drug_type=type))
-            DrugSubtype.objects.bulk_create(drug_subtype_objects)
+            DrugSubtype.objects.bulk_create(drug_types.values())
             for drug, info in drugs.items():
                 drug_objects.append(Drug(name=drug, atc_code=info[2], drug_subtype_id=info[0], notes=info[1], ddd=info[3]))
             Drug.objects.bulk_create(drug_objects)
-            for drug_box in drug_boxes:
-                drug_box_objects.append(DrugBox(drug_id=drug_box[0], mode=drug_box[1], box=drug_box[2], dosage_per_unit=drug_box[3], total_dosage=drug_box[4], ddds_per_box=drug_box[5]))
-            DrugBox.objects.bulk_create(drug_box_objects)
+            DrugBox.objects.bulk_create(drug_boxes.values())
                 
     def handle(self, *args, **options):
-        drug_boxes, drugs, drug_types = [], {}, {}
+        drug_boxes, drugs, drug_types = {}, {}, {}
         self.process_drug_boxes(drug_boxes, drugs, path + "ddds.txt")
         self.process_drug_types(drugs, drug_types, path + "drug_class.txt")
         self.insert_data(drug_boxes, drugs, drug_types)

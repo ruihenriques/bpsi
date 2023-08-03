@@ -16,8 +16,6 @@ class Command(BaseCommand):
         return name if name[0].isupper() else name.capitalize()
 
     def check_municipality_name(self, name):
-        if "None" in name:
-            return None
         try:
             return correct_municipality_names[name]
         except KeyError:
@@ -27,46 +25,39 @@ class Command(BaseCommand):
             return split_name
         return name
 
-    def process_nuts(self, content, file):
+    def process_nuts(self, file, municipalities, all_nuts3, all_nuts2):
         reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter=",")
         next(reader)
-        districts = set()
+        districts = {}
         for row in reader:
             (nuts1, nuts2, nuts3, district, municipality) = row
-            districts.add(district)
             nuts1, nuts2 = self.check_nuts_name(nuts1), self.check_nuts_name(nuts2)
-            content["Município"][municipality] = [district, nuts3]
-            content["NUTS III"][nuts3] = [nuts2]
-            if nuts2 not in content["NUTS II"]:
-                content["NUTS II"][nuts2] = [nuts1]
-        for district in districts:
-            content["Município"]["None" + district] = [district, None]
+            municipalities.append(Municipality(name=self.check_municipality_name(municipality), district=district, nuts3_id=nuts3))
+            if district not in districts:
+                districts[district] = True
+                municipalities.appendMunicipality(name=None, district=district, nuts3_id=None)
+            if nuts3 not in all_nuts3:
+                all_nuts3[nuts3] = Nuts3(name=nuts3, nuts2_id=nuts2)
+            if nuts2 not in all_nuts2:
+                all_nuts2[nuts2] = Nuts2(name=nuts2, nuts1=nuts1)
 
-    def process_demographics(self, content, file):
+    def process_demographics(self, file):
         reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter="\t")
         next(reader)
         next(reader)
         for row in reader:
             if row[0] == "Município":
                 row[1] = self.check_municipality_name(row[1])
-            content[row[0]][row[1]] += [row[2:]]
-            # TODO: GET NEW POPULATION DATA, THE CURRENT DATA HAS OUT-OF-DATE REGIONS
+            # TODO
                     
-    def insert_data(self, content):
-        nuts2_objects, nuts3_objects, municipality_objects = [], [], []
+    def insert_data(self, municipalities, nuts3, nuts2):
         with transaction.atomic():
-            for nuts2, info in content["NUTS II"].items():
-                nuts2_objects.append(Nuts2(name=nuts2, nuts1=info[0]))
-            Nuts2.objects.bulk_create(nuts2_objects)
-            for nuts3, info in content["NUTS III"].items():
-                nuts3_objects.append(Nuts3(name=nuts3, nuts2_id=info[0]))
-            Nuts3.objects.bulk_create(nuts3_objects)
-            for municipality, info in content["Município"].items():
-                municipality_objects.append(Municipality(name=self.check_municipality_name(municipality), district=info[0], nuts3_id=info[1]))
-            Municipality.objects.bulk_create(municipality_objects)
+            Nuts3.objects.bulk_create(nuts3.values())
+            Nuts2.objects.bulk_create(nuts2.values())
+            Municipality.objects.bulk_create(municipalities)
         
     def handle(self, *args, **options):
-        content = {"Município": {}, "NUTS III": {}, "NUTS II": {}}
-        self.process_nuts(content, path + "nuts.csv")
+        municipalities, nuts3, nuts2 = [], {}, {}
+        self.process_nuts(path + "nuts.csv", municipalities, nuts3, nuts2)
         # self.process_demographics(content, path + "pop.csv")
-        self.insert_data(content)
+        self.insert_data(municipalities, nuts3, nuts2)

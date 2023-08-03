@@ -16,10 +16,6 @@ class Prescription(models.Model):
 
     class Meta:
         ordering = ("user", "week", "year")
-        indexes = [
-            models.Index(fields=["year"]),
-            models.Index(fields=["year", "week"]),
-        ]
 
 class PrescriptionDrug(models.Model):
     prescription = models.ForeignKey("Prescription", on_delete=models.CASCADE)

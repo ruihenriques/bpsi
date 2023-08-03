@@ -1,4 +1,4 @@
 python manage.py populate_demographics
 python manage.py populate_med_specialties
 python manage.py populate_drugs
-python manage.py populate_prescriptions_parallel
+python manage.py populate_prescriptions

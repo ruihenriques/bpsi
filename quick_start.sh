@@ -12,10 +12,13 @@ pip install -e .
 
 # Create migrations
 python manage.py makemigrations
-rm -f bpsi/migrations/prescription_drug_migration.py
-cp bpsi/migrations/prescription_drug_migration.py.example bpsi/migrations/prescription_drug_migration.py
 python manage.py migrate
 
 # Populate database
 chmod +x populate.sh
 ./populate.sh
+
+# Add some foreign key constraints
+rm -f bpsi/migrations/additional_migrations.py
+cp bpsi/migrations/additional_migrations.py.example bpsi/migrations/additional_migrations.py
+python manage.py migrate

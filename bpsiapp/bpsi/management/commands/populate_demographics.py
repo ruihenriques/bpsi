@@ -35,7 +35,7 @@ class Command(BaseCommand):
             municipalities.append(Municipality(name=self.check_municipality_name(municipality), district=district, nuts3_id=nuts3))
             if district not in districts:
                 districts[district] = True
-                municipalities.appendMunicipality(name=None, district=district, nuts3_id=None)
+                municipalities.append(Municipality(name=None, district=district, nuts3_id=None))
             if nuts3 not in all_nuts3:
                 all_nuts3[nuts3] = Nuts3(name=nuts3, nuts2_id=nuts2)
             if nuts2 not in all_nuts2:

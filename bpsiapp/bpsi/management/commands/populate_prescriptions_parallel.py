@@ -1,6 +1,5 @@
 import csv
 from bpsi.models import Location
-from django.core.management.base import BaseCommand
 import locale
 from multiprocessing import Process
 from django.db import connection
@@ -24,123 +23,121 @@ correct_municipality_names = {
     "Vila da Praia da Vitória": "Praia da Vitória",
 }
 
-class Command(BaseCommand):
+def check_med_specialty_name(name):
+    name = name.title()
+    if "Infecciologia" in name:
+        return "Infecciologia"
+    try:
+        return correct_med_specialties[name]
+    except KeyError:
+        return name
+    
+def check_municipality_name(name):
+    if name == "-1": # Unknown municipality
+        return None
+    try:
+        return correct_municipality_names[name]
+    except KeyError:
+        return name
+    
+def check_district_name(name):
+    """Municipality database only includes
+    the district name, excluding the "Ilha" prefix"""
+    return name.replace("Ilha das ", "") \
+                .replace("Ilha da ", "") \
+                .replace("Ilha de ", "") \
+                .replace("Ilha do ", "") \
+                .replace("Ilha ", "")
 
-    def check_med_specialty_name(self, name):
-        name = name.title()
-        if "Infecciologia" in name:
-            return "Infecciologia"
-        try:
-            return correct_med_specialties[name]
-        except KeyError:
-            return name
-        
-    def check_municipality_name(self, name):
-        if name == "-1": # Unknown municipality
-            return None
-        try:
-            return correct_municipality_names[name]
-        except KeyError:
-            return name
-        
-    def check_district_name(self, name):
-        """Municipality database only includes
-        the district name, excluding the "Ilha" prefix"""
-        return name.replace("Ilha das ", "") \
-                   .replace("Ilha da ", "") \
-                   .replace("Ilha de ", "") \
-                   .replace("Ilha do ", "") \
-                   .replace("Ilha ", "")
-
-    def process_locations(self, folder):
-        locations_dict, locations = {}, []
-        for year in range(min_year, max_year + 1):
-            for week in range(1, 54):
-                print(f"Processing locations from {year}, week {week}")
-                reader = csv.reader(open(f"{folder}{year}/w{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
-                next(reader)
-                for row in reader:
-                    id = row[3]
-                    if id in locations_dict:
-                        continue
-                    locations_dict[id] = True
-                    district = self.check_district_name(row[4])
-                    municipality = self.check_municipality_name(row[5])
-                    locations.append(Location(id=id, municipality=municipality, district=district))
-        self.insert_locations(locations)
-
-    def process_prescriptions(self, folder, year, first_week):
-        prescription_dict = {}
-        #for week in range(first_week, first_week + 26 + (first_week == 1)):
+def process_locations(folder):
+    locations_dict, locations = {}, []
+    for year in range(min_year, max_year + 1):
         for week in range(1, 54):
-            print(f"Processing prescriptions from {year}, week {week}")
-            prescriptions, presc_drugs = [], []
-            presc_writer_file = f"{folder}{year}/w{str(week).zfill(2)}-{year}temp_presc.csv"
-            presc_writer_fp = open(presc_writer_file, "w", encoding="utf-8")
-            presc_writer = csv.writer(presc_writer_fp, delimiter="|")
-            presc_drugs_writer_file = f"{folder}{year}/w{str(week).zfill(2)}-{year}temp_presc_drugs.csv"
-            presc_drugs_writer_fp = open(presc_drugs_writer_file, "w", encoding="utf-8")
-            presc_drugs_writer = csv.writer(presc_drugs_writer_fp, delimiter="|")
+            print(f"Processing locations from {year}, week {week}")
             reader = csv.reader(open(f"{folder}{year}/w{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
             next(reader)
             for row in reader:
-                if len(row) == 17:
-                    (_, user_id, presc_id, location_id, _, _, age_group, gender, med_specialty, drug, \
-                    drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty, regular_price, copayment) = row
-                    regular_price, copayment = locale.atof(regular_price), locale.atof(copayment)
-                else:
-                    # Some drugs may not have a price or copayment
-                    (_, user_id, presc_id, location_id, _, _, age_group, gender, med_specialty, drug, \
-                    drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty) = row
-                    regular_price, copayment = None, None
-                if drug not in psych_drugs:
-                    continue # Irrelevant drug
-                if drug == "Cloropromazina":
-                    drug = "Clorpromazina"
-                med_specialty = self.check_med_specialty_name(med_specialty)
-                prescribed_qty, dispensed_qty = int(prescribed_qty), int(dispensed_qty)
-                drug_mode = drug_mode.replace(", ", " - ")
-                drug_box = drug_box.replace(" - ", " ") \
-                                    .replace("1 unidade(s)", "1x") \
-                                    .replace("Recipiente unidose", "Unidose") \
-                                    .replace(" (6 comp. pêssego + 3 comp. amarelos + 1 comp. branco)", "")
-                drug_dosage = drug_dosage.replace("(25 mg) + (100 mg) + (200 mg)", "25mg+100mg+200mg")
-                if presc_id not in prescription_dict:
-                    # Prescription not checked yet
-                    prescription_dict[presc_id] = True
-                    prescriptions.append((presc_id, user_id, week, year, age_group, gender, prescribed_qty, dispensed_qty, regular_price, copayment, med_specialty, location_id))
-                presc_drugs.append((drug, drug_mode, drug_box, drug_dosage, presc_id))
-            print("Writing data to CSV...")
-            self.write_prescriptions(prescriptions, presc_drugs, presc_writer, presc_drugs_writer)
-            presc_writer_fp.close()
-            presc_drugs_writer_fp.close()
-            print("Inserting data...")
-            self.insert_prescriptions(presc_writer_file, presc_drugs_writer_file)
+                id = row[3]
+                if id in locations_dict:
+                    continue
+                locations_dict[id] = True
+                district = check_district_name(row[4])
+                municipality = check_municipality_name(row[5])
+                locations.append(Location(id=id, municipality=municipality, district=district))
+    insert_locations(locations)
 
-    def insert_locations(self, locations):
-        Location.objects.bulk_create(locations)
+def process_prescriptions(folder, year, first_week):
+    prescription_dict = {}
+    #for week in range(first_week, first_week + 26 + (first_week == 1)):
+    for week in range(1, 54):
+        print(f"Processing prescriptions from {year}, week {week}")
+        prescriptions, presc_drugs = [], []
+        presc_writer_file = f"{folder}{year}/w{str(week).zfill(2)}-{year}temp_presc.csv"
+        presc_writer_fp = open(presc_writer_file, "w+", encoding="utf-8")
+        presc_writer = csv.writer(presc_writer_fp, delimiter="|")
+        presc_drugs_writer_file = f"{folder}{year}/w{str(week).zfill(2)}-{year}temp_presc_drugs.csv"
+        presc_drugs_writer_fp = open(presc_drugs_writer_file, "w+", encoding="utf-8")
+        presc_drugs_writer = csv.writer(presc_drugs_writer_fp, delimiter="|")
+        reader = csv.reader(open(f"{folder}{year}/w{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
+        next(reader)
+        for row in reader:
+            if len(row) == 17:
+                (_, user_id, presc_id, location_id, _, _, age_group, gender, med_specialty, drug, \
+                drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty, regular_price, copayment) = row
+                regular_price, copayment = locale.atof(regular_price), locale.atof(copayment)
+            else:
+                # Some drugs may not have a price or copayment
+                (_, user_id, presc_id, location_id, _, _, age_group, gender, med_specialty, drug, \
+                drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty) = row
+                regular_price, copayment = None, None
+            if drug not in psych_drugs:
+                continue # Irrelevant drug
+            if drug == "Cloropromazina":
+                drug = "Clorpromazina"
+            med_specialty = check_med_specialty_name(med_specialty)
+            prescribed_qty, dispensed_qty = int(prescribed_qty), int(dispensed_qty)
+            drug_mode = drug_mode.replace(", ", " - ")
+            drug_box = drug_box.replace(" - ", " ") \
+                                .replace("1 unidade(s)", "1x") \
+                                .replace("Recipiente unidose", "Unidose") \
+                                .replace(" (6 comp. pêssego + 3 comp. amarelos + 1 comp. branco)", "")
+            drug_dosage = drug_dosage.replace("(25 mg) + (100 mg) + (200 mg)", "25mg+100mg+200mg")
+            if presc_id not in prescription_dict:
+                # Prescription not checked yet
+                prescription_dict[presc_id] = True
+                prescriptions.append((presc_id, user_id, week, year, age_group, gender, prescribed_qty, dispensed_qty, regular_price, copayment, med_specialty, location_id))
+            presc_drugs.append((drug, drug_mode, drug_box, drug_dosage, presc_id))
+        print("Writing data to CSV...")
+        write_prescriptions(prescriptions, presc_drugs, presc_writer, presc_drugs_writer)
+        presc_writer_fp.close()
+        presc_drugs_writer_fp.close()
+        print("Inserting data...")
+        insert_prescriptions(presc_writer_file, presc_drugs_writer_file)
 
-    def write_prescriptions(self, prescriptions, presc_drugs, presc_writer, presc_drugs_writer):
-        presc_writer.writerows(prescriptions)
-        presc_drugs_writer.writerows(presc_drugs)
+def insert_locations(locations):
+    Location.objects.bulk_create(locations)
 
-    def insert_prescriptions(self, presc_writer_file, presc_drugs_writer_file):
-        with connection.cursor() as cursor:
-            cursor.copy_from(open(presc_writer_file, "r", encoding="utf-8"), "bpsi_prescription", sep="|", null="")
-            print("Prescriptions inserted")
-            cursor.copy_from(open(presc_drugs_writer_file, "r", encoding="utf-8"), "bpsi_prescriptiondrug", sep="|", null="", columns=("drug", "mode", "box", "dosage_per_unit", "prescription_id"))
-            print("Prescription drugs inserted")
+def write_prescriptions(prescriptions, presc_drugs, presc_writer, presc_drugs_writer):
+    presc_writer.writerows(prescriptions)
+    presc_drugs_writer.writerows(presc_drugs)
 
-    def handle(self, *args, **options):
-        # Done sequentially to avoid repeated location records
-        # (which would cause an IntegrityError when adding in bulk)
-        #self.process_locations(path)
-        jobs = []
-        #for i in range(8):
-            #p = Process(target=self.process_prescriptions, args=(path, min_year + i // 2, 27 * (i % 2) + 1))
-        for i in range(4):
-            p = Process(target=self.process_prescriptions, args=(path, min_year + i, 1))
-            jobs.append(p)
-            p.start()
-        for p in jobs:
-            p.join()
+def insert_prescriptions(presc_writer_file, presc_drugs_writer_file):
+    with connection.cursor() as cursor:
+        cursor.copy_from(open(presc_writer_file, "r", encoding="utf-8"), "bpsi_prescription", sep="|", null="")
+        print("Prescriptions inserted")
+        cursor.copy_from(open(presc_drugs_writer_file, "r", encoding="utf-8"), "bpsi_prescriptiondrug", sep="|", null="", columns=("drug", "mode", "box", "dosage_per_unit", "prescription_id"))
+        print("Prescription drugs inserted")
+
+def populate_prescriptions_parallel():
+    # Done sequentially to avoid repeated location records
+    # (which would cause an IntegrityError when adding in bulk)
+    #process_locations(path)
+    jobs = []
+    #for i in range(8):
+        #p = Process(target=process_prescriptions, args=(path, min_year + i // 2, 27 * (i % 2) + 1))
+    for i in range(4):
+        p = Process(target=process_prescriptions, args=(path, min_year + i, 1))
+        jobs.append(p)
+        p.start()
+    for p in jobs:
+        p.join()

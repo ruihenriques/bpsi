@@ -15,10 +15,10 @@ python manage.py makemigrations
 python manage.py migrate
 
 # Populate database
-chmod +x populate.sh
-./populate.sh
+python manage.py populate
 
 # Add some foreign key constraints
 rm -f bpsi/migrations/additional_migrations.py
 cp bpsi/migrations/additional_migrations.py.example bpsi/migrations/additional_migrations.py
+python manage.py makemigrations
 python manage.py migrate

@@ -70,7 +70,8 @@ def write_prescriptions(prescriptions, presc_drugs, presc_writer, presc_drugs_wr
 
 def insert_prescriptions(presc_writer_file, presc_drugs_writer_file):
     with connection.cursor() as cursor:
+        print("Inserting prescriptions...")
         cursor.copy_from(open(presc_writer_file, "r", encoding="utf-8"), "bpsi_prescription", sep="|", null="", columns=("prescription_id", "user", "week", "year", "age_group", "gender", "pickup_location_id", "med_specialty", "prescribed_qty", "dispensed_qty", "regular_price", "copayment"))
-        print("Prescriptions inserted")
+        print("Prescriptions inserted, inserting prescription drugs...")
         cursor.copy_from(open(presc_drugs_writer_file, "r", encoding="utf-8"), "bpsi_prescriptiondrug", sep="|", null="", columns=("drug", "mode", "box", "dosage_per_unit", "prescription_id"))
         print("Prescription drugs inserted")

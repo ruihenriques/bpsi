@@ -73,10 +73,10 @@ def process_prescriptions(folder, year, first_week):
         print(f"Processing prescriptions from {year}, week {week}")
         prescriptions, presc_drugs = [], []
         presc_writer_file = f"{folder}{year}/w{str(week).zfill(2)}-{year}temp_presc.csv"
-        presc_writer_fp = open(presc_writer_file, "w+", encoding="utf-8")
+        presc_writer_fp = open(presc_writer_file, "w", encoding="utf-8")
         presc_writer = csv.writer(presc_writer_fp, delimiter="|")
         presc_drugs_writer_file = f"{folder}{year}/w{str(week).zfill(2)}-{year}temp_presc_drugs.csv"
-        presc_drugs_writer_fp = open(presc_drugs_writer_file, "w+", encoding="utf-8")
+        presc_drugs_writer_fp = open(presc_drugs_writer_file, "w", encoding="utf-8")
         presc_drugs_writer = csv.writer(presc_drugs_writer_fp, delimiter="|")
         reader = csv.reader(open(f"{folder}{year}/w{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
         next(reader)

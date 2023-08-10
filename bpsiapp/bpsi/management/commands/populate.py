@@ -9,9 +9,9 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         min_year = 2016
         max_year = 2019
-        #populate_demographics()
-        #populate_med_specialties()
-        #populate_drugs()
+        populate_demographics()
+        populate_med_specialties()
+        populate_drugs()
         locations_dict = {}
         locations_dict = populate_prescriptions(min_year, max_year, locations_dict=locations_dict)
         locations_dict = populate_appointment_contacts(min_year, max_year, locations_dict=locations_dict)

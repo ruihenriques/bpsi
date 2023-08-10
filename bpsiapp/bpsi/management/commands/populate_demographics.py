@@ -37,6 +37,7 @@ def process_nuts(file, municipalities, all_nuts3, all_nuts2):
             all_nuts3[nuts3] = Nuts3(name=nuts3, nuts2_id=nuts2)
         if nuts2 not in all_nuts2:
             all_nuts2[nuts2] = Nuts2(name=nuts2, nuts1=nuts1)
+    municipalities.append(Municipality(name=None, district=None, nuts3_id=None))
 
 def process_demographics(file):
     reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter="\t")
@@ -54,6 +55,7 @@ def insert_data(municipalities, nuts3, nuts2):
         Municipality.objects.bulk_create(municipalities)
     
 def populate_demographics():
+    print("Processing demographics")
     municipalities, nuts3, nuts2 = [], {}, {}
     process_nuts(path + "nuts.csv", municipalities, nuts3, nuts2)
     # process_demographics(content, path + "pop.csv")

@@ -11,6 +11,7 @@ cd bpsiapp/
 pip install -e .
 
 # Create migrations
+rm -f bpsi/migrations/additional_migrations.py
 python manage.py makemigrations
 python manage.py migrate
 
@@ -18,7 +19,5 @@ python manage.py migrate
 python manage.py populate
 
 # Add some foreign key constraints
-rm -f bpsi/migrations/additional_migrations.py
 cp bpsi/migrations/additional_migrations.py.example bpsi/migrations/additional_migrations.py
-python manage.py makemigrations
 python manage.py migrate

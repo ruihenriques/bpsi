@@ -58,7 +58,7 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_appointmentcontact
-                ADD PRIMARY KEY (user, date);
+                ADD PRIMARY KEY ("user", date);
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_appointmentcontact
@@ -73,7 +73,7 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_primaryhealthcarecontact
-                ADD PRIMARY KEY (user, date);
+                ADD PRIMARY KEY ("user", date);
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_primaryhealthcarecontact
@@ -88,7 +88,7 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_emergencycontact
-                ADD PRIMARY KEY (user, date);
+                ADD PRIMARY KEY ("user", date);
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_emergencycontact
@@ -103,7 +103,7 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_hospitalisationcontact
-                ADD PRIMARY KEY (user, date);
+                ADD PRIMARY KEY ("user", date);
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_hospitalisationcontact

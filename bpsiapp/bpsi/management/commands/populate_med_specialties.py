@@ -19,6 +19,7 @@ def insert_data(spec_groups, specialties):
         MedicalSpecialty.objects.bulk_create(specialties)
 
 def populate_med_specialties():
+    print("Processing medical specialties")
     spec_groups, specialties = {}, []
     process_specialities(path + "specialty_group.txt", spec_groups, specialties)
     insert_data(spec_groups, specialties)

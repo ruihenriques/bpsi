@@ -23,7 +23,7 @@ def check_med_specialty_name(name):
         return name
     
 def check_municipality_name(name):
-    if name == "-1": # Unknown municipality
+    if name in ("-1", "Desconhecido"): # Unknown municipality
         return None
     try:
         return correct_municipality_names[name]
@@ -33,6 +33,10 @@ def check_municipality_name(name):
 def check_district_name(name):
     """Municipality database only includes
     the district name, excluding the "Ilha" prefix"""
+    if name == "Desconhecido":
+        return None
+    if name == "Evora":
+        return "Évora" 
     return name.replace("Ilha das ", "") \
                .replace("Ilha da ", "")  \
                .replace("Ilha de ", "")  \

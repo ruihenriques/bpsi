@@ -2,7 +2,7 @@ from django.db import models
 
 class Municipality(models.Model):
     name = models.CharField(max_length=30, null=True)
-    district = models.CharField(max_length=20)
+    district = models.CharField(max_length=20, null=True)
     nuts3 = models.ForeignKey("Nuts3", on_delete=models.CASCADE, null=True)
     #pop_total = models.PositiveIntegerField()
     #pop_male = models.PositiveIntegerField()

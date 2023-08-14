@@ -4,3 +4,4 @@ from .drugs import *
 from .prescriptions import *
 from .locations import *
 from .contacts import *
+from .metrics_view import *

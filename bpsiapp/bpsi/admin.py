@@ -21,3 +21,5 @@ admin.site.register(AppointmentContact)
 admin.site.register(PrimaryHealthcareContact)
 admin.site.register(EmergencyContact)
 admin.site.register(HospitalisationContact)
+
+admin.site.register(PrescriptionMetricsView)

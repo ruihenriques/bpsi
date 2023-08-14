@@ -10,6 +10,28 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunSQL("""
+            CREATE OR REPLACE VIEW bpsi_prescriptionmetrics_view AS
+            SELECT ROW_NUMBER() OVER (ORDER BY bpsi_prescription.year) AS id,
+                   bpsi_prescription.year, bpsi_prescriptiondrug.drug AS drug_name, bpsi_drugsubtype.drug_type,
+                   bpsi_location.municipality, bpsi_location.district, bpsi_prescription.age_group, bpsi_prescription.gender,
+                   COUNT(DISTINCT bpsi_prescription.user) AS user_count,
+                   SUM(bpsi_prescriptiondrug.prescribed_qty) AS sum_prescribed_qty, SUM(bpsi_prescriptiondrug.dispensed_qty) AS sum_dispensed_qty,
+                   SUM(bpsi_prescriptiondrug.prescribed_qty * bpsi_drugbox.ddds_per_box) AS sum_prescribed_ddds, SUM(bpsi_prescriptiondrug.dispensed_qty * bpsi_drugbox.ddds_per_box) AS sum_dispensed_ddds,
+                   SUM(bpsi_prescriptiondrug.regular_price) AS sum_regular_price, SUM(bpsi_prescriptiondrug.copayment) AS sum_copayment,
+                   COUNT(*) AS prescription_count
+            FROM bpsi_prescriptiondrug
+            JOIN bpsi_drugbox ON bpsi_prescriptiondrug.drug = bpsi_drugbox.drug_id
+                              AND bpsi_prescriptiondrug.mode = bpsi_drugbox.mode
+                              AND bpsi_prescriptiondrug.box = bpsi_drugbox.box
+                              AND bpsi_prescriptiondrug.dosage_per_unit = bpsi_drugbox.dosage_per_unit
+            JOIN bpsi_drug ON bpsi_prescriptiondrug.drug = bpsi_drug.name
+            JOIN bpsi_drugsubtype ON bpsi_drug.drug_subtype_id = bpsi_drugsubtype.name
+            JOIN bpsi_prescription ON bpsi_prescriptiondrug.prescription_id = bpsi_prescription.prescription_id
+            JOIN bpsi_location ON bpsi_prescription.prescription_location_id = bpsi_location.id
+            GROUP BY bpsi_prescription.year, bpsi_prescriptiondrug.drug, bpsi_drugsubtype.drug_type,
+                     bpsi_location.municipality, bpsi_location.district, bpsi_prescription.age_group, bpsi_prescription.gender
+        """),
+        migrations.RunSQL("""
             ALTER TABLE bpsi_location
                 ADD CONSTRAINT location_municipality_fkey
                 FOREIGN KEY (municipality, district)
@@ -18,16 +40,12 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_prescription
-                DROP COLUMN id;
-        """),
-        migrations.RunSQL("""
-            ALTER TABLE bpsi_prescription
                 ADD PRIMARY KEY (prescription_id);
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_prescription
                 ADD CONSTRAINT prescription_location_fkey
-                FOREIGN KEY (pickup_location_id)
+                FOREIGN KEY (prescription_location_id)
                 REFERENCES bpsi_location (id)
                 ON UPDATE CASCADE ON DELETE CASCADE;
         """),
@@ -54,10 +72,6 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_appointmentcontact
-                DROP COLUMN id;
-        """),
-        migrations.RunSQL("""
-            ALTER TABLE bpsi_appointmentcontact
                 ADD PRIMARY KEY ("user", date);
         """),
         migrations.RunSQL("""
@@ -66,10 +80,6 @@ class Migration(migrations.Migration):
                 FOREIGN KEY (location_id)
                 REFERENCES bpsi_location (id)
                 ON UPDATE CASCADE ON DELETE CASCADE;
-        """),
-        migrations.RunSQL("""
-            ALTER TABLE bpsi_primaryhealthcarecontact
-                DROP COLUMN id;
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_primaryhealthcarecontact
@@ -84,10 +94,6 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_emergencycontact
-                DROP COLUMN id;
-        """),
-        migrations.RunSQL("""
-            ALTER TABLE bpsi_emergencycontact
                 ADD PRIMARY KEY ("user", date);
         """),
         migrations.RunSQL("""
@@ -96,10 +102,6 @@ class Migration(migrations.Migration):
                 FOREIGN KEY (location_id)
                 REFERENCES bpsi_location (id)
                 ON UPDATE CASCADE ON DELETE CASCADE;
-        """),
-        migrations.RunSQL("""
-            ALTER TABLE bpsi_hospitalisationcontact
-                DROP COLUMN id;
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_hospitalisationcontact

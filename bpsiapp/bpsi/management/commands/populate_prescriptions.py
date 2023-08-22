@@ -10,14 +10,30 @@ path = "/home/funky/tese/data/Prescricao_Dispensa/"
 psych_drugs = ["Escitalopram", "Brotizolam", "Diazepam", "Paroxetina", "Sertralina", "Haloperidol", "Trazodona", "Amitriptilina", "Fluoxetina", "Lorazepam", "Bromazepam", "Midazolam", "Clorazepato dipotássico", "Alprazolam", "Flurazepam", "Levomepromazina", "Clobazam", "Quetiapina", "Olanzapina", "Mirtazapina", "Sulpirida", "Fluvoxamina", "Cloxazolam", "Oxazepam", "Tiaprida", "Venlafaxina", "Mexazolam", "Clomipramina", "Amissulprida", "Temazepam", "Maprotilina", "Dosulepina", "Estazolam", "Risperidona", "Ciamemazina", "Citalopram", "Duloxetina", "Aripiprazol", "Loprazolam", "Cetazolam", "Imipramina", "Vortioxetina", "Clorodiazepóxido", "Melperona", "Clorpromazina", "Moclobemida", "Nortriptilina", "Zuclopentixol", "Paliperidona", "Trimipramina", "Zotepina", "Flupentixol", "Milnaciprano", "Ziprasidona", "Reboxetina", "Pimozida", "Pirlindol", "Prazepam", "Mianserina", "Triazolam", "Flufenazina"]
 psych_drugs = {drug: True for drug in psych_drugs} # Faster lookup
 
-def populate_prescriptions(min_year, max_year, locations_dict={}):
+def populate_prescriptions(min_year, max_year, locations_dict):
     locations, prescription_dict = [], {}
+    presc_writer_file = f"{path}temp_presc.csv"
+    presc_drugs_writer_file = f"{path}temp_presc_drugs.csv"
+    csv_written = os.path.isfile(presc_writer_file) and os.path.isfile(presc_drugs_writer_file)
     if locations_dict == {}:
         print("Fetching locations...")
         locations_dict = {id: True for id in Location.objects.all().values_list("id", flat=True)}
-    presc_writer_file = f"{path}temp_presc.csv"
-    presc_drugs_writer_file = f"{path}temp_presc_drugs.csv"
-    if not (os.path.isfile(presc_writer_file) and os.path.isfile(presc_drugs_writer_file)):
+    if csv_written: # This is useless if we are going to read from the CSVs afterwards
+        for year in range(min_year, max_year + 1):
+            for week in range(1, 54):
+                reader = csv.reader(open(f"{path}{year}/w{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
+                next(reader) # Skip header
+                for row in reader:
+                    if row[9] not in psych_drugs:
+                        continue # Prescription already checked / Irrelevant drug
+                    location_id = row[3]
+                    if location_id not in locations_dict:
+                        # Location not checked yet
+                        locations_dict[location_id] = True
+                        district = check_district_name(row[4])
+                        municipality = check_municipality_name(row[5])
+                        locations.append(Location(id=location_id, municipality=municipality, district=district))
+    else:
         presc_writer_fp = open(presc_writer_file, "w", encoding="utf-8")
         presc_writer = csv.writer(presc_writer_fp, delimiter="|")
         presc_drugs_writer_fp = open(presc_drugs_writer_file, "w", encoding="utf-8")

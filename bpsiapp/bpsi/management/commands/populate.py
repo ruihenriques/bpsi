@@ -13,8 +13,8 @@ class Command(BaseCommand):
         populate_med_specialties()
         populate_drugs()
         locations_dict = {}
-        locations_dict = populate_prescriptions(min_year, max_year, locations_dict=locations_dict)
-        locations_dict = populate_appointment_contacts(min_year, max_year, locations_dict=locations_dict)
-        locations_dict = populate_primary_healthcare_contacts(min_year, max_year, locations_dict=locations_dict)
-        locations_dict = populate_emergency_contacts(min_year, max_year, locations_dict=locations_dict)
-        locations_dict = populate_hospitalisation_contacts(min_year, max_year, locations_dict=locations_dict)
+        locations_dict = populate_prescriptions(min_year, max_year, locations_dict)
+        locations_dict = populate_appointment_contacts(min_year, max_year, locations_dict)
+        locations_dict = populate_primary_healthcare_contacts(min_year, max_year, locations_dict)
+        locations_dict = populate_emergency_contacts(min_year, max_year, locations_dict)
+        locations_dict = populate_hospitalisation_contacts(min_year, max_year, locations_dict)

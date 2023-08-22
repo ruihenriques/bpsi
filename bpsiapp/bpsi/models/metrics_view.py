@@ -6,6 +6,9 @@ class PrescriptionMetricsView(models.Model):
     drug_type = models.CharField(max_length=25)
     municipality = models.CharField(max_length=30, null=True)
     district = models.CharField(max_length=20, null=True)
+    nuts3 = models.CharField(max_length=30, null=True)
+    nuts2 = models.CharField(max_length=30, null=True)
+    nuts1 = models.CharField(max_length=30, null=True)
     age_group = models.CharField(max_length=7, null=True) # This might change with time!
     gender = models.CharField(max_length=1, null=True) # This might change with time (transgender people)!
     user_count = models.IntegerField()

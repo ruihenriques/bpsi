@@ -1,7 +1,7 @@
 from django.db import models
 
 class Prescription(models.Model):
-    prescription_id = models.CharField(max_length=35)
+    prescription_id = models.CharField(max_length=35, unique=True)
     user = models.CharField(max_length=35)
     week = models.IntegerField()
     year = models.IntegerField()

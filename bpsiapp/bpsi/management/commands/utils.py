@@ -4,8 +4,7 @@ correct_med_specialties = {
     "Cirurgia Plástica Reconstrutiva E Estética": "Plástica E Reconstrutiva",
     "Cirurgia Plástica E Reconstrutiva E Estética": "Plástica E Reconstrutiva",
     "Psiquiatria Da Infância E Adolescência": "Psiquiatria Infancia Adolesc",
-    "Cirurgia Cardio-Torácica": "Cirurgia Cardiotorácica",
-    "Nao Especialistas": "-1"
+    "Cirurgia Cardio-Torácica": "Cirurgia Cardiotorácica"
 }
 
 correct_municipality_names = {
@@ -23,8 +22,8 @@ def check_med_specialty_name(name):
         return name
     
 def check_municipality_name(name):
-    if name in ("-1", "Desconhecido"): # Unknown municipality
-        return None
+    if name == "Desconhecido": # Unknown municipality
+        return "-1"
     try:
         return correct_municipality_names[name]
     except KeyError:
@@ -34,7 +33,7 @@ def check_district_name(name):
     """Municipality database only includes
     the district name, excluding the "Ilha" prefix"""
     if name == "Desconhecido":
-        return None
+        return "-1"
     if name == "Evora":
         return "Évora" 
     return name.replace("Ilha das ", "") \

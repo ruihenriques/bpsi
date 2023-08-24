@@ -7,24 +7,20 @@ import os.path
 path = "/home/funky/tese/data/Contactos_"
 
 def populate_appointment_contacts(min_year, max_year, locations_dict):
-    print("Processing appointment contacts")
+    print("Processing appointment contacts...")
     return populate_contacts_table(path + "CONsulta/", "bpsi_appointmentcontact", min_year, max_year, 2, "CON", locations_dict)
 
 def populate_primary_healthcare_contacts(min_year, max_year, locations_dict):
-    print("Processing primary healthcare contacts")
+    print("Processing primary healthcare contacts...")
     return populate_contacts_table(path + "CuidadosSaudePrimarios/", "bpsi_primaryhealthcarecontact", min_year, max_year, 2, "CSP", locations_dict)
 
 def populate_emergency_contacts(min_year, max_year, locations_dict):
-    print("Processing emergency contacts")
+    print("Processing emergency contacts...")
     return populate_contacts_table(path + "URGencia/", "bpsi_emergencycontact", min_year, max_year, 2, "URG", locations_dict)
 
 def populate_hospitalisation_contacts(min_year, max_year, locations_dict):
-    print("Processing hospitalisation contacts")
+    print("Processing hospitalisation contacts...")
     return populate_contacts_table(path + "INTernamento/", "bpsi_hospitalisationcontact", min_year, max_year, 1, "INT", locations_dict)
-
-def fetch_locations(locations, locations_dict, min_year, max_year, yearly_divs, file_id, csv_written):
-    
-    return locations, locations_dict
 
 def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, file_id, locations_dict):
     locations, contacts_dict = [], {}
@@ -36,7 +32,7 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
     if csv_written: # This is useless if we are going to read from the CSVs afterwards
         for year in range(min_year, max_year + 1):
             for sem in range(1, yearly_divs + 1):
-                print(f"Processing contacts from {year}" + f", semester {sem}" if yearly_divs == 2 else "")
+                print(f"\tProcessing contacts from {year}" + f", semester {sem}..." if yearly_divs == 2 else "...")
                 yearly_div_id = f"S{sem}_" if yearly_divs == 2 else ""
                 reader = csv.reader(open(f"{path}{yearly_div_id}{file_id}_{year}.txt", "r", encoding="utf-8"), delimiter="|")
                 next(reader) # Skip header
@@ -53,7 +49,7 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
         writer = csv.writer(writer_fp, delimiter="|")
         for year in range(min_year, max_year + 1):
             for sem in range(1, yearly_divs + 1):
-                print(f"Processing contacts from {year}" + f", semester {sem}" if yearly_divs == 2 else "")
+                print(f"\tProcessing contacts from {year}" + f", semester {sem}" if yearly_divs == 2 else "")
                 yearly_div_id = f"S{sem}_" if yearly_divs == 2 else ""
                 contacts = []
                 reader = csv.reader(open(f"{path}{yearly_div_id}{file_id}_{year}.txt", "r", encoding="utf-8"), delimiter="|")
@@ -72,7 +68,7 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
                     contacts.append((user_id, date, location_id))
                 writer.writerows(contacts)
         writer_fp.close()
-    print("Writing data to database...")
+    print("\tWriting data to database...")
     with connection.cursor() as cursor:
         cursor.copy_from(open(writer_file, "r", encoding="utf-8"), table_name, sep="|", null="", columns=("user", "date", "location_id"))
     insert_locations(locations)

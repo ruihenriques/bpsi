@@ -1,12 +1,12 @@
 from django.db import models
 
 class Prescription(models.Model):
-    prescription_id = models.CharField(max_length=35, unique=True)
+    prescription_id = models.CharField(max_length=35)
     user = models.CharField(max_length=35)
     week = models.IntegerField()
     year = models.IntegerField()
-    age_group = models.CharField(max_length=7, null=True) # This might change with time!
-    gender = models.CharField(max_length=1, null=True) # This might change with time (transgender people)!
+    age_group = models.CharField(max_length=7) # This might change with time!
+    gender = models.CharField(max_length=1) # This might change with time (transgender people)!
     prescription_location_id = models.CharField(max_length=35)
     #prescription_location = models.ForeignKey("Location", on_delete=models.CASCADE)
     med_specialty = models.CharField(max_length=35)

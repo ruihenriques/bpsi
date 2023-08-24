@@ -44,7 +44,7 @@ def insert_data(drug_boxes, drugs, drug_types):
         DrugBox.objects.bulk_create(drug_boxes.values())
             
 def populate_drugs():
-    print("Processing drugs")
+    print("Processing drugs...")
     drug_boxes, drugs, drug_types = {}, {}, {}
     process_drug_boxes(drug_boxes, drugs, path + "ddds.txt")
     process_drug_types(drugs, drug_types, path + "drug_class.txt")

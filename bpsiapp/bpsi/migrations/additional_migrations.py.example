@@ -60,13 +60,58 @@ class Migration(migrations.Migration):
             JOIN bpsi_drugsubtype ON bpsi_drug.drug_subtype_id = bpsi_drugsubtype.name
             JOIN bpsi_prescription ON bpsi_prescriptiondrug.prescription_id = bpsi_prescription.prescription_id
             JOIN bpsi_location ON bpsi_prescription.prescription_location_id = bpsi_location.id
-            JOIN bpsi_municipality ON bpsi_location.municipality = bpsi_municipality.name AND bpsi_location.district = bpsi_municipality.district
+            JOIN bpsi_municipality ON bpsi_location.municipality = bpsi_municipality.name
+                                   AND bpsi_location.district = bpsi_municipality.district
             JOIN bpsi_nuts3 ON bpsi_municipality.nuts3_id = bpsi_nuts3.name
             JOIN bpsi_nuts2 ON bpsi_nuts3.nuts2_id = bpsi_nuts2.name
             GROUP BY bpsi_prescription.year, drug_name, bpsi_drugsubtype.drug_type,
                      bpsi_location.municipality, bpsi_location.district, 
                      nuts3, nuts2, bpsi_nuts2.nuts1,
                      bpsi_prescription.age_group, bpsi_prescription.gender
+        """),
+        migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_polipharmacy_view AS
+            SELECT bpsi_prescription.prescription_id AS id,
+                   bpsi_prescription.year,
+                   bpsi_drugsubtype.drug_type,
+                   bpsi_location.municipality,
+                   bpsi_location.district,
+                   bpsi_municipality.nuts3_id AS nuts3,
+                   bpsi_nuts3.nuts2_id AS nuts2,
+                   bpsi_nuts2.nuts1,
+                   bpsi_prescription.age_group,
+                   bpsi_prescription.gender,
+                   COUNT(DISTINCT bpsi_prescriptiondrug.drug) AS drug_count
+            FROM bpsi_prescriptiondrug
+            JOIN bpsi_drugbox ON bpsi_prescriptiondrug.drug = bpsi_drugbox.drug_id
+                              AND bpsi_prescriptiondrug.mode = bpsi_drugbox.mode
+                              AND bpsi_prescriptiondrug.box = bpsi_drugbox.box
+                              AND bpsi_prescriptiondrug.dosage_per_unit = bpsi_drugbox.dosage_per_unit
+            JOIN bpsi_drug ON bpsi_prescriptiondrug.drug = bpsi_drug.name
+            JOIN bpsi_drugsubtype ON bpsi_drug.drug_subtype_id = bpsi_drugsubtype.name
+            JOIN bpsi_prescription ON bpsi_prescriptiondrug.prescription_id = bpsi_prescription.prescription_id
+            JOIN bpsi_location ON bpsi_prescription.prescription_location_id = bpsi_location.id
+            JOIN bpsi_municipality ON bpsi_location.municipality = bpsi_municipality.name AND bpsi_location.district = bpsi_municipality.district
+            JOIN bpsi_nuts3 ON bpsi_municipality.nuts3_id = bpsi_nuts3.name
+            JOIN bpsi_nuts2 ON bpsi_nuts3.nuts2_id = bpsi_nuts2.name 
+            GROUP BY bpsi_prescription.prescription_id, bpsi_prescription.year, bpsi_drugsubtype.drug_type,
+                     bpsi_location.municipality, bpsi_location.district, 
+                     nuts3, nuts2, bpsi_nuts2.nuts1,
+                     bpsi_prescription.age_group, bpsi_prescription.gender
+        """),
+        migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_polipharmacy_drugs_aux_view AS
+            SELECT bpsi_prescriptiondrug.prescription_id, bpsi_prescriptiondrug.drug, aux_drugsubtype.drug_type
+            FROM bpsi_prescriptiondrug
+            JOIN (SELECT name, drug_subtype_id FROM bpsi_drug) AS aux_drug ON bpsi_prescriptiondrug.drug = aux_drug.name
+            JOIN (SELECT name, drug_type FROM bpsi_drugsubtype) AS aux_drugsubtype ON aux_drug.drug_subtype_id = aux_drugsubtype.name
+        """),
+        migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_polipharmacy_drugs_view AS
+            SELECT aux_polipharmacy.id, year, bpsi_polipharmacy_drugs_aux_view.drug, aux_polipharmacy.drug_type, drug_count
+            FROM (SELECT id, year, drug_type, drug_count FROM bpsi_polipharmacy_view) AS aux_polipharmacy
+            JOIN bpsi_polipharmacy_drugs_aux_view ON aux_polipharmacy.id = bpsi_polipharmacy_drugs_aux_view.prescription_id
+                                                  AND aux_polipharmacy.drug_type = bpsi_polipharmacy_drugs_aux_view.drug_type
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_location

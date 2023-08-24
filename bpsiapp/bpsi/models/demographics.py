@@ -1,9 +1,9 @@
 from django.db import models
 
 class Municipality(models.Model):
-    name = models.CharField(max_length=30, null=True)
-    district = models.CharField(max_length=20, null=True)
-    nuts3 = models.ForeignKey("Nuts3", on_delete=models.CASCADE, null=True)
+    name = models.CharField(max_length=30)
+    district = models.CharField(max_length=20)
+    nuts3 = models.ForeignKey("Nuts3", on_delete=models.CASCADE)
     #pop_total = models.PositiveIntegerField()
     #pop_male = models.PositiveIntegerField()
     #pop_female = models.PositiveIntegerField()

@@ -1,15 +1,3 @@
-from django.db import connection
-from django.db.models import Count, Sum
-from bpsi.models import PrescriptionMetricsView
-
-def get_prescriptions_info(filters=None, columns=None, group_by=None):
-    prescriptions = PrescriptionMetricsView.objects
-    if filters is not None:
-        prescriptions = prescriptions.filter(*filters)
-    if columns is not None:
-        prescriptions = prescriptions.values(*columns)
-    return list(prescriptions.annotate(total=Sum(*group_by)).order_by("-count"))
-
 # Left here in case it comes in handy
 def build_query(columns, tables, group_by=None, order_by=None):
     """

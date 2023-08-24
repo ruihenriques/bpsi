@@ -3,7 +3,7 @@ from django.db import models
 class Drug(models.Model):
     name = models.CharField(max_length=35, primary_key=True)
     atc_code = models.CharField(max_length=7, unique=True)
-    drug_subtype = models.ForeignKey("DrugSubtype", on_delete=models.CASCADE, null=True)
+    drug_subtype = models.ForeignKey("DrugSubtype", on_delete=models.CASCADE)
     notes = models.TextField(null=True)
     ddd = models.CharField(max_length=10)
 

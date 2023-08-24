@@ -12,6 +12,7 @@ def process_specialities(file, spec_groups, specialties):
         if spec_group not in spec_groups:
             spec_groups[spec_group] = MedicalSpecialtyGroup(name=spec_group, spec_major=spec_major)
         specialties.append(MedicalSpecialty(name=spec, spec_group_id=spec_group))
+    specialties.append(MedicalSpecialty(name="Nao Especialistas", spec_group_id="Na"))
 
 def insert_data(spec_groups, specialties):
     with transaction.atomic():
@@ -19,7 +20,7 @@ def insert_data(spec_groups, specialties):
         MedicalSpecialty.objects.bulk_create(specialties)
 
 def populate_med_specialties():
-    print("Processing medical specialties")
+    print("Processing medical specialties...")
     spec_groups, specialties = {}, []
     process_specialities(path + "specialty_group.txt", spec_groups, specialties)
     insert_data(spec_groups, specialties)

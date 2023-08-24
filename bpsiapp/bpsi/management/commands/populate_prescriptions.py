@@ -15,12 +15,14 @@ def populate_prescriptions(min_year, max_year, locations_dict):
     presc_writer_file = f"{path}temp_presc.csv"
     presc_drugs_writer_file = f"{path}temp_presc_drugs.csv"
     csv_written = os.path.isfile(presc_writer_file) and os.path.isfile(presc_drugs_writer_file)
+    print("Processing prescriptions...")
     if locations_dict == {}:
-        print("Fetching locations...")
+        print("\tFetching locations...")
         locations_dict = {id: True for id in Location.objects.all().values_list("id", flat=True)}
     if csv_written: # This is useless if we are going to read from the CSVs afterwards
         for year in range(min_year, max_year + 1):
             for week in range(1, 54):
+                print(f"\tProcessing locations from {year}, week {week}...")
                 reader = csv.reader(open(f"{path}{year}/w{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
                 next(reader) # Skip header
                 for row in reader:
@@ -40,7 +42,7 @@ def populate_prescriptions(min_year, max_year, locations_dict):
         presc_drugs_writer = csv.writer(presc_drugs_writer_fp, delimiter="|")
         for year in range(min_year, max_year + 1):
             for week in range(1, 54):
-                print(f"Processing prescriptions from {year}, week {week}")
+                print(f"\tProcessing prescriptions from {year}, week {week}...")
                 prescriptions, presc_drugs = [], []
                 reader = csv.reader(open(f"{path}{year}/w{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
                 next(reader) # Skip header
@@ -77,7 +79,7 @@ def populate_prescriptions(min_year, max_year, locations_dict):
                         prescription_dict[presc_id] = True
                         prescriptions.append((presc_id, user_id, week, year, age_group, gender, location_id, med_specialty))
                     presc_drugs.append((drug, drug_mode, drug_box, drug_dosage, presc_id, prescribed_qty, dispensed_qty, regular_price, copayment))
-                print("Writing data to CSV...")
+                print("\t\tWriting data to CSV...")
                 write_prescriptions(prescriptions, presc_drugs, presc_writer, presc_drugs_writer)
         presc_writer_fp.close()
         presc_drugs_writer_fp.close()
@@ -91,8 +93,7 @@ def write_prescriptions(prescriptions, presc_drugs, presc_writer, presc_drugs_wr
 
 def insert_prescriptions(presc_writer_file, presc_drugs_writer_file):
     with connection.cursor() as cursor:
-        print("Inserting prescriptions...")
+        print("\tInserting prescriptions...")
         cursor.copy_from(open(presc_writer_file, "r", encoding="utf-8"), "bpsi_prescription", sep="|", null="", columns=("prescription_id", "user", "week", "year", "age_group", "gender", "prescription_location_id", "med_specialty"))
-        print("Prescriptions inserted, inserting prescription drugs...")
+        print("\tInserting prescription drugs...")
         cursor.copy_from(open(presc_drugs_writer_file, "r", encoding="utf-8"), "bpsi_prescriptiondrug", sep="|", null="", columns=("drug", "mode", "box", "dosage_per_unit", "prescription_id", "prescribed_qty", "dispensed_qty", "regular_price", "copayment"))
-        print("Prescription drugs inserted")

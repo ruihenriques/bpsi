@@ -86,8 +86,6 @@ def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
     plt.show()
 
 def plot_line_graph(df, title, kind, style=None, y_formatter=None):
-    if kind == "pie":
-        pass # TODO
     axes = df.plot(kind=kind, title=title, rot=0, style=style)
     axes.get_xaxis().set_label_text("")
     axes.get_xaxis().set_major_locator(MaxNLocator(integer=True))

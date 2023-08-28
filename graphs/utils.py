@@ -21,6 +21,15 @@ def get_prescription_data(variables, metrics, filters=None):
     data = requests.get(url, json=json)
     return data.json()
 
+def get_two_variable_pie_prescription_dataframe(variables, metric, inner_variable, as_float=False):
+    data = get_prescription_data(variables, metric)
+    
+    # Important: The order of the variables is relevant!
+    df = pd.DataFrame.from_records(data, index=variables).groupby(variables).sum()
+    if as_float:
+        df = df.astype(float)
+    return df, df.groupby(inner_variable).sum()
+
 def get_prescription_dataframe(variables, metric, x_axis):
     assert x_axis in variables
     data = get_prescription_data(variables, metric)
@@ -37,26 +46,6 @@ def get_prescription_dataframe(variables, metric, x_axis):
         
     # Collapse duplicate rows
     return pd.DataFrame.from_records(new_data, index=variables).groupby(variables).sum() 
-
-def plot_line_graph(df, title, kind, style=None, y_formatter=None):
-    if kind == "pie":
-        pass # TODO
-    axes = df.plot(kind=kind, title=title, rot=0, style=style)
-    axes.get_xaxis().set_label_text("")
-    axes.get_xaxis().set_major_locator(MaxNLocator(integer=True))
-    if y_formatter:
-        axes.get_yaxis().set_major_formatter(y_formatter)
-    plt.draw()
-    plt.show()
-
-def get_two_variable_pie_prescription_dataframe(variables, metric, inner_variable, as_float=False):
-    data = get_prescription_data(variables, metric)
-    
-    # Important: The order of the variables is relevant!
-    df = pd.DataFrame.from_records(data, index=variables).groupby(variables).sum()
-    if as_float:
-        df = df.astype(float)
-    return df, df.groupby(inner_variable).sum()
 
 def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
     # Plotting the nested pie chart
@@ -80,12 +69,29 @@ def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
     #patches, labels, pct_texts = ax.pie(outer_sizes, radius=1, pctdistance=0.75, rotatelabels=True, labels=outer_labels, autopct='%1.1f%%', colors=[plot_colours[label] for label, _ in outer_df.index], wedgeprops=dict(width=0.5, edgecolor='w'))
     #for label, pct_text in zip(labels, pct_texts):
     #    pct_text.set_rotation(label.get_rotation())
-    patches, labels = ax.pie(outer_sizes, radius=1, labeldistance=0.6, rotatelabels=True, labels=outer_labels, colors=[plot_colours[label] for label, _ in outer_df.index], wedgeprops=dict(width=0.5, edgecolor='w'))
-    
+    patches, labels = ax.pie(outer_sizes, radius=1, labeldistance=0.75, rotatelabels=True, labels=outer_labels, colors=[plot_colours[label] for label, _ in outer_df.index], wedgeprops=dict(width=0.5, edgecolor='w'))
+    for label in labels:
+        label.set_horizontalalignment("center")
+        label.set_verticalalignment("center")
+        
     #patches, labels, pct_texts = ax.pie(inner_sizes, radius=0.5, labeldistance=0.25, pctdistance=0.55, labels=inner_labels, autopct='%1.1f%%', colors=[plot_colours[label] for label in inner_labels], wedgeprops=dict(width=0.5, edgecolor='w'))
     patches, labels = ax.pie(inner_sizes, radius=0.5, labeldistance=0.5, labels=inner_labels, colors=[plot_colours[label] for label in inner_labels], wedgeprops=dict(width=0.5, edgecolor='w'))
+    for label in labels:
+        label.set_horizontalalignment("center")
+        label.set_verticalalignment("center")
     
     # Equal aspect ratio ensures that pie is drawn as a circle
-    ax.axis("equal")  
+    ax.axis('equal')  
     plt.title(title)
+    plt.show()
+
+def plot_line_graph(df, title, kind, style=None, y_formatter=None):
+    if kind == "pie":
+        pass # TODO
+    axes = df.plot(kind=kind, title=title, rot=0, style=style)
+    axes.get_xaxis().set_label_text("")
+    axes.get_xaxis().set_major_locator(MaxNLocator(integer=True))
+    if y_formatter:
+        axes.get_yaxis().set_major_formatter(y_formatter)
+    plt.draw()
     plt.show()

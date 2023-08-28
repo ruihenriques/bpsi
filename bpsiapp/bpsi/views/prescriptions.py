@@ -19,10 +19,19 @@ def get_prescriptions_info(request):
     
     # Ensure that the request is valid
     if "filters" in data:
-        pass # TODO
+        if len(data["filters"]) != len(set(data["filters"]) & possible_variables.union(possible_metrics)):
+            return JsonResponse({"error": "Invalid filters"}, status=400)
+        if "municipality" in data["filters"] and "district" not in data["filters"]:
+            return JsonResponse({"error": "Invalid variables. Municipality must be paired up with district!"}, status=400)
+        for filter in data["filters"]:
+            if not filter.endswith("__in"):
+                filter.append("__in")
+            prescriptions = prescriptions.filter(**{filter: data["filters"][filter]})
     if "variables" in data:
         if len(data["variables"]) != len(set(data["variables"]) & possible_variables):
             return JsonResponse({"error": "Invalid variables"}, status=400)
+        if "municipality" in data["variables"] and "district" not in data["variables"]:
+            return JsonResponse({"error": "Invalid variables. Municipality must be paired up with district!"}, status=400)
         prescriptions = prescriptions.values(*data["variables"])
     if "metrics" not in data:
         return JsonResponse({"error": "Missing metrics"}, status=400)

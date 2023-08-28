@@ -20,6 +20,21 @@ def get_prescription_data(variables, metrics, filters=None):
     data = requests.get(url, json=json)
     return data.json()
 
+def plot_prescriptions_by_gender_and_age():
+    plot_colours = {"M": "#2E88B6", "F": "#EFA7AC"}
+    for metric in ["prescription_count", "sum_regular_price", "sum_copayment"]:
+        df, gendered_df = get_two_variable_pie_prescription_dataframe(["gender", "age_group"], metric, "gender", as_float=True)
+        plot_two_layer_pie_chart(df, gendered_df, metric, plot_colours, "adfg")
+
+def get_two_variable_pie_prescription_dataframe(variables, metric, inner_variable, as_float=False):
+    data = get_prescription_data(variables, metric)
+    
+    # Important: The order of the variables is relevant!
+    df = pd.DataFrame.from_records(data, index=variables).groupby(variables).sum()
+    if as_float:
+        df = df.astype(float)
+    return df, df.groupby(inner_variable).sum()
+
 def get_prescription_dataframe(variables, metric, x_axis):
     assert x_axis in variables
     data = get_prescription_data(variables, metric)
@@ -37,8 +52,39 @@ def get_prescription_dataframe(variables, metric, x_axis):
     # Collapse duplicate rows
     return pd.DataFrame.from_records(new_data, index=variables).groupby(variables).sum() 
 
+def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
+    # Plotting the nested pie chart
+    fig, ax = plt.subplots()
+    
+    # Calculating sizes and labels for the inner and outer pie charts
+    outer_sizes = []
+    outer_labels = []
+    inner_sizes = inner_df[metric].tolist()
+    inner_labels = inner_df.index.tolist()
+
+    print(outer_df)
+    for gender in inner_labels:
+        outer_sizes.extend(outer_df.loc[gender][metric].tolist())
+        outer_labels.extend(outer_df.loc[gender].index.tolist())
+        
+    if "[+80]" in outer_labels:
+        outer_labels.remove("[+80]")
+        outer_labels.append("80+")
+        
+    #patches, labels, pct_texts = ax.pie(outer_sizes, radius=1, pctdistance=0.75, rotatelabels=True, labels=outer_labels, autopct='%1.1f%%', colors=[plot_colours[label] for label, _ in outer_df.index], wedgeprops=dict(width=0.5, edgecolor='w'))
+    #for label, pct_text in zip(labels, pct_texts):
+    #    pct_text.set_rotation(label.get_rotation())
+    patches, labels = ax.pie(outer_sizes, radius=1, labeldistance=0.6, rotatelabels=True, labels=outer_labels, colors=[plot_colours[label] for label, _ in outer_df.index], wedgeprops=dict(width=0.5, edgecolor='w'))
+    
+    #patches, labels, pct_texts = ax.pie(inner_sizes, radius=0.5, labeldistance=0.25, pctdistance=0.55, labels=inner_labels, autopct='%1.1f%%', colors=[plot_colours[label] for label in inner_labels], wedgeprops=dict(width=0.5, edgecolor='w'))
+    patches, labels = ax.pie(inner_sizes, radius=0.5, labeldistance=0.5, labels=inner_labels, colors=[plot_colours[label] for label in inner_labels], wedgeprops=dict(width=0.5, edgecolor='w'))
+    
+    # Equal aspect ratio ensures that pie is drawn as a circle
+    ax.axis('equal')  
+    plt.title(title)
+    plt.show()
+
 def plot_line_graph(df, title, kind, style=None, y_formatter=None):
-    print(df)
     if kind == "pie":
         pass # TODO
     axes = df.plot(kind=kind, title=title, rot=0, style=style)
@@ -50,5 +96,6 @@ def plot_line_graph(df, title, kind, style=None, y_formatter=None):
     plt.show()
     
 if __name__ == "__main__":
-    df = get_prescription_dataframe(["drug_type", "year"], "prescription_count", "drug_type")
-    plot_line_graph(df, "Prescriptions by Drug Type", "line", y_formatter=million_formatter)
+    #df = get_prescription_dataframe(["drug_type", "year"], "prescription_count", "drug_type")
+    #plot_line_graph(df, "Prescriptions by Drug Type", "line", y_formatter=million_formatter)
+    plot_prescriptions_by_gender_and_age()

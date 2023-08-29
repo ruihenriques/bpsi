@@ -10,6 +10,16 @@ path = "/home/funky/tese/data/Prescricao_Dispensa/"
 psych_drugs = ["Escitalopram", "Brotizolam", "Diazepam", "Paroxetina", "Sertralina", "Haloperidol", "Trazodona", "Amitriptilina", "Fluoxetina", "Lorazepam", "Bromazepam", "Midazolam", "Clorazepato dipotássico", "Alprazolam", "Flurazepam", "Levomepromazina", "Clobazam", "Quetiapina", "Olanzapina", "Mirtazapina", "Sulpirida", "Fluvoxamina", "Cloxazolam", "Oxazepam", "Tiaprida", "Venlafaxina", "Mexazolam", "Clomipramina", "Amissulprida", "Temazepam", "Maprotilina", "Dosulepina", "Estazolam", "Risperidona", "Ciamemazina", "Citalopram", "Duloxetina", "Aripiprazol", "Loprazolam", "Cetazolam", "Imipramina", "Vortioxetina", "Clorodiazepóxido", "Melperona", "Clorpromazina", "Moclobemida", "Nortriptilina", "Zuclopentixol", "Paliperidona", "Trimipramina", "Zotepina", "Flupentixol", "Milnaciprano", "Ziprasidona", "Reboxetina", "Pimozida", "Pirlindol", "Prazepam", "Mianserina", "Triazolam", "Flufenazina"]
 psych_drugs = {drug: True for drug in psych_drugs} # Faster lookup
 
+age_groups = {
+    "[18-29]": "18-29",
+    "[30-39]": "30-39",
+    "[40-49]": "40-49",
+    "[50-59]": "50-59",
+    "[60-69]": "60-69",
+    "[70-79]": "70-79",
+    "[80+]": "80+"
+}
+
 def populate_prescriptions(min_year, max_year, locations_dict):
     locations, prescription_dict = [], {}
     presc_writer_file = f"{path}temp_presc.csv"
@@ -56,6 +66,7 @@ def populate_prescriptions(min_year, max_year, locations_dict):
                         (_, user_id, presc_id, location_id, district, municipality, age_group, gender, med_specialty, drug, \
                         drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty) = row
                         regular_price, copayment = None, None
+                    age_group = age_groups[age_group]
                     if drug not in psych_drugs:
                         continue # Prescription already checked / Irrelevant drug
                     if drug == "Cloropromazina":

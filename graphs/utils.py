@@ -7,6 +7,14 @@ from copy import deepcopy
 
 url = "http://localhost:8000/bpsi/prescriptions"
 
+column_to_title = {
+    "gender": "Gender",
+    "age_group": "Age Group",
+    "prescription_count": "Prescriptions",
+    "sum_regular_price": "Regular Price",
+    "sum_copayment": "State Copayment"
+}
+
 def million_formatter(x, pos):
     return f"{x/1000000:.0f}M"
 
@@ -21,13 +29,11 @@ def get_prescription_data(variables, metrics, filters=None):
     data = requests.get(url, json=json)
     return data.json()
 
-def get_two_variable_pie_prescription_dataframe(variables, metric, inner_variable, as_float=False):
+def get_two_variable_pie_prescription_dataframe(variables, metric, inner_variable):
     data = get_prescription_data(variables, metric)
     
     # Important: The order of the variables is relevant!
     df = pd.DataFrame.from_records(data, index=variables).groupby(variables).sum()
-    if as_float:
-        df = df.astype(float)
     return df, df.groupby(inner_variable).sum()
 
 def get_prescription_dataframe(variables, metric, x_axis):
@@ -45,7 +51,12 @@ def get_prescription_dataframe(variables, metric, x_axis):
         del entry[x_axis]
         
     # Collapse duplicate rows
-    return pd.DataFrame.from_records(new_data, index=variables).groupby(variables).sum() 
+    df = pd.DataFrame.from_records(new_data, index=variables).groupby(variables).sum()
+    
+    if "age_group" in variables:
+        df = df.rename(index={"[+80]": "[80+]"})
+        
+    return df.sort_index()
 
 def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
     # Plotting the nested pie chart
@@ -57,7 +68,6 @@ def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
     inner_sizes = inner_df[metric].tolist()
     inner_labels = inner_df.index.tolist()
 
-    print(outer_df)
     for gender in inner_labels:
         outer_sizes.extend(outer_df.loc[gender][metric].tolist())
         outer_labels.extend(outer_df.loc[gender].index.tolist())
@@ -85,11 +95,15 @@ def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
     plt.title(title)
     plt.show()
 
-def plot_line_graph(df, title, kind, style=None, y_formatter=None):
-    axes = df.plot(kind=kind, title=title, rot=0, style=style)
-    axes.get_xaxis().set_label_text("")
+def plot_graph(df, title, kind, x_axis_label="", y_axis_label="", plot_colours=None, stacked=False, style=None, y_formatter=None):
+    if plot_colours:
+        labels = df.columns.tolist()
+        plot_colours = [plot_colours[label] for label in labels]
+    axes = df.plot(kind=kind, title=title, rot=0, style=style, stacked=stacked, color=plot_colours)
+    axes.get_xaxis().set_label_text(x_axis_label)
     axes.get_xaxis().set_major_locator(MaxNLocator(integer=True))
     if y_formatter:
         axes.get_yaxis().set_major_formatter(y_formatter)
+    axes.get_yaxis().set_label_text(y_axis_label)
     plt.draw()
     plt.show()

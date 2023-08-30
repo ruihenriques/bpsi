@@ -26,9 +26,11 @@ def get_prescriptions_info(request):
         if "municipality" in data["filters"] and "district" not in data["filters"]:
             return JsonResponse({"error": "Invalid filters. Municipality must be paired up with district!"}, status=400)
         for filter in data["filters"]:
+            filter_name = filter
             if not filter.endswith("__in"):
-                filter.append("__in")
-            prescriptions = prescriptions.filter(**{filter: data["filters"][filter]})
+                filter_name += "__in"
+            print(filter_name, data["filters"][filter])
+            prescriptions = prescriptions.filter(**{filter_name: data["filters"][filter]})
             
     if "variables" in data:
         if len(data["variables"]) != len(set(data["variables"]) & possible_variables):

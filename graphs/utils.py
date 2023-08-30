@@ -11,12 +11,15 @@ column_to_title = {
     "gender": "Gender",
     "age_group": "Age Group",
     "prescription_count": "Prescriptions",
-    "sum_regular_price": "Regular Price",
-    "sum_copayment": "State Copayment"
+    "sum_regular_price": "Regular Price (€)",
+    "sum_copayment": "State Copayment (€)",
+    "nuts2": "NUTS II",
+    "district": "District",
+    "drug_name": "Drug"
 }
 
 def million_formatter(x, pos):
-    return f"{x/1000000:.0f}M"
+    return f"{x/1000000:.1f}M"
 
 def get_prescription_data(variables, metrics, filters=None):
     if not isinstance(variables, list):
@@ -25,7 +28,11 @@ def get_prescription_data(variables, metrics, filters=None):
         metrics = [metrics]
     json = {"variables": variables, "metrics": metrics}
     if filters:
+        for filter in filters:
+            if not type(filters[filter]) in [list, tuple]:
+                filters[filter] = [filters[filter]]
         json["filters"] = filters
+        
     data = requests.get(url, json=json)
     return data.json()
 
@@ -36,9 +43,9 @@ def get_two_variable_pie_prescription_dataframe(variables, metric, inner_variabl
     df = pd.DataFrame.from_records(data, index=variables).groupby(variables).sum()
     return df, df.groupby(inner_variable).sum()
 
-def get_prescription_dataframe(variables, metric, x_axis):
+def get_prescription_dataframe(variables, metric, x_axis, filters=None):
     assert x_axis in variables
-    data = get_prescription_data(variables, metric)
+    data = get_prescription_data(variables, metric, filters=filters)
     
     # Convert to dataframe while changing x_axis to index
     variables.pop(variables.index(x_axis))
@@ -100,6 +107,7 @@ def plot_graph(df, title, kind, x_axis_label="", y_axis_label="", plot_colours=N
         labels = df.columns.tolist()
         plot_colours = [plot_colours[label] for label in labels]
     axes = df.plot(kind=kind, title=title, rot=0, style=style, stacked=stacked, color=plot_colours)
+    axes.get_xaxis().set_ticks(range(len(df.index)))
     axes.get_xaxis().set_label_text(x_axis_label)
     axes.get_xaxis().set_major_locator(MaxNLocator(integer=True))
     if y_formatter:

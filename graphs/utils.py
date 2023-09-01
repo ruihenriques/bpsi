@@ -26,13 +26,15 @@ def get_prescription_data(variables, metrics, filters=None):
         variables = [variables]
     if not isinstance(metrics, list):
         metrics = [metrics]
+        
     json = {"variables": variables, "metrics": metrics}
     if filters:
-        for filter in filters:
-            if not type(filters[filter]) in [list, tuple]:
-                filters[filter] = [filters[filter]]
-        json["filters"] = filters
-        
+        filters_copy = deepcopy(filters)
+        for filter in filters_copy:
+            if not type(filters_copy[filter]) in [list, tuple]:
+                filters_copy[filter] = [filters_copy[filter]]
+        json["filters"] = filters_copy
+    
     data = requests.get(url, json=json)
     return data.json()
 
@@ -43,27 +45,39 @@ def get_two_variable_pie_prescription_dataframe(variables, metric, inner_variabl
     df = pd.DataFrame.from_records(data, index=variables).groupby(variables).sum()
     return df, df.groupby(inner_variable).sum()
 
-def get_prescription_dataframe(variables, metric, x_axis, filters=None):
-    assert x_axis in variables
-    data = get_prescription_data(variables, metric, filters=filters)
+def get_prescription_dataframe(variables, metric, ascending=None, x_axis=None, filters=None):
+    
+    data = get_prescription_data([x_axis] + variables if x_axis else variables, metric, filters=filters)
     
     # Convert to dataframe while changing x_axis to index
-    variables.pop(variables.index(x_axis))
-    new_data = []
-    for entry in deepcopy(data):
-        label = entry[x_axis]
-        entry[label] = entry[metric]
-        del entry[metric]
-        new_data.append(entry)
-        del entry[x_axis]
+    if x_axis:
+        new_data = []
+        for entry in deepcopy(data):
+            label = entry[x_axis]
+            entry[label] = entry[metric]
+            del entry[metric]
+            new_data.append(entry)
+            del entry[x_axis]
+    else:
+        new_data = data
         
     # Collapse duplicate rows
     df = pd.DataFrame.from_records(new_data, index=variables).groupby(variables).sum()
     
+    # This will eventually be deprecated (the strings have been replaced in the backend)
     if "age_group" in variables:
         df = df.rename(index={"[+80]": "[80+]"})
+    
+    # Inpose a row order
+    if ascending is None:
+        df = df.sort_index()
+    else:
+        sum = df.sum(1)
+        sum.sort_values(ascending=ascending, inplace=True)
+        print(sum)
+        df = df.reindex(sum.index)
         
-    return df.sort_index()
+    return df
 
 def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
     # Plotting the nested pie chart
@@ -86,13 +100,13 @@ def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
     #patches, labels, pct_texts = ax.pie(outer_sizes, radius=1, pctdistance=0.75, rotatelabels=True, labels=outer_labels, autopct='%1.1f%%', colors=[plot_colours[label] for label, _ in outer_df.index], wedgeprops=dict(width=0.5, edgecolor='w'))
     #for label, pct_text in zip(labels, pct_texts):
     #    pct_text.set_rotation(label.get_rotation())
-    patches, labels = ax.pie(outer_sizes, radius=1, labeldistance=0.75, rotatelabels=True, labels=outer_labels, colors=[plot_colours[label] for label, _ in outer_df.index], wedgeprops=dict(width=0.5, edgecolor='w'))
+    _, labels = ax.pie(outer_sizes, radius=1, labeldistance=0.75, rotatelabels=True, labels=outer_labels, colors=[plot_colours[label] for label, _ in outer_df.index], wedgeprops=dict(width=0.5, edgecolor='w'))
     for label in labels:
         label.set_horizontalalignment("center")
         label.set_verticalalignment("center")
         
     #patches, labels, pct_texts = ax.pie(inner_sizes, radius=0.5, labeldistance=0.25, pctdistance=0.55, labels=inner_labels, autopct='%1.1f%%', colors=[plot_colours[label] for label in inner_labels], wedgeprops=dict(width=0.5, edgecolor='w'))
-    patches, labels = ax.pie(inner_sizes, radius=0.5, labeldistance=0.5, labels=inner_labels, colors=[plot_colours[label] for label in inner_labels], wedgeprops=dict(width=0.5, edgecolor='w'))
+    _, labels = ax.pie(inner_sizes, radius=0.5, labeldistance=0.5, labels=inner_labels, colors=[plot_colours[label] for label in inner_labels], wedgeprops=dict(width=0.5, edgecolor='w'))
     for label in labels:
         label.set_horizontalalignment("center")
         label.set_verticalalignment("center")
@@ -105,13 +119,15 @@ def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
 def plot_graph(df, title, kind, x_axis_label="", y_axis_label="", plot_colours=None, stacked=False, style=None, y_formatter=None):
     if plot_colours:
         labels = df.columns.tolist()
-        plot_colours = [plot_colours[label] for label in labels]
+        plot_colours = [plot_colours[label] if label in plot_colours else "#2E88B6" for label in labels]
+    
     axes = df.plot(kind=kind, title=title, rot=0, style=style, stacked=stacked, color=plot_colours)
-    axes.get_xaxis().set_ticks(range(len(df.index)))
     axes.get_xaxis().set_label_text(x_axis_label)
     axes.get_xaxis().set_major_locator(MaxNLocator(integer=True))
+    
     if y_formatter:
         axes.get_yaxis().set_major_formatter(y_formatter)
     axes.get_yaxis().set_label_text(y_axis_label)
+    
     plt.draw()
     plt.show()

@@ -32,3 +32,5 @@ if __name__ == "__main__":
         for metric in metrics:
             get_prescription_plot(variable, metric, gendered=gendered, ascending=None if variable == "age_group" else False,
                                   filters=[None] if variable in ["drug_name", "drug_type"] else filters)
+            
+    get_prescription_plot("year", "user_count", gendered=True)

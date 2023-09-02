@@ -26,11 +26,24 @@ class PrescriptionMetricsView(models.Model):
     prescription_count = models.IntegerField()
 
     def save(self, *args, **kwargs):
-        raise NotSupportedError('This model is tied to a view, it cannot be saved.')
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
     
     class Meta:
         managed = False
         db_table = "bpsi_prescriptionmetrics_view"
+        
+class PrescriptionUserMetricsView(models.Model):
+    id = models.CharField(max_length=35, primary_key=True)
+    year = models.IntegerField()
+    gender = models.CharField(max_length=2)
+    user_count = models.IntegerField()
+    
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_usermetrics_view"
         
 class PolipharmacyView(models.Model):
     """This view shows how many drugs of each type are prescribed to each patient,
@@ -50,7 +63,7 @@ class PolipharmacyView(models.Model):
     drug_count = models.IntegerField()
 
     def save(self, *args, **kwargs):
-        raise NotSupportedError('This model is tied to a view, it cannot be saved.')
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
     
     class Meta:
         managed = False
@@ -67,7 +80,7 @@ class PolipharmacyDrugsView(models.Model):
     drug_count = models.IntegerField()
     
     def save(self, *args, **kwargs):
-        raise NotSupportedError('This model is tied to a view, it cannot be saved.')
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
     
     class Meta:
         managed = False

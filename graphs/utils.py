@@ -5,7 +5,8 @@ import pandas as pd
 from matplotlib.ticker import MaxNLocator
 from copy import deepcopy
 
-url = "http://localhost:8000/bpsi/prescriptions"
+prescriptions_url = "http://localhost:8000/bpsi/prescriptions"
+users_url = "http://localhost:8000/bpsi/users"
 
 column_to_title = {
     "gender": "Gender",
@@ -15,7 +16,9 @@ column_to_title = {
     "sum_copayment": "State Copayment (€)",
     "nuts2": "NUTS II",
     "district": "District",
-    "drug_name": "Drug"
+    "drug_name": "Drug",
+    "year": "Year",
+    "user_count": "Users"
 }
 
 def million_formatter(x, pos):
@@ -35,7 +38,7 @@ def get_prescription_data(variables, metrics, filters=None):
                 filters_copy[filter] = [filters_copy[filter]]
         json["filters"] = filters_copy
     
-    data = requests.get(url, json=json)
+    data = requests.get(users_url if metrics == ["user_count"] else prescriptions_url, json=json)
     return data.json()
 
 def get_two_variable_pie_prescription_dataframe(variables, metric, inner_variable):

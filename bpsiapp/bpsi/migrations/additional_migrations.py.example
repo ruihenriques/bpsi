@@ -70,6 +70,27 @@ class Migration(migrations.Migration):
                      bpsi_prescription.age_group, bpsi_prescription.gender
         """),
         migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_usermetrics_view AS
+            SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
+                   year, gender,
+                   COUNT(*) AS user_count
+            FROM (SELECT year, "user", gender
+                  FROM bpsi_prescription
+                  GROUP BY year, "user", gender
+                  HAVING COUNT(DISTINCT gender) = 1) AS distinct_gender_users
+            GROUP BY year, gender
+            UNION ALL
+            SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
+                   year, '-1' AS gender,
+                   COUNT(*) AS user_count
+            FROM (SELECT year, "user"
+                  FROM bpsi_prescription
+                  GROUP BY year, "user"
+                  HAVING COUNT(DISTINCT gender) > 1) AS changed_gender_users
+            GROUP BY year, gender
+            ORDER BY year, gender;
+        """)
+        migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_polipharmacy_view AS
             SELECT bpsi_prescription.prescription_id AS id,
                    bpsi_prescription.year,

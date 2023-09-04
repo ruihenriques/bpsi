@@ -72,6 +72,38 @@ class Migration(migrations.Migration):
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_usermetrics_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
+                   year, drug_type, gender,
+                   COUNT(*) AS user_count
+            FROM (SELECT bpsi_prescription.year, 
+                         bpsi_prescription.user,
+                         bpsi_drugsubtype.drug_type,
+                         bpsi_prescription.gender
+                  FROM bpsi_prescriptiondrug
+                  JOIN bpsi_drug ON bpsi_prescriptiondrug.drug = bpsi_drug.name
+                  JOIN bpsi_drugsubtype ON bpsi_drug.drug_subtype_id = bpsi_drugsubtype.name
+                  JOIN bpsi_prescription ON bpsi_prescriptiondrug.prescription_id = bpsi_prescription.prescription_id 
+                  GROUP BY year, "user", drug_type, gender
+                  HAVING COUNT(DISTINCT gender) = 1) AS distinct_gender_users
+            GROUP BY year, drug_type, gender
+            UNION ALL
+            SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
+                   year, drug_type, '-1' AS gender,
+                   COUNT(*) AS user_count
+            FROM (SELECT bpsi_prescription.year, 
+                         bpsi_prescription.user,
+                         bpsi_drugsubtype.drug_type
+                  FROM bpsi_prescriptiondrug
+                  JOIN bpsi_drug ON bpsi_prescriptiondrug.drug = bpsi_drug.name
+                  JOIN bpsi_drugsubtype ON bpsi_drug.drug_subtype_id = bpsi_drugsubtype.name
+                  JOIN bpsi_prescription ON bpsi_prescriptiondrug.prescription_id = bpsi_prescription.prescription_id 
+                  GROUP BY year, "user", drug_type
+                  HAVING COUNT(DISTINCT gender) > 1) AS changed_gender_users
+            GROUP BY year, drug_type, gender
+            ORDER BY year, drug_type, gender;
+        """)
+        migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_usermetrics_general_view AS
+            SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
                    year, gender,
                    COUNT(*) AS user_count
             FROM (SELECT year, "user", gender

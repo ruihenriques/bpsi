@@ -1,10 +1,11 @@
 from django.db.models import Sum
-from bpsi.models import PrescriptionMetricsView, PrescriptionUserMetricsView
+from bpsi.models import PrescriptionMetricsView, PrescriptionUserMetricsView, PrescriptionUserMetricsGeneralView
 from django.http import JsonResponse
 import json
 
 possible_variables = set(["year", "drug_name", "drug_type", "district", "municipality", "nuts3", "nuts2", "nuts1", "age_group", "gender"])
-possible_user_variables = set(["year", "gender"])
+possible_overall_user_filters = set(["year", "gender", "user_count"])
+possible_user_filters = set(["year", "drug_type", "gender", "user_count"])
 possible_metrics = set(["sum_prescribed_qty", "sum_dispensed_qty", "sum_prescribed_ddds", "sum_dispensed_ddds", "sum_regular_price", "sum_copayment", "prescription_count"])
 metrics_to_float = set(["sum_prescribed_ddds", "sum_dispensed_ddds", "sum_regular_price", "sum_copayment"])
 
@@ -18,6 +19,7 @@ def get_prescriptions_info(request):
                        sum_copayment, prescription_count]"""
     
     prescriptions = PrescriptionMetricsView.objects.all()
+    
     
     if not request.body:
         return JsonResponse(list(prescriptions.values()), safe=False)
@@ -37,15 +39,15 @@ def get_prescriptions_info(request):
             if type(data["filters"][filter]) not in [list, tuple]:
                 data["filters"][filter] = [data["filters"][filter]]
             prescriptions = prescriptions.filter(**{filter_name: data["filters"][filter]})
-    
-    print(prescriptions[:5])
-    
+        
     if "variables" in data:
         if len(data["variables"]) != len(set(data["variables"]) & possible_variables):
             return JsonResponse({"error": "Invalid variables"}, status=400)
         if "municipality" in data["variables"] and "district" not in data["variables"]:
             return JsonResponse({"error": "Invalid variables. Municipality must be paired up with district!"}, status=400)
         prescriptions = prescriptions.values(*data["variables"])
+    else:
+        prescriptions = prescriptions.values(*possible_variables)
         
     if "metrics" not in data:
         return JsonResponse({"error": "Missing metrics"}, status=400)
@@ -56,8 +58,6 @@ def get_prescriptions_info(request):
     for metrics in data["metrics"]:
         prescriptions = prescriptions.annotate(**{metrics: Sum(metrics)})
         
-    print(prescriptions[:5])
-        
     prescriptions = list(prescriptions)
     for prescription in prescriptions:
         for metric in set(data["metrics"]) & set(metrics_to_float):
@@ -65,27 +65,51 @@ def get_prescriptions_info(request):
             
     return JsonResponse(prescriptions, safe=False)
 
+def get_prescription_users_general_info(request):
+    """Returns a list of dictionaries containing the information
+    about the users (no distinction between drug types).
+    Possible filters: [year, gender]"""
+                       
+    users = PrescriptionUserMetricsGeneralView.objects.all()
+    
+    print(request.body)
+    if request.body not in (None, b"{}"):
+        data = json.loads(request.body)
+        
+        # Ensure that the request is valid
+        if "filters" in data:
+            if len(data["filters"]) != len(set(data["filters"]) & possible_overall_user_filters):
+                return JsonResponse({"error": "Invalid filters"}, status=400)
+            for filter in data["filters"]:
+                filter_name = filter
+                if not filter.endswith("__in"):
+                    filter_name += "__in"
+                if type(data["filters"][filter]) not in [list, tuple]:
+                    data["filters"][filter] = [data["filters"][filter]]
+                users = users.filter(**{filter_name: data["filters"][filter]})
+            
+    return JsonResponse(list(users.values(*possible_overall_user_filters)), safe=False)
+
 def get_prescription_users_info(request):
     """Returns a list of dictionaries containing the information about the users.
-    Possible variables: [year, gender]"""
+    Possible filters: [year, gender, drug_type]"""
                        
     users = PrescriptionUserMetricsView.objects.all()
     
-    if not request.body:
-        return JsonResponse(list(users.values()), safe=False)
+    print(request.body)
+    if request.body not in (None, b"{}"):        
+        data = json.loads(request.body)
         
-    data = json.loads(request.body)
-    
-    # Ensure that the request is valid
-    if "filters" in data:
-        if len(data["filters"]) != len(set(data["filters"]) & possible_user_variables.union(possible_metrics)):
-            return JsonResponse({"error": "Invalid filters"}, status=400)
-        for filter in data["filters"]:
-            filter_name = filter
-            if not filter.endswith("__in"):
-                filter_name += "__in"
-            if type(data["filters"][filter]) not in [list, tuple]:
-                data["filters"][filter] = [data["filters"][filter]]
-            users = users.filter(**{filter_name: data["filters"][filter]})
+        # Ensure that the request is valid
+        if "filters" in data:
+            if len(data["filters"]) != len(set(data["filters"]) & possible_user_filters):
+                return JsonResponse({"error": "Invalid filters"}, status=400)
+            for filter in data["filters"]:
+                filter_name = filter
+                if not filter.endswith("__in"):
+                    filter_name += "__in"
+                if type(data["filters"][filter]) not in [list, tuple]:
+                    data["filters"][filter] = [data["filters"][filter]]
+                users = users.filter(**{filter_name: data["filters"][filter]})
             
-    return JsonResponse(list(users), safe=False)
+    return JsonResponse(list(users.values(*possible_user_filters)), safe=False)

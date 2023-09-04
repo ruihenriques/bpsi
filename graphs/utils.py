@@ -7,6 +7,7 @@ from copy import deepcopy
 
 prescriptions_url = "http://localhost:8000/bpsi/prescriptions"
 users_url = "http://localhost:8000/bpsi/users"
+users_general_url = "http://localhost:8000/bpsi/users/overall"
 
 column_to_title = {
     "gender": "Gender",
@@ -16,6 +17,7 @@ column_to_title = {
     "sum_copayment": "State Copayment (€)",
     "nuts2": "NUTS II",
     "district": "District",
+    "drug_type": "Drug Type",
     "drug_name": "Drug",
     "year": "Year",
     "user_count": "Users"
@@ -24,6 +26,14 @@ column_to_title = {
 def million_formatter(x, pos):
     return f"{x/1000000:.1f}M"
 
+def request_data(url, json=None):
+    r = requests.get(url, json=json)
+    if r.status_code != 200:
+        raise Exception(f"Error {r.status_code}: {r.text}")
+    return r.json()
+    
+# TODO: Maybe try to collapse the two following functions into one...
+    
 def get_prescription_data(variables, metrics, filters=None):
     if not isinstance(variables, list):
         variables = [variables]
@@ -38,8 +48,19 @@ def get_prescription_data(variables, metrics, filters=None):
                 filters_copy[filter] = [filters_copy[filter]]
         json["filters"] = filters_copy
     
-    data = requests.get(users_url if metrics == ["user_count"] else prescriptions_url, json=json)
-    return data.json()
+    return request_data(prescriptions_url, json=json)
+
+def get_users_data(by_drug_type=False, filters=None):
+
+    json = {}
+    if filters:
+        filters_copy = deepcopy(filters)
+        for filter in filters_copy:
+            if not type(filters_copy[filter]) in [list, tuple]:
+                filters_copy[filter] = [filters_copy[filter]]
+        json["filters"] = filters_copy
+    
+    return request_data(users_url if by_drug_type else users_general_url, json=json)
 
 def get_two_variable_pie_prescription_dataframe(variables, metric, inner_variable):
     data = get_prescription_data(variables, metric)
@@ -50,7 +71,10 @@ def get_two_variable_pie_prescription_dataframe(variables, metric, inner_variabl
 
 def get_prescription_dataframe(variables, metric, ascending=None, x_axis=None, filters=None):
     
-    data = get_prescription_data([x_axis] + variables if x_axis else variables, metric, filters=filters)
+    if metric == "user_count":
+        data = get_users_data(by_drug_type="drug_type" in variables, filters=filters)
+    else:
+        data = get_prescription_data([x_axis] + variables if x_axis else variables, metric, filters=filters)
     
     # Convert to dataframe while changing x_axis to index
     if x_axis:
@@ -71,7 +95,7 @@ def get_prescription_dataframe(variables, metric, ascending=None, x_axis=None, f
     if "age_group" in variables:
         df = df.rename(index={"[+80]": "[80+]"})
     
-    # Inpose a row order
+    # Impose a row order
     if ascending is None:
         df = df.sort_index()
     else:
@@ -119,7 +143,8 @@ def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
     plt.title(title)
     plt.show()
 
-def plot_graph(df, title, kind, x_axis_label="", y_axis_label="", plot_colours=None, stacked=False, style=None, y_formatter=None):
+def plot_graph(df, title, kind, x_axis_label="", y_axis_label="",
+               plot_colours=None, stacked=False, style=None, y_formatter=None):
     if plot_colours:
         labels = df.columns.tolist()
         plot_colours = [plot_colours[label] if label in plot_colours else "#2E88B6" for label in labels]

@@ -31,8 +31,22 @@ class PrescriptionMetricsView(models.Model):
     class Meta:
         managed = False
         db_table = "bpsi_prescriptionmetrics_view"
-        
+
 class PrescriptionUserMetricsView(models.Model):
+    id = models.CharField(max_length=35, primary_key=True)
+    year = models.IntegerField()
+    drug_type = models.CharField(max_length=25)
+    gender = models.CharField(max_length=2)
+    user_count = models.IntegerField()
+    
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_usermetrics_view"
+             
+class PrescriptionUserMetricsGeneralView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.IntegerField()
     gender = models.CharField(max_length=2)
@@ -43,7 +57,7 @@ class PrescriptionUserMetricsView(models.Model):
     
     class Meta:
         managed = False
-        db_table = "bpsi_usermetrics_view"
+        db_table = "bpsi_usermetrics_general_view"
         
 class PolipharmacyView(models.Model):
     """This view shows how many drugs of each type are prescribed to each patient,

@@ -135,6 +135,13 @@ class Migration(migrations.Migration):
                                                   AND aux_polipharmacy.drug_type = bpsi_polipharmacy_drugs_aux_view.drug_type
         """),
         migrations.RunSQL("""
+            ALTER TABLE bpsi_municipalitypopulation
+                ADD CONSTRAINT municipalitypopulation_fkey
+                FOREIGN KEY (municipality, district)
+                REFERENCES bpsi_municipality (name, district)
+                ON UPDATE CASCADE ON DELETE CASCADE;
+        """),
+        migrations.RunSQL("""
             ALTER TABLE bpsi_location
                 ADD CONSTRAINT location_municipality_fkey
                 FOREIGN KEY (municipality, district)

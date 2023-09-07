@@ -8,12 +8,13 @@ from .populate_contacts import populate_appointment_contacts, populate_primary_h
 class Command(BaseCommand):
     def handle(self, *args, **options):
         min_year = 2016
-        max_year = 2019
-        populate_demographics()
+        max_year = 2020
+        municipalities = populate_demographics()
         populate_med_specialties()
         populate_drugs()
         locations_dict = {}
-        locations_dict = populate_prescriptions(min_year, max_year, locations_dict)
+        locations_dict = populate_prescriptions(min_year, max_year, locations_dict, municipalities)
+        max_year = 2019
         locations_dict = populate_appointment_contacts(min_year, max_year, locations_dict)
         locations_dict = populate_primary_healthcare_contacts(min_year, max_year, locations_dict)
         locations_dict = populate_emergency_contacts(min_year, max_year, locations_dict)

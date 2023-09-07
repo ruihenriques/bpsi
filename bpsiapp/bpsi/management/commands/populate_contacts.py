@@ -32,7 +32,7 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
     if csv_written: # This is useless if we are going to read from the CSVs afterwards
         for year in range(min_year, max_year + 1):
             for sem in range(1, yearly_divs + 1):
-                print(f"\tProcessing contacts from {year}" + f", semester {sem}..." if yearly_divs == 2 else "...")
+                print(f"\tProcessing contacts from {year}" + (f", semester {sem}..." if yearly_divs == 2 else "..."))
                 yearly_div_id = f"S{sem}_" if yearly_divs == 2 else ""
                 reader = csv.reader(open(f"{path}{yearly_div_id}{file_id}_{year}.txt", "r", encoding="utf-8"), delimiter="|")
                 next(reader) # Skip header
@@ -49,7 +49,7 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
         writer = csv.writer(writer_fp, delimiter="|")
         for year in range(min_year, max_year + 1):
             for sem in range(1, yearly_divs + 1):
-                print(f"\tProcessing contacts from {year}" + f", semester {sem}" if yearly_divs == 2 else "")
+                print(f"\tProcessing contacts from {year}" + (f", semester {sem}" if yearly_divs == 2 else ""))
                 yearly_div_id = f"S{sem}_" if yearly_divs == 2 else ""
                 contacts = []
                 reader = csv.reader(open(f"{path}{yearly_div_id}{file_id}_{year}.txt", "r", encoding="utf-8"), delimiter="|")

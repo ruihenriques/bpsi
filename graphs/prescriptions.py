@@ -37,6 +37,7 @@ def get_users_plot(variable, ascending=None, gendered=False, filters=[None]):
                    y_formatter=million_formatter)
 
 if __name__ == "__main__":
+    min_year, max_year = 2019, 2020
     metrics = ["prescription_count", "sum_regular_price", "sum_copayment"]
     #variables = ["nuts2", "district", "drug_name", "drug_type"]
     variables = ["drug_type"]
@@ -51,6 +52,6 @@ if __name__ == "__main__":
             get_prescription_plot(variable, metric, gendered=gendered, ascending=None if variable == "age_group" else False,
                                   filters=[None] if variable in ["drug_name", "drug_type"] else filters)
 
-    get_users_plot("year", gendered=True)
-    filters = [{"year": year} for year in range(2016, 2020)]
-    get_users_plot("drug_type", gendered=True, filters=filters)
+    #get_users_plot("year", gendered=True)
+    #filters = [{"year": year} for year in range(min_year, max_year+1)]
+    #get_users_plot("drug_type", gendered=True, filters=filters)

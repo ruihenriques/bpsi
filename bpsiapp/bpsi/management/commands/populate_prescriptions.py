@@ -11,16 +11,17 @@ psych_drugs = ["Escitalopram", "Brotizolam", "Diazepam", "Paroxetina", "Sertrali
 psych_drugs = {drug: True for drug in psych_drugs} # Faster lookup
 
 age_groups = {
+    "[-18]": "0-17",
     "[18-29]": "18-29",
     "[30-39]": "30-39",
     "[40-49]": "40-49",
     "[50-59]": "50-59",
     "[60-69]": "60-69",
     "[70-79]": "70-79",
-    "[80+]": "80+"
+    "[+80]": "80+"
 }
 
-def populate_prescriptions(min_year, max_year, locations_dict):
+def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
     locations, prescription_dict = [], {}
     presc_writer_file = f"{path}temp_presc.csv"
     presc_drugs_writer_file = f"{path}temp_presc_drugs.csv"
@@ -33,17 +34,25 @@ def populate_prescriptions(min_year, max_year, locations_dict):
         for year in range(min_year, max_year + 1):
             for week in range(1, 54):
                 print(f"\tProcessing locations from {year}, week {week}...")
-                reader = csv.reader(open(f"{path}{year}/w{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
+                reader = csv.reader(open(f"{path}{year}/{'w' if year < 2020 else 'W'}{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
                 next(reader) # Skip header
                 for row in reader:
-                    if row[9] not in psych_drugs:
+                    if year < 2020:
+                        location_id, district, municipality, drug = row[3], row[4], row[5], row[9]
+                    else:
+                        location_id, district, municipality, drug = row[13], row[14], row[2], row[7]
+                    if drug not in psych_drugs:
                         continue # Prescription already checked / Irrelevant drug
-                    location_id = row[3]
                     if location_id not in locations_dict:
                         # Location not checked yet
                         locations_dict[location_id] = True
-                        district = check_district_name(row[4])
-                        municipality = check_municipality_name(row[5])
+                        municipality = check_municipality_name(municipality)
+                        if year < 2020:
+                            district = check_district_name(district)
+                        else:
+                            district = municipalities[municipality].district if municipality != "-1" else "-1"
+                            if municipality == "Lagoa (Algarve)":
+                                municipality = "Lagoa"
                         locations.append(Location(id=location_id, municipality=municipality, district=district))
     else:
         presc_writer_fp = open(presc_writer_file, "w", encoding="utf-8")
@@ -54,18 +63,29 @@ def populate_prescriptions(min_year, max_year, locations_dict):
             for week in range(1, 54):
                 print(f"\tProcessing prescriptions from {year}, week {week}...")
                 prescriptions, presc_drugs = [], []
-                reader = csv.reader(open(f"{path}{year}/w{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
+                reader = csv.reader(open(f"{path}{year}/{'w' if year < 2020 else 'W'}{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
                 next(reader) # Skip header
                 for row in reader:
-                    if len(row) == 17:
-                        (_, user_id, presc_id, location_id, district, municipality, age_group, gender, med_specialty, drug, \
-                        drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty, regular_price, copayment) = row
-                        regular_price, copayment = locale.atof(regular_price), locale.atof(copayment)
+                    if year < 2020:
+                        if len(row) == 17:
+                            (_, user_id, presc_id, location_id, district, municipality, age_group, gender, med_specialty, drug, \
+                             drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty, regular_price, copayment) = row
+                            regular_price, copayment = locale.atof(regular_price), locale.atof(copayment)
+                        else:
+                            # Some drugs may not have a price or copayment
+                            (_, user_id, presc_id, location_id, district, municipality, age_group, gender, med_specialty, drug, \
+                             drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty) = row
+                            regular_price, copayment = None, None
                     else:
-                        # Some drugs may not have a price or copayment
-                        (_, user_id, presc_id, location_id, district, municipality, age_group, gender, med_specialty, drug, \
-                        drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty) = row
-                        regular_price, copayment = None, None
+                        if len(row) == 19:
+                            (_, presc_id, _, med_specialty, user_id, gender, age_group, drug, drug_mode, drug_box, drug_dosage, \
+                             prescribed_qty, _, location_id, municipality, _, dispensed_qty, regular_price, copayment) = row
+                            regular_price, copayment = locale.atof(regular_price), locale.atof(copayment)
+                        else:
+                            # Some drugs may not have a price or copayment
+                            (_, presc_id, _, med_specialty, user_id, gender, age_group, drug, drug_mode, drug_box, drug_dosage, \
+                             prescribed_qty, _, location_id, municipality, _, dispensed_qty) = row
+                            regular_price, copayment = None, None
                     age_group = age_groups[age_group]
                     if drug not in psych_drugs:
                         continue # Prescription already checked / Irrelevant drug
@@ -75,15 +95,20 @@ def populate_prescriptions(min_year, max_year, locations_dict):
                     prescribed_qty, dispensed_qty = int(prescribed_qty), int(dispensed_qty)
                     drug_mode = drug_mode.replace(", ", " - ")
                     drug_box = drug_box.replace(" - ", " ") \
-                                    .replace("1 unidade(s)", "1x") \
-                                    .replace("Recipiente unidose", "Unidose") \
-                                    .replace(" (6 comp. pêssego + 3 comp. amarelos + 1 comp. branco)", "")
+                                       .replace("1 unidade(s)", "1x") \
+                                       .replace("Recipiente unidose", "Unidose") \
+                                       .replace(" (6 comp. pêssego + 3 comp. amarelos + 1 comp. branco)", "")
                     drug_dosage = drug_dosage.replace("(25 mg) + (100 mg) + (200 mg)", "25mg+100mg+200mg")
                     if location_id not in locations_dict:
                         # Location not checked yet
                         locations_dict[location_id] = True
-                        district = check_district_name(district)
                         municipality = check_municipality_name(municipality)
+                        if year < 2020:
+                            district = check_district_name(district)
+                        else:
+                            district = municipalities[municipality].district if municipality != "-1" else "-1"
+                            if municipality == "Lagoa (Algarve)":
+                                municipality = "Lagoa"
                         locations.append(Location(id=location_id, municipality=municipality, district=district))
                     if presc_id not in prescription_dict:
                         # Prescription not checked yet

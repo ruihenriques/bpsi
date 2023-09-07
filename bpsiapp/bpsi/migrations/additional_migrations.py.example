@@ -43,6 +43,7 @@ class Migration(migrations.Migration):
                    bpsi_nuts2.nuts1,
                    bpsi_prescription.age_group,
                    bpsi_prescription.gender,
+                   bpsi_municipalitypopulation.population,
                    COUNT(DISTINCT bpsi_prescription.user) AS user_count,
                    SUM(bpsi_prescriptiondrug.prescribed_qty) AS sum_prescribed_qty,
                    SUM(bpsi_prescriptiondrug.dispensed_qty) AS sum_dispensed_qty,
@@ -64,10 +65,16 @@ class Migration(migrations.Migration):
                                    AND bpsi_location.district = bpsi_municipality.district
             JOIN bpsi_nuts3 ON bpsi_municipality.nuts3_id = bpsi_nuts3.name
             JOIN bpsi_nuts2 ON bpsi_nuts3.nuts2_id = bpsi_nuts2.name
+            JOIN bpsi_municipalitypopulation ON bpsi_location.municipality = bpsi_municipalitypopulation.municipality
+                                             AND bpsi_location.district = bpsi_municipalitypopulation.district
+                                             AND bpsi_prescription.age_group = bpsi_municipalitypopulation.age_group
+                                             AND bpsi_prescription.gender = bpsi_municipalitypopulation.gender
+                                             AND bpsi_prescription.year = bpsi_municipalitypopulation.year
             GROUP BY bpsi_prescription.year, drug_name, bpsi_drugsubtype.drug_type,
-                     bpsi_location.municipality, bpsi_location.district, 
+                     bpsi_location.municipality, bpsi_location.district,
                      nuts3, nuts2, bpsi_nuts2.nuts1,
-                     bpsi_prescription.age_group, bpsi_prescription.gender
+                     bpsi_prescription.age_group, bpsi_prescription.gender,
+                     bpsi_municipalitypopulation.population
         """),
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_usermetrics_view AS
@@ -100,7 +107,7 @@ class Migration(migrations.Migration):
                   HAVING COUNT(DISTINCT gender) > 1) AS changed_gender_users
             GROUP BY year, drug_type, gender
             ORDER BY year, drug_type, gender;
-        """)
+        """),
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_usermetrics_general_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
@@ -121,7 +128,7 @@ class Migration(migrations.Migration):
                   HAVING COUNT(DISTINCT gender) > 1) AS changed_gender_users
             GROUP BY year, gender
             ORDER BY year, gender;
-        """)
+        """),
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_polipharmacy_view AS
             SELECT bpsi_prescription.prescription_id AS id,

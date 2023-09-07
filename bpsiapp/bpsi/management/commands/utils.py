@@ -8,8 +8,13 @@ correct_med_specialties = {
 }
 
 correct_municipality_names = {
+    "Desconhecido": "-1", # Unknown municipality
     "Castanheira de Pêra": "Castanheira de Pera",
     "Vila da Praia da Vitória": "Praia da Vitória",
+    "Freixo Espada à Cinta": "Freixo de Espada à Cinta",
+    "Vila Velha de Rodão": "Vila Velha de Ródão",
+    "Alfandega da Fé": "Alfândega da Fé",
+    
 }
 
 def check_med_specialty_name(name):
@@ -22,8 +27,6 @@ def check_med_specialty_name(name):
         return name
     
 def check_municipality_name(name):
-    if name == "Desconhecido": # Unknown municipality
-        return "-1"
     try:
         return correct_municipality_names[name]
     except KeyError:

@@ -13,8 +13,7 @@ correct_municipality_names = {
     "Vila da Praia da Vitória": "Praia da Vitória",
     "Freixo Espada à Cinta": "Freixo de Espada à Cinta",
     "Vila Velha de Rodão": "Vila Velha de Ródão",
-    "Alfandega da Fé": "Alfândega da Fé",
-    
+    "Alfandega da Fé": "Alfândega da Fé"
 }
 
 def check_med_specialty_name(name):
@@ -33,7 +32,7 @@ def check_municipality_name(name):
         return name
     
 def check_district_name(name):
-    """Municipality database only includes
+    """The Municipality table only includes
     the district name, excluding the "Ilha" prefix"""
     if name == "Desconhecido":
         return "-1"

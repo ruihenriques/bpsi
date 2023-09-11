@@ -37,8 +37,10 @@ def get_municipality_district(municipality, id):
     match id:
         case "1500806":
             return "Faro"
-        case "2004201" | "2004501":
+        case "2004201":
             return "São Miguel"
+        case "2004501":
+            return "São Jorge"
         case "3003101":
             return "Madeira"
         
@@ -77,11 +79,12 @@ def process_nuts(file):
 def process_demographics(file, municipalities_pop):
     genders = ["M", "F"]
     age_groups = ["0-17", "18-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"]
-    groups = product(genders, age_groups)
+    groups = list(product(genders, age_groups))
     reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter=";")
     next(reader)
     next(reader)
     for row in reader:
+        
         (year_aux, municipality, \
          male_0_to_4, male_5_to_9, male_10_to_14, male_15_to_19, \
          male_20_to_24, male_25_to_29, male_30_to_34, male_35_to_39, \
@@ -99,7 +102,7 @@ def process_demographics(file, municipalities_pop):
         municipality = municipality.split()
         id, municipality = municipality[0][:-1], check_municipality_name(" ".join(municipality[1:]))
         district = get_municipality_district(municipality, id)
-        
+
         male_18_to_19 = round(0.4 * int(male_15_to_19))
         male_0_to_17 = int(male_0_to_4) + int(male_5_to_9) + int(male_10_to_14) + int(male_15_to_19) - male_18_to_19
         male_18_to_29 = male_18_to_19 + int(male_20_to_24) + int(male_25_to_29)
@@ -126,12 +129,12 @@ def process_demographics(file, municipalities_pop):
         populations += [female_0_to_17, female_18_to_29, female_30_to_39, female_40_to_49,
                         female_50_to_59, female_60_to_69, female_70_to_79, female_80_plus]
         
-        for (gender, age_group), population in zip(groups, populations):
+        for (gender, age_group), population in zip(groups, populations, strict=True):
             municipalities_pop.append(MunicipalityPopulation(
                 municipality=municipality, district=district, year=year,
                 gender=gender, age_group=age_group, population=population
             ))
-        
+            
     return municipalities_pop
             
                 

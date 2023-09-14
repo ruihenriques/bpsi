@@ -70,7 +70,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
                         if len(row) == 17:
                             (_, user_id, presc_id, location_id, district, municipality, age_group, gender, med_specialty, drug, \
                              drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty, regular_price, copayment) = row
-                            regular_price, copayment = locale.atof(regular_price), locale.atof(copayment)
+                            regular_price, copayment = regular_price.replace(",", "."), copayment.replace(",", ".")
                         else:
                             # Some drugs may not have a price or copayment
                             (_, user_id, presc_id, location_id, district, municipality, age_group, gender, med_specialty, drug, \
@@ -80,7 +80,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
                         if len(row) == 19:
                             (_, presc_id, _, med_specialty, user_id, gender, age_group, drug, drug_mode, drug_box, drug_dosage, \
                              prescribed_qty, _, location_id, municipality, _, dispensed_qty, regular_price, copayment) = row
-                            regular_price, copayment = locale.atof(regular_price), locale.atof(copayment)
+                            regular_price, copayment = regular_price.replace(",", "."), copayment.replace(",", ".")
                         else:
                             # Some drugs may not have a price or copayment
                             (_, presc_id, _, med_specialty, user_id, gender, age_group, drug, drug_mode, drug_box, drug_dosage, \

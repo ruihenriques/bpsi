@@ -14,8 +14,12 @@ class PrescriptionMetricsView(models.Model):
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
+    med_specialty = models.CharField(max_length=35)
+    spec_group = models.CharField(max_length=30)
+    spec_major = models.CharField(max_length=30)
     age_group = models.CharField(max_length=7) # This might change with time!
     gender = models.CharField(max_length=1) # This might change with time (transgender people)!
+    population = models.IntegerField()
     user_count = models.IntegerField()
     sum_prescribed_qty = models.IntegerField()
     sum_dispensed_qty = models.IntegerField()
@@ -32,7 +36,7 @@ class PrescriptionMetricsView(models.Model):
         managed = False
         db_table = "bpsi_prescriptionmetrics_view"
 
-class PrescriptionUserMetricsView(models.Model):
+class PrescriptionUsersByDrugTypeView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.IntegerField()
     drug_type = models.CharField(max_length=25)
@@ -44,11 +48,13 @@ class PrescriptionUserMetricsView(models.Model):
     
     class Meta:
         managed = False
-        db_table = "bpsi_usermetrics_view"
+        db_table = "bpsi_users_drugtype_view"
              
-class PrescriptionUserMetricsGeneralView(models.Model):
+class PrescriptionUsersByDrugNameView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.IntegerField()
+    drug_type = models.CharField(max_length=25)
+    drug_name = models.CharField(max_length=35)
     gender = models.CharField(max_length=2)
     user_count = models.IntegerField()
     
@@ -57,7 +63,7 @@ class PrescriptionUserMetricsGeneralView(models.Model):
     
     class Meta:
         managed = False
-        db_table = "bpsi_usermetrics_general_view"
+        db_table = "bpsi_users_drugname_view"
         
 class PolipharmacyView(models.Model):
     """This view shows how many drugs of each type are prescribed to each patient,
@@ -72,6 +78,9 @@ class PolipharmacyView(models.Model):
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
+    med_specialty = models.CharField(max_length=35)
+    spec_group = models.CharField(max_length=30)
+    spec_major = models.CharField(max_length=30)
     age_group = models.CharField(max_length=7) # This might change with time!
     gender = models.CharField(max_length=1) # This might change with time (transgender people)!
     drug_count = models.IntegerField()

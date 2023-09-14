@@ -3,6 +3,6 @@ from .views import prescriptions
 
 urlpatterns = [
     path("prescriptions", prescriptions.get_prescriptions_info),
-    path("users", prescriptions.get_prescription_users_info),
-    path("users/overall", prescriptions.get_prescription_users_general_info),
+    path("users/by-drug-type", prescriptions.get_prescription_users_by_drug_type),
+    path("users/by-drug-name", prescriptions.get_prescription_users_by_drug_name),
 ]

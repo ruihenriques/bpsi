@@ -2,27 +2,15 @@
 import requests
 import matplotlib.pyplot as plt
 import pandas as pd
-from matplotlib.ticker import MaxNLocator
 from copy import deepcopy
+from calendar import isleap
+from mappings import label_map
 
 prescriptions_url = "http://localhost:8000/bpsi/prescriptions"
-users_url = "http://localhost:8000/bpsi/users"
-users_general_url = "http://localhost:8000/bpsi/users/overall"
+users_by_drug_type_url = "http://localhost:8000/bpsi/users/by-drug-type"
+users_by_drug_name_url = "http://localhost:8000/bpsi/users/by-drug-name"
 
-column_to_title = {
-    "gender": "Gender",
-    "age_group": "Age Group",
-    "prescription_count": "Prescriptions",
-    "sum_regular_price": "Regular Price (€)",
-    "sum_copayment": "State Copayment (€)",
-    "nuts1": "NUTS I",
-    "nuts2": "NUTS II",
-    "district": "District",
-    "drug_type": "Drug Type",
-    "drug_name": "Drug",
-    "year": "Year",
-    "user_count": "Users"
-}
+gender_plot_colours = {"M": "#2E88B6", "F": "#EFA7AC", "-1": "orange"}
 
 def convert_to_iterable(value):
     if type(value) in [list, tuple]:
@@ -33,6 +21,7 @@ def million_formatter(x, pos):
     return f"{x/1000000:.1f}M"
 
 def request_data(url, json=None):
+    
     r = requests.get(url, json=json)
     json = r.json()
     if r.status_code != 200:
@@ -40,15 +29,16 @@ def request_data(url, json=None):
     return json
 
 def get_data(variables, metrics, filters=None):
+    
     variables = convert_to_iterable(variables)
     metrics = convert_to_iterable(metrics)
         
     json = {"variables": variables, "metrics": metrics}
     if metrics == ["user_count"]:
-        if "drug_type" in variables:
-            url = users_url
+        if "drug_name" in variables:
+            url = users_by_drug_name_url
         else:
-            url = users_general_url
+            url = users_by_drug_type_url
     else:
         url = prescriptions_url
         
@@ -60,37 +50,54 @@ def get_data(variables, metrics, filters=None):
 
     return request_data(url, json=json)
 
-def get_prescription_dataframe(variable, metric, ascending=None, divide_by=None, filters=None):
+def get_prescription_dataframe(variable, metric, language="EN", ascending=None, divide_by=None, filters=None, years=None):
+    
+    if metric in ["sum_prescribed_dids", "sum_dispensed_dids"]:
+        new_metric = [metric.replace("dids", "ddds"), "population"]
+    elif metric == "consumption_ratio":
+        new_metric = ["sum_dispensed_dids", "sum_prescribed_dids"]
+    else:
+        new_metric = [metric]
+    
     data = get_data([divide_by, variable] if divide_by else variable,
-                    metric, filters=filters)
+                    new_metric, filters=filters)
     
     # Convert to dataframe while changing divide_by to index
-    if divide_by:
-        new_data = []
-        for entry in deepcopy(data):
+        
+    new_data = []
+    for entry in deepcopy(data): 
+        
+        if metric in ["sum_prescribed_dids", "sum_dispensed_dids"]:
+            days = 0
+            for year in years:
+                days += 366 if isleap(year) else 365
+            entry[metric] = (entry[new_metric[0]] * 1000) / (days * entry[new_metric[1]])
+        elif metric == "consumption_ratio":
+            entry[metric] = entry[new_metric[0]] / entry[new_metric[1]]
+
+        if divide_by:
             label = entry[divide_by]
             entry[label] = entry[metric]
             del entry[metric]
-            new_data.append(entry)
             del entry[divide_by]
-    else:
-        new_data = data
+            
+        if metric in ["sum_prescribed_dids", "sum_dispensed_dids", "consumption_ratio"]:
+            del entry[new_metric[0]]
+            del entry[new_metric[1]]
+        new_data.append(entry)
         
-    print(new_data)
     # Collapse duplicate rows
     df = pd.DataFrame.from_records(new_data, index=variable).groupby(variable).sum()
     
-    # This will eventually be deprecated (the strings have been replaced in the backend)
-    #if variable == "age_group":
-    #    df = df.rename(index={"[+80]": "[80+]"})
-    
+    df.rename(index=label_map[variable][language], inplace=True)
+
     # Impose a row order
     if ascending is None:
         df = df.sort_index()
     else:
         sum = df.sum(1)
         sum.sort_values(ascending=ascending, inplace=True)
-        print(sum)
+        print(df)
         df = df.reindex(sum.index)
         
     return df
@@ -98,52 +105,64 @@ def get_prescription_dataframe(variable, metric, ascending=None, divide_by=None,
 def plot_graph(df, title, kind="bar", x_axis_label="", y_axis_label="",
                plot_colours=None, stacked=False, style=None, 
                x_formatter=None, y_formatter=None,
-               rel_freq=False, total=False):
+               rel_freq=False, total=False, bar_format = "{:.3f}"):
     
-    if plot_colours:
-        labels = df.columns.tolist()
-        plot_colours = [plot_colours[label] if label in plot_colours else "#2E88B6" for label in labels]
-    
-    if kind == "bar" and len(df.index) > 5:
-        kind = "barh"
+    if kind == "barh":
+        # Swap x and y axis for horizontal bar charts
         x_axis_label, y_axis_label = y_axis_label, x_axis_label
         x_formatter, y_formatter = y_formatter, x_formatter
-        
-    axes = df.plot(kind=kind, title=title, rot=0, style=style, stacked=stacked, color=plot_colours)
-    axes.legend(bbox_to_anchor=(1, 0.5), loc='center left', frameon=False)
-    axes.get_xaxis().set_label_text(x_axis_label)
-    axes.get_yaxis().set_label_text(y_axis_label)
-    axes.get_xaxis().set_major_locator(MaxNLocator(integer=True))
     
-    if x_formatter:
-        axes.get_xaxis().set_major_formatter(x_formatter)
-    if y_formatter:
-        axes.get_yaxis().set_major_formatter(y_formatter)
+    labels = df.columns.tolist()
+    
+    if plot_colours is not None: # For custom colours
+        plot_colours = [plot_colours[label] if label in plot_colours else "#2E88B6" for label in labels]
+    else: # Default colours
+        plot_colours = [f"C{i}" for i in range(len(labels))]
+           
+    axes = df.plot(kind=kind, title=title, rot=0, style=style, stacked=stacked, color=plot_colours)
+    
+    if len(labels) > 1:
+        axes.legend(bbox_to_anchor=(1, 0.5), loc="center left", frameon=False)
+    else: # No legend needed if there is only one label
+        axes.get_legend().remove()
+    
+    x_axis, y_axis = axes.get_xaxis(), axes.get_yaxis()
+    x_axis.set_label_text(x_axis_label)
+    y_axis.set_label_text(y_axis_label)
+    
+    if kind == "bar":
+        y_axis.get_major_formatter().set_scientific(False)
+        if len(df.index) > 10: # Rotate x-axis labels ti make them fit
+            plt.setp(axes.get_xticklabels(), rotation=45, ha='right')
+    else:
+        x_axis.get_major_formatter().set_scientific(False)
+        axes.invert_yaxis() # Otherwise the order of the bars is reversed
+    
+    #if x_formatter:
+    #    x_axis.set_major_formatter(x_formatter)
+    #if y_formatter:
+    #    y_axis.set_major_formatter(y_formatter)
     
     df_total = df.sum(axis=1)
     
     if rel_freq:
         
         df_rel = df.div(df_total, axis=0) * 100
-    
-        # iterate through the containers
+        # Iterate through the containers
         for c in axes.containers:
-
-            # get the current segment label (a string); corresponds to column / legend
+            # Get the current segment label (a string); corresponds to column / legend
             label = c.get_label()
-            
-            # create custom labels with percent
-            labels = df_rel[label].round(2).astype(str) + '%'
-            
-            # add the annotation
-            axes.bar_label(c, labels=labels, label_type='center', 
-                           rotation=-90 if kind == "barh" else 0, 
+            # Create custom labels with percent
+            labels = df_rel[label].round(2).astype(str) + "%"
+            # Add the annotation
+            axes.bar_label(c, labels=labels, label_type="center", 
+                           rotation=0, 
                            fontsize=9)
     
     if total:
         # annotate the top of the bar with the full count
-        axes.bar_label(axes.containers[-1], label_type='edge', 
-                       rotation=0, fontsize=9)
+        axes.bar_label(axes.containers[-1], label_type="edge",
+                       rotation=0, fontsize=9, fmt=bar_format)
     
     plt.tight_layout()
     plt.draw()
@@ -188,6 +207,6 @@ def plot_two_layer_pie_chart(outer_df, inner_df, metric, plot_colours, title):
         label.set_verticalalignment("center")
     
     # Equal aspect ratio ensures that pie is drawn as a circle
-    ax.axis('equal')  
+    ax.axis("equal")  
     plt.title(title)
     plt.show()

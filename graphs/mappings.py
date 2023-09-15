@@ -19,7 +19,8 @@ variable_map_en = {"gender": "Gender",
                    "district": "District",
                    "drug_type": "Drug Type",
                    "drug_name": "Drug",
-                   "year": "Year"}
+                   "year": "Year",
+                   "med_specialty": "Medical Specialty"}
 
 variable_map_pt = {"gender": "Género",
                    "age_group": "Faixa Etária",
@@ -28,7 +29,8 @@ variable_map_pt = {"gender": "Género",
                    "district": "Distrito",
                    "drug_type": "Tipo de Medicamento",
                    "drug_name": "Medicamento",
-                   "year": "Ano"}
+                   "year": "Ano",
+                   "med_specialty": "Especialidade Médica"}
     
 variable_map = {"EN": variable_map_en,
                 "PT": variable_map_pt}

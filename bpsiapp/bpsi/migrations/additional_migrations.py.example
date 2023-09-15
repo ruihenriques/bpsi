@@ -42,7 +42,7 @@ class Migration(migrations.Migration):
                    bpsi_nuts3.nuts2_id AS nuts2,
                    bpsi_nuts2.nuts1,
                    bpsi_prescription.med_specialty,
-                   bpsi_medicalspecialty.spec_group,
+                   bpsi_medicalspecialty.spec_group_id AS spec_group,
                    bpsi_medicalspecialtygroup.spec_major,
                    bpsi_prescription.age_group,
                    bpsi_prescription.gender,
@@ -74,10 +74,11 @@ class Migration(migrations.Migration):
                                              AND bpsi_prescription.gender = bpsi_municipalitypopulation.gender
                                              AND bpsi_prescription.year = bpsi_municipalitypopulation.year
             JOIN bpsi_medicalspecialty ON bpsi_prescription.med_specialty = bpsi_medicalspecialty.name
-            JOIN bpsi_medicalspecialtygroup ON bpsi_medicalspecialty.spec_group = bpsi_medicalspecialtygroup.name
+            JOIN bpsi_medicalspecialtygroup ON bpsi_medicalspecialty.spec_group_id = bpsi_medicalspecialtygroup.name
             GROUP BY bpsi_prescription.year, drug_name, bpsi_drugsubtype.drug_type,
                      bpsi_location.municipality, bpsi_location.district,
-                     nuts3, nuts2, bpsi_nuts2.nuts1,
+                     nuts3, nuts2, bpsi_nuts2.nuts1, bpsi_prescription.med_specialty,
+                     spec_group, spec_major,
                      bpsi_prescription.age_group, bpsi_prescription.gender,
                      bpsi_municipalitypopulation.population
         """),

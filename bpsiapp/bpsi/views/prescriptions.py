@@ -3,7 +3,7 @@ from bpsi.models import PrescriptionMetricsView, PrescriptionUsersByDrugTypeView
 from django.http import JsonResponse
 import json
 
-possible_prescription_variables = set(["year", "drug_name", "drug_type", "district", "municipality", "nuts3", "nuts2", "nuts1", "age_group", "gender"])
+possible_prescription_variables = set(["year", "drug_name", "drug_type", "district", "municipality", "nuts3", "nuts2", "nuts1", "med_specialty", "age_group", "gender"])
 possible_user_drug_type_variables = set(["year", "drug_type", "gender"])
 possible_user_drug_name_variables = set(["year", "drug_name", "gender"])
 possible_user_metrics = set(["user_count"])

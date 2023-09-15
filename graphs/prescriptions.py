@@ -12,11 +12,11 @@ def get_prescription_plot(variable, metric, stacked=False, language="EN",
         by_str, and_str = "por", "e"
     
     metric_str = metric_map[language][metric]
-    if rel_freq_bars:
-        metric_str += " (%)"
-        
     variable_str = variable_map[language][variable]
     title = f"{metric_str} {by_str} {variable_str}"
+    
+    if rel_freq_bars:
+        metric_str += " (%)"
     
     if divide_by:
         divide_by_str = variable_map[language][divide_by]
@@ -71,7 +71,6 @@ if __name__ == "__main__":
     #filters = list({**x, **y} for x, y in product(drug_type_filters, year_filters))
     
     for filter in drug_type_filters:
-        get_prescription_plot("drug_name", "user_count", stacked=True,
+        get_prescription_plot("med_specialty", "prescription_count", stacked=True,
                               ascending=None, divide_by="year",
-                              filter=filter, rel_freq_bars=True,
-                              rel_freq_labels=True)
+                              filter=filter, rel_freq_bars=True)

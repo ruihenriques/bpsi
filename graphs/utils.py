@@ -50,7 +50,8 @@ def get_data(variables, metrics, filters=None):
 
     return request_data(url, json=json)
 
-def get_prescription_dataframe(variable, metric, language="EN", ascending=None, divide_by=None, filters=None, years=None):
+def get_prescription_dataframe(variable, metric, language="EN", ascending=None, 
+                               rel_freq_bars=False, divide_by=None, filters=None, years=None):
     
     if metric in ["sum_prescribed_dids", "sum_dispensed_dids"]:
         new_metric = [metric.replace("dids", "ddds"), "population"]
@@ -90,6 +91,9 @@ def get_prescription_dataframe(variable, metric, language="EN", ascending=None, 
     df = pd.DataFrame.from_records(new_data, index=variable).groupby(variable).sum()
     
     df.rename(index=label_map[variable][language], inplace=True)
+    
+    if rel_freq_bars:
+        df = df.div(df.sum(axis=1), axis=0) * 100
 
     # Impose a row order
     if ascending is None:
@@ -104,8 +108,8 @@ def get_prescription_dataframe(variable, metric, language="EN", ascending=None, 
 
 def plot_graph(df, title, kind="bar", x_axis_label="", y_axis_label="",
                plot_colours=None, stacked=False, style=None, 
-               x_formatter=None, y_formatter=None,
-               rel_freq=False, total=False, bar_format = "{:.3f}"):
+               x_formatter=None, y_formatter=None, rel_freq_bars=False,
+               rel_freq_labels=False, total=False, bar_format = "{:.3f}"):
     
     if kind == "barh":
         # Swap x and y axis for horizontal bar charts
@@ -133,7 +137,7 @@ def plot_graph(df, title, kind="bar", x_axis_label="", y_axis_label="",
     if kind == "bar":
         y_axis.get_major_formatter().set_scientific(False)
         if len(df.index) > 10: # Rotate x-axis labels ti make them fit
-            plt.setp(axes.get_xticklabels(), rotation=45, ha='right')
+            plt.setp(axes.get_xticklabels(), rotation=45, ha="right")
     else:
         x_axis.get_major_formatter().set_scientific(False)
         axes.invert_yaxis() # Otherwise the order of the bars is reversed
@@ -145,13 +149,14 @@ def plot_graph(df, title, kind="bar", x_axis_label="", y_axis_label="",
     
     df_total = df.sum(axis=1)
     
-    if rel_freq:
+    if rel_freq_labels:
         
-        df_rel = df.div(df_total, axis=0) * 100
+        df_rel = df.div(df_total, axis=0) * 100 if rel_freq_bars else df
+
         # Iterate through the containers
         for c in axes.containers:
             # Get the current segment label (a string); corresponds to column / legend
-            label = c.get_label()
+            label = eval(c.get_label())
             # Create custom labels with percent
             labels = df_rel[label].round(2).astype(str) + "%"
             # Add the annotation

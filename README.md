@@ -28,10 +28,12 @@ As of **17th September 2023**:
 - Make sure the aforementioned packages are installed
     - Example for Debian-based Linux distributions:
 
-    ```sudo apt install python3 python-is-python3 python3.10-venv pip postgresql```
+        ```sudo apt install python3 python-is-python3 python3.10-venv pip postgresql```
+
 - Run the `quick_start.sh` script:
 
     ```./quick_start.sh```
+    
     - The script will create the virtual environment and the system's dependencies, along with the database with all data and migrations.
     - To comply with data privacy regulations, only a bogus data sample **will be available (coming soon!)** for demonstration purposes.
 

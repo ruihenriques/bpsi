@@ -184,7 +184,7 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_polipharmacy_drugs_view AS
-            SELECT presc_agg.prescription_id,
+            SELECT presc_agg.prescription_id AS id,
                    presc_agg.year,
                    location.municipality,
                    location.district,

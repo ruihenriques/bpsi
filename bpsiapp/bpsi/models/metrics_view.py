@@ -1,4 +1,5 @@
 from django.db import models, NotSupportedError
+from django.contrib.postgres.fields import ArrayField
 
 class PrescriptionMetricsView(models.Model):
     """This view generates an overview of the prescribed and dispensed drugs
@@ -72,7 +73,6 @@ class PolipharmacyView(models.Model):
     
     id = models.CharField(max_length=35, primary_key=True)
     year = models.IntegerField()
-    drug_type = models.CharField(max_length=25)
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     nuts3 = models.CharField(max_length=30)
@@ -83,7 +83,8 @@ class PolipharmacyView(models.Model):
     spec_major = models.CharField(max_length=30)
     age_group = models.CharField(max_length=7) # This might change with time!
     gender = models.CharField(max_length=1) # This might change with time (transgender people)!
-    drug_count = models.IntegerField()
+    population = models.IntegerField()
+    presc_details = ArrayField(models.CharField(max_length=35), size=2)
 
     def save(self, *args, **kwargs):
         raise NotSupportedError("This model is tied to a view, it cannot be saved.")
@@ -91,20 +92,3 @@ class PolipharmacyView(models.Model):
     class Meta:
         managed = False
         db_table = "bpsi_polipharmacy_view"
-
-class PolipharmacyDrugsView(models.Model):
-    """This view shows how many drugs of each type are prescribed to each patient,
-    along with the corresponding drug names, allowing a more detailed analysis of
-    drugs that are more commonly involved in polypharmacy."""
-    
-    id = models.CharField(max_length=35, primary_key=True)
-    year = models.IntegerField()
-    drug_name = models.CharField(max_length=35)
-    drug_count = models.IntegerField()
-    
-    def save(self, *args, **kwargs):
-        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
-    
-    class Meta:
-        managed = False
-        db_table = "bpsi_polipharmacy_drugs_view"

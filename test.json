@@ -1,4 +1,3 @@
 {
-    "variables": ["year", "drug_name"],
-    "metrics": ["prescription_count", "sum_prescribed_qty"]
+    "variables": ["presc_details"]
 }

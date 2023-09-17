@@ -150,56 +150,29 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_polipharmacy_view AS
-            SELECT bpsi_prescription.prescription_id AS id,
-                   bpsi_prescription.year,
-                   bpsi_drugsubtype.drug_type,
-                   bpsi_location.municipality,
-                   bpsi_location.district,
-                   bpsi_municipality.nuts3_id AS nuts3,
-                   bpsi_nuts3.nuts2_id AS nuts2,
-                   bpsi_nuts2.nuts1,
-                   bpsi_prescription.med_specialty,
-                   bpsi_medicalspecialty.spec_group,
-                   bpsi_medicalspecialtygroup.spec_major,
-                   bpsi_prescription.age_group,
-                   bpsi_prescription.gender,
-                   COUNT(DISTINCT bpsi_prescriptiondrug.drug) AS drug_count
-            FROM bpsi_prescriptiondrug
-            JOIN bpsi_drugbox ON bpsi_prescriptiondrug.drug = bpsi_drugbox.drug_id
-                              AND bpsi_prescriptiondrug.mode = bpsi_drugbox.mode
-                              AND bpsi_prescriptiondrug.box = bpsi_drugbox.box
-                              AND bpsi_prescriptiondrug.dosage_per_unit = bpsi_drugbox.dosage_per_unit
-            JOIN bpsi_drug ON bpsi_prescriptiondrug.drug = bpsi_drug.name
-            JOIN bpsi_drugsubtype ON bpsi_drug.drug_subtype_id = bpsi_drugsubtype.name
-            JOIN bpsi_prescription ON bpsi_prescriptiondrug.prescription_id = bpsi_prescription.prescription_id
-            JOIN bpsi_location ON bpsi_prescription.prescription_location_id = bpsi_location.id
-            JOIN bpsi_municipality ON bpsi_location.municipality = bpsi_municipality.name AND bpsi_location.district = bpsi_municipality.district
-            JOIN bpsi_nuts3 ON bpsi_municipality.nuts3_id = bpsi_nuts3.name
-            JOIN bpsi_nuts2 ON bpsi_nuts3.nuts2_id = bpsi_nuts2.name 
-            JOIN bpsi_medicalspecialty ON bpsi_prescription.med_specialty = bpsi_medicalspecialty.name
-            JOIN bpsi_medicalspecialtygroup ON bpsi_medicalspecialty.spec_group = bpsi_medicalspecialtygroup.name
-            GROUP BY bpsi_prescription.prescription_id, bpsi_prescription.year, bpsi_drugsubtype.drug_type,
-                     bpsi_location.municipality, bpsi_location.district, 
-                     nuts3, nuts2, bpsi_nuts2.nuts1,
-                     bpsi_prescription.age_group, bpsi_prescription.gender
-        """),
-        migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_polipharmacy_drugs_view AS
-            SELECT presc_agg.prescription_id AS id,
+            SELECT ROW_NUMBER() OVER (ORDER BY presc_agg.year) AS id,
                    presc_agg.year,
-                   location.municipality,
-                   location.district,
+                   presc_agg.municipality,
+                   presc_agg.district,
                    municipality.nuts3_id AS nuts3,
                    nuts3.nuts2_id AS nuts2,
                    nuts2.nuts1,
                    presc_agg.med_specialty,
-                   med_specialty.spec_group,
+                   med_specialty.spec_group_id AS spec_group,
                    med_specialty_group.spec_major,
                    presc_agg.age_group,
                    presc_agg.gender,
                    municipality_population.population,
-                   presc_agg.presc_details
-            FROM (SELECT prescription.*, ARRAY_AGG(prescription_drug.drug, drug_subtype.drug_type) AS presc_details
+                   presc_agg.presc_details,
+                   COUNT(*) AS count_presc_details
+            FROM (SELECT prescription.prescription_id,
+                         prescription.year, 
+                         prescription.med_specialty, 
+                         prescription.age_group,
+                         prescription.gender,
+                         location.municipality,
+                         location.district,
+                         ARRAY_AGG(DISTINCT(prescription_drug.drug || ', ' || drug_subtype.drug_type)) AS presc_details
                   FROM (SELECT prescription_id, year, med_specialty, age_group, gender, prescription_location_id
                         FROM bpsi_prescription)
                         AS prescription
@@ -208,21 +181,29 @@ class Migration(migrations.Migration):
                         AS prescription_drug
                         ON prescription.prescription_id = prescription_drug.prescription_id
                   JOIN (SELECT name, drug_subtype_id
-                        FROM bpsi_drug)
+                        FROM bpsi_drug
+                        ORDER BY name)
                         AS drug
                         ON prescription_drug.drug = drug.name
                   JOIN bpsi_drugsubtype
                        AS drug_subtype
                        ON drug.drug_subtype_id = drug_subtype.name
-                  GROUP BY prescription.*)
+                  JOIN bpsi_location 
+                       AS location
+                       ON prescription.prescription_location_id = location.id
+                  GROUP BY prescription.prescription_id,
+                           prescription.year, 
+                           prescription.med_specialty, 
+                           prescription.age_group,
+                           prescription.gender,
+                           location.municipality,
+                           location.district
+                  HAVING CARDINALITY(ARRAY_AGG(DISTINCT(prescription_drug.drug || ', ' || drug_subtype.drug_type))) > 1)
                   AS presc_agg
-            JOIN bpsi_location 
-                 AS location
-                 ON prescription.prescription_location_id = location.id
             JOIN bpsi_municipality
                  AS municipality
-                 ON location.municipality = municipality.name
-                 AND location.district = municipality.district
+                 ON presc_agg.municipality = municipality.name
+                 AND presc_agg.district = municipality.district
             JOIN bpsi_nuts3
                  AS nuts3
                  ON municipality.nuts3_id = nuts3.name
@@ -231,17 +212,30 @@ class Migration(migrations.Migration):
                  ON nuts3.nuts2_id = nuts2.name
             JOIN bpsi_municipalitypopulation 
                  AS municipality_population
-                 ON location.municipality = municipality_population.municipality
-                 AND location.district = municipality_population.district
-                 AND prescription.age_group = municipality_population.age_group
-                 AND prescription.gender = municipality_population.gender
-                 AND prescription.year = municipality_population.year
+                 ON presc_agg.municipality = municipality_population.municipality
+                 AND presc_agg.district = municipality_population.district
+                 AND presc_agg.age_group = municipality_population.age_group
+                 AND presc_agg.gender = municipality_population.gender
+                 AND presc_agg.year = municipality_population.year
             JOIN bpsi_medicalspecialty 
                  AS med_specialty 
-                 ON prescription.med_specialty = med_specialty.name
+                 ON presc_agg.med_specialty = med_specialty.name
             JOIN bpsi_medicalspecialtygroup
                  AS med_specialty_group
-                 ON med_specialty.spec_group = med_specialty_group.name
+                 ON med_specialty.spec_group_id = med_specialty_group.name
+            GROUP BY presc_agg.year,
+                     presc_agg.municipality,
+                     presc_agg.district,
+                     nuts3,
+                     nuts2,
+                     nuts2.nuts1,
+                     presc_agg.med_specialty,
+                     spec_group,
+                     med_specialty_group.spec_major,
+                     presc_agg.age_group,
+                     presc_agg.gender,
+                     municipality_population.population,
+                     presc_agg.presc_details
         """),
         migrations.RunSQL("""
             ALTER TABLE bpsi_municipalitypopulation

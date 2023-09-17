@@ -84,7 +84,8 @@ class PolipharmacyView(models.Model):
     age_group = models.CharField(max_length=7) # This might change with time!
     gender = models.CharField(max_length=1) # This might change with time (transgender people)!
     population = models.IntegerField()
-    presc_details = ArrayField(models.CharField(max_length=35), size=2)
+    presc_details = ArrayField(models.CharField(max_length=62)) # drug_name + ", " + drug_type
+    count_presc_details = models.IntegerField()
 
     def save(self, *args, **kwargs):
         raise NotSupportedError("This model is tied to a view, it cannot be saved.")

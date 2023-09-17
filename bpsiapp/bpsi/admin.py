@@ -24,4 +24,3 @@ admin.site.register(HospitalisationContact)
 
 admin.site.register(PrescriptionMetricsView)
 admin.site.register(PolipharmacyView)
-admin.site.register(PolipharmacyDrugsView)

@@ -1,3 +1,9 @@
+from django.db.models import Sum
+from django.http import JsonResponse
+import json
+
+metrics_to_float = set(["sum_prescribed_ddds", "sum_dispensed_ddds", "sum_regular_price", "sum_copayment"])
+
 # Left here in case it comes in handy
 def build_query(columns, tables, group_by=None, order_by=None):
     """
@@ -24,3 +30,75 @@ def build_query(columns, tables, group_by=None, order_by=None):
     if order_by is not None:
         query += "ORDER BY " + ", ".join(order_by) + "\n"
     return query
+
+def request_has_body(request):
+    return request.body not in (None, b"{}")
+
+def get_table_content(request, table, possible_variables, possible_metrics, possible_filters=None, aggregate=False):
+    
+    objects = table.objects.all()
+    
+    if not request_has_body(request):
+        return JsonResponse(list(objects.values()), safe=False)
+    
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+    
+    if possible_filters is None:
+        possible_filters = possible_variables.union(possible_metrics)
+        
+    # Ensure that the request is valid
+    if "filters" in data:
+        
+        if len(data["filters"]) != len(set(data["filters"]) & possible_filters):
+            return JsonResponse({"error": "Invalid filters"}, status=400)
+        
+        if "municipality" in data["filters"] and \
+           "district" not in data["filters"]:
+            return JsonResponse({"error": "Invalid filters. Municipality must be paired up with district!"}, status=400)
+    
+        for filter in data["filters"]:
+            filter_name = filter
+            if not filter.endswith("__in"):
+                filter_name += "__in"
+            if type(data["filters"][filter]) not in [list, tuple]:
+                data["filters"][filter] = [data["filters"][filter]]
+            objects = objects.filter(**{filter_name: data["filters"][filter]})
+            
+    columns = []
+    
+    if "variables" in data:
+        if len(data["variables"]) != len(set(data["variables"]) & possible_variables):
+            return JsonResponse({"error": "Invalid variables"}, status=400)
+
+        if "municipality" in data["variables"] and \
+           "district" not in data["variables"]:
+            return JsonResponse({"error": "Invalid variables. Municipality must be paired up with district!"}, status=400)
+        
+        columns += data["variables"]
+    else:
+        columns += list(possible_variables)
+        
+    if aggregate and "metrics" in data:
+        
+        objects = objects.values(*columns)
+        for metrics in data["metrics"]:
+            objects = objects.annotate(**{metrics: Sum(metrics)})
+            
+        objects = list(objects)
+        for object in objects:
+            for metric in set(data["metrics"]) & set(metrics_to_float):
+                object[metric] = float(object[metric])
+                
+        return JsonResponse(objects, safe=False)
+      
+    if "metrics" in data:
+        if len(data["metrics"]) != len(set(data["metrics"]) & possible_metrics):
+            return JsonResponse({"error": "Invalid metrics"}, status=400)
+        columns += data["metrics"]
+    else:
+        columns += list(possible_metrics)
+              
+    return JsonResponse(list(objects.values(*columns)), safe=False)

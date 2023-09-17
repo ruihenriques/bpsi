@@ -1,87 +1,62 @@
-# BPPSI
+# BPSI
 
-### Requirements:
+## MSc Thesis - David Belchior - Instituto Superior Técnico - MEIC-A
 
-Python 3+
+## About this project
 
-Package dependencies:
-- *pandas* and *psycopg2*
-- *dash* (including *flask*) and *folium*
-- *plotly* (including *matplotlib*)
-- *unittest*
+This project aims to make an extensive profiling of the prescription (including contentious occasions) and usage of psychiatric drugs in Portugal since 2016.
 
-Optional packages:
-- *geopandas* and *shapely* for some map facilities
-- *seaborn* for specific visualization facilities
-- *tabulate* for formatting tables
+### Current stage
 
-You can install them by:
-- Creating a new environment (e.g. bpsienv)
-- Installing the packages in the `requirements.txt` file
-    - Anaconda:
-    ```
-    $ conda create --name bpsienv
-    $ activate bpsienv
-    $ conda install -n bpsienv requirements.txt
-    $ (???)
-    $ deactivate
-    ```
-    
-    - Python venv:
-    ```
-    $ python -m venv bpsienv
-    $ source bpsienv/bin/activate
-    $ pip install -r requirements.txt
-    $ pip install -e .
-    $ deactivate
-    ```
+As of **17th September 2023**:
 
----
+- Only the general profiling metrics are available, ranging between 2016 and 2019.
+    - The data between 2020 and 2022 will be ready to examine very soon!
+- The contentious prescription exploration is currently ongoing.
 
-## Installation notes
+## Requirements
 
-**1)** Create a folder for the project (e.g. bpsi)
-**2)** Download or clone the code under the project directory
+- Python 3+
+- Python is Python 3 (alias for `python3` command)
+- Python-Venv (to create the virtual environment)
+- Pip 3+ (to install packages for Python)
+- PostgreSQL 14+ (DBMS)
+- The dependencies in the `requirements.txt` file (installable via the `quick_start.sh` script)
+
+## Environment setup instructions
+
+- Make sure the aforementioned packages are installed
+    - Example for Debian-based Linux distributions:
+
+    ```sudo apt install python3 python-is-python3 python3.10-venv pip postgresql```
+- Run the `quick_start.sh` script:
+
+    ```./quick_start.sh```
+    - The script will create the virtual environment and the system's dependencies, along with the database with all data and migrations.
+    - To comply with data privacy regulations, only a bogus data sample **will be available (coming soon!)** for demonstration purposes.
+
+## Run the backend
 
 ```
-bpsi
-- bpsi
--- database
--- gui
--- ...
+cd bpsiapp
+python manage.py runserver
 ```
 
-**3)** Include the shared folder containing the data under the project directory
+## Generate visualisation graphs
 
-```
-bpsi
-- bpsi
-- data
--- Contactos
--- Dominio
--- Prescricao_Dispensa
--- Zonamento
-- results
-```
+- Prescription metrics
+    ```
+    cd graphs
+    python prescriptions.py
+    ```
+    - Available metrics
+        - By year, age group, gender and drug name/type **only**
+            - Number of patients
+        - By year, drug name, drug type, district, municipality (only when combined with district), NUTS III, NUTS II, NUTS I, age group and gender
+            - Prescribed/Dispensed boxes
+            - Prescribed/Dispensed DDDs
+            - MSRP/Government copayment
+            - Prescription count
+    - CLI coming soon!
 
-**4)** Open the project:
-* Import the project into a Python IDE (such as PyCharm or Eclipse/PyDev) 
-* Identify whether there is any package lacking, and import them
-
-**5)** If you want to run the project locally:
-* Install PostgreSQL (or MySQL) in your PC and create a database for the BPSI project (e.g. `bpsi`)
-* Guarantee that the necessary rights for reading and writing tables in this database are granted
-
-**6)** Copy the `.env.example` file into a new one named `.env` and populate it with the credentials used to create the database.
-
-**7)** To create the relational database from the data folder:
-* Open bpsi.db_*.py files and run them (note: some data sources are quickly deployed while others may take several minutes given their large size)
-
----
-
-**You are now ready to go!**
-- You can open the graphical user interface by running bpsi.gui.main.py and pasting the outputted link in your browser
-- You can collect data statistics and generate visualizations by running files in bpsi.reports
-- You can extend the provided code with your contributions
-
-*Enjoy!*
+- More metrics coming soon!

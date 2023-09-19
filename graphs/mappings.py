@@ -9,23 +9,33 @@ variable_map_en = {"gender": "Gender",
                    "age_group": "Age Group",
                    "nuts1": "NUTS I",
                    "nuts2": "NUTS II",
+                   "nuts3": "NUTS III",
                    "district": "District",
+                   "municipality": "Municipality",
                    "drug_type": "Drug Type",
                    "drug_name": "Drug",
                    "year": "Year",
                    "med_specialty": "Medical Specialty",
-                   "presc_details": "Combination"}
+                   "spec_group": "Specialisation Group",
+                   "spec_major": "Specialisation Major Group",
+                   "presc_details": "Drug Combination",
+                   None: "None"}
 
 variable_map_pt = {"gender": "Género",
                    "age_group": "Faixa Etária",
                    "nuts1": "NUTS I",
                    "nuts2": "NUTS II",
+                   "nuts3": "NUTS III",
                    "district": "Distrito",
+                   "municipality": "Município",
                    "drug_type": "Tipo de Medicamento",
                    "drug_name": "Medicamento",
                    "year": "Ano",
                    "med_specialty": "Especialidade Médica",
-                   "presc_details": "Combinação"}
+                   "spec_group": "Grupo de Especialidades",
+                   "spec_major": "Grupo Principal de Especialidades",
+                   "presc_details": "Combinação de Medicamentos",
+                   None: "Nenhuma"}
     
 variable_map = {"EN": variable_map_en,
                 "PT": variable_map_pt}
@@ -188,3 +198,22 @@ label_map = {"med_specialty": spec_map,
              "drug_name": drug_map,
              "drug_type": drug_type_map,
              "presc_details": {"PT": {}, "EN": {}}}
+
+language_map = {"PT": "Português", "EN": "English"}
+
+message_map_en = {"metric": "Choose the metric to observe:",
+                  "variable": "Choose the variable to group the data by:",
+                  "divide_variable": "Optionally, choose a variable to split the grouped data by:",
+                  "stacked": "Keep the split data stacked in the graph? Yes - Y/S; No - N",
+                  "invalid_choice": "Invalid choice, please try again!"}
+
+message_map_pt = {"metric": "Escolha a métrica a observar:",
+                  "variable": "Escolha a variável para agrupar os dados:",
+                  "divide_variable": "Opcionalmente, escolha uma variável para dividir os dados agrupados:",
+                  "stacked": "Manter os dados divididos empilhados no gráfico? Sim - S/Y; Não - N",
+                  "invalid_choice": "Escolha inválida, por favor tente de novo!"}
+
+message_map = {"EN": message_map_en,
+               "PT": message_map_pt}
+
+boolean_map = {"S": True, "Y": True, "N": False}

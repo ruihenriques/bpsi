@@ -4,8 +4,9 @@ from .utils import get_table_content
 possible_prescription_variables = set(["year", "drug_name", "drug_type", "district", "municipality", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender"])
 possible_user_drug_type_variables = set(["year", "drug_type", "gender"])
 possible_user_drug_name_variables = set(["year", "drug_name", "gender"])
-possible_user_metrics = set(["user_count"])
+
 possible_prescription_metrics = set(["population", "sum_prescribed_qty", "sum_dispensed_qty", "sum_prescribed_ddds", "sum_dispensed_ddds", "sum_regular_price", "sum_copayment", "prescription_count"])
+possible_user_metrics = set(["user_count"])
 
 def get_prescriptions_info(request):
     """Returns a list of dictionaries containing the information about the prescriptions.

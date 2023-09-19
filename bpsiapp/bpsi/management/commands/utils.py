@@ -1,10 +1,15 @@
 from bpsi.models import Location
 
 correct_med_specialties = {
-    "Cirurgia Plástica Reconstrutiva E Estética": "Plástica E Reconstrutiva",
-    "Cirurgia Plástica E Reconstrutiva E Estética": "Plástica E Reconstrutiva",
+    "Cirurgia Plástica E Reconstrutiva E Estética": "Cirurgia Plástica Reconstrutiva E Estética",
     "Psiquiatria Da Infância E Adolescência": "Psiquiatria Infancia Adolesc",
-    "Cirurgia Cardio-Torácica": "Cirurgia Cardiotorácica"
+    "Cirurgia Cardio-Torácica": "Cirurgia Cardiotorácica",
+    "Clínica Geral": "Medicina Geral E Familiar",
+    "Médico Interno": "Medicina Interna",
+    "Ginecologia": "Ginecologia E Obstetrícia",
+    "Obstetrícia": "Ginecologia E Obstetrícia",
+    "Serviço Físico": "Medicina Física E Reabilitação",
+    "Nao Especialistas": "Não Especialistas"
 }
 
 correct_municipality_names = {

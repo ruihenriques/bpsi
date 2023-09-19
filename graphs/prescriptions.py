@@ -2,9 +2,9 @@ from utils import *
 from itertools import product
 from mappings import metric_map, variable_map, label_map
             
-def get_prescription_plot(variable, metric, stacked=False, language="EN",
-                          ascending=None, divide_by=None, filter=None,
-                          rel_freq_bars=False, rel_freq_labels=False, total=False):
+def get_plot(variable, metric, stacked=False, language="EN",
+             ascending=None, divide_by=None, filter=None,
+             rel_freq_bars=False, rel_freq_labels=False, total=False):
     
     if language == "EN":
         by_str, and_str = "by", "and"
@@ -40,7 +40,8 @@ def get_prescription_plot(variable, metric, stacked=False, language="EN",
                stacked=stacked,
                rel_freq_bars=rel_freq_bars,
                rel_freq_labels=rel_freq_labels,
-               total=total)
+               total=total,
+               img_path=f"../img/{variable}_{metric}.png")
 
 def get_all_data(min_year, max_year):
     metrics = ["prescription_count", "sum_regular_price", "sum_copayment"]
@@ -54,22 +55,24 @@ def get_all_data(min_year, max_year):
     
     divide_by = "gender"
     for filter in year_filters:
-        get_prescription_plot("drug_type", "user_count", divide_by=divide_by, filter=filter)
+        get_plot("drug_type", "user_count", divide_by=divide_by, filter=filter)
     
     for variable in variables:
         for metric in metrics:
             for filter in filters:
-                get_prescription_plot(variable, metric, divide_by=divide_by,
+                get_plot(variable, metric, divide_by=divide_by,
                                       ascending=None if variable == "age_group" else False,
                                       filter=None if variable in ["drug_name", "drug_type"] else filter)
-
-if __name__ == "__main__":
-    min_year, max_year = 2016, 2019
+                
+def get_prescription_data_func(min_year, max_year):
     drug_type_filters = [{"drug_type": type} for type in ["Antidepressivo", "Antipsicótico", "Benzodiazepina"]]
     #year_filters = [{"year": year} for year in range(min_year, max_year+1)]
     #filters = list({**x, **y} for x, y in product(drug_type_filters, year_filters))
     
     for filter in drug_type_filters:
-        get_prescription_plot("med_specialty", "prescription_count", stacked=True,
-                              ascending=None, divide_by="year",
-                              filter=filter, rel_freq_bars=True)
+        get_plot("med_specialty", "prescription_count", stacked=True,
+                 ascending=None, divide_by="year",
+                 filter=filter, rel_freq_bars=True)
+
+if __name__ == "__main__":
+    get_plot("presc_details", "count_presc_details", ascending=False)

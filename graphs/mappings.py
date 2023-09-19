@@ -20,7 +20,8 @@ variable_map_en = {"gender": "Gender",
                    "drug_type": "Drug Type",
                    "drug_name": "Drug",
                    "year": "Year",
-                   "med_specialty": "Medical Specialty"}
+                   "med_specialty": "Medical Specialty",
+                   "presc_details": "Prescribed Drugs"}
 
 variable_map_pt = {"gender": "Género",
                    "age_group": "Faixa Etária",
@@ -30,7 +31,8 @@ variable_map_pt = {"gender": "Género",
                    "drug_type": "Tipo de Medicamento",
                    "drug_name": "Medicamento",
                    "year": "Ano",
-                   "med_specialty": "Especialidade Médica"}
+                   "med_specialty": "Especialidade Médica",
+                   "presc_details": "Medicamentos Prescritos"}
     
 variable_map = {"EN": variable_map_en,
                 "PT": variable_map_pt}
@@ -40,14 +42,16 @@ metric_map_en = {"prescription_count": "Prescriptions",
                  "sum_copayment": "State Copayment (€)",
                  "user_count": "Users",
                  "sum_prescribed_dids": "Prescribed DIDs",
-                 "sum_dispensed_dids": "Dispensed DIDs"}
+                 "sum_dispensed_dids": "Dispensed DIDs",
+                 "count_presc_details": "..."}
 
 metric_map_pt = {"prescription_count": "Prescrições",
                  "sum_regular_price": "PVP (€)",
                  "sum_copayment": "Comparticipação (€)",
                  "user_count": "Utentes",
                  "sum_prescribed_dids": "DIDs Prescritos",
-                 "sum_dispensed_dids": "DIDs Levantados"}
+                 "sum_dispensed_dids": "DIDs Levantados",
+                 "count_presc_details": "..."}
 
 metric_map = {"EN": metric_map_en,
               "PT": metric_map_pt}
@@ -194,4 +198,5 @@ label_map = {"med_specialty": spec_map,
              "med_specialty_group": spec_group_map,
              "med_specialty_major": spec_major_map,
              "drug_name": drug_map,
-             "drug_type": drug_type_map}
+             "drug_type": drug_type_map,
+             "presc_details": {"PT": {}, "EN": {}}}

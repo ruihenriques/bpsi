@@ -9,6 +9,7 @@ from mappings import label_map
 prescriptions_url = "http://localhost:8000/bpsi/prescriptions"
 users_by_drug_type_url = "http://localhost:8000/bpsi/users/by-drug-type"
 users_by_drug_name_url = "http://localhost:8000/bpsi/users/by-drug-name"
+polipharmacy_url = "http://localhost:8000/bpsi/polipharmacy"
 
 gender_plot_colours = {"M": "#2E88B6", "F": "#EFA7AC", "-1": "orange"}
 
@@ -39,6 +40,8 @@ def get_data(variables, metrics, filters=None):
             url = users_by_drug_name_url
         else:
             url = users_by_drug_type_url
+    elif metrics == ["count_presc_details"]:
+        url = polipharmacy_url
     else:
         url = prescriptions_url
         
@@ -68,6 +71,9 @@ def get_prescription_dataframe(variable, metric, language="EN", ascending=None,
     new_data = []
     for entry in deepcopy(data): 
         
+        if variable == "presc_details":
+            entry[variable] = tuple(entry[variable])
+        
         if metric in ["sum_prescribed_dids", "sum_dispensed_dids"]:
             days = 0
             for year in years:
@@ -87,6 +93,7 @@ def get_prescription_dataframe(variable, metric, language="EN", ascending=None,
             del entry[new_metric[1]]
         new_data.append(entry)
         
+    print(new_data)
     # Collapse duplicate rows
     df = pd.DataFrame.from_records(new_data, index=variable).groupby(variable).sum()
     
@@ -101,7 +108,6 @@ def get_prescription_dataframe(variable, metric, language="EN", ascending=None,
     else:
         sum = df.sum(1)
         sum.sort_values(ascending=ascending, inplace=True)
-        print(df)
         df = df.reindex(sum.index)
         
     return df
@@ -109,7 +115,8 @@ def get_prescription_dataframe(variable, metric, language="EN", ascending=None,
 def plot_graph(df, title, kind="bar", x_axis_label="", y_axis_label="",
                plot_colours=None, stacked=False, style=None, 
                x_formatter=None, y_formatter=None, rel_freq_bars=False,
-               rel_freq_labels=False, total=False, bar_format = "{:.3f}"):
+               rel_freq_labels=False, total=False, bar_format = "{:.3f}",
+               img_path=None):
     
     if kind == "barh":
         # Swap x and y axis for horizontal bar charts
@@ -171,7 +178,10 @@ def plot_graph(df, title, kind="bar", x_axis_label="", y_axis_label="",
     
     plt.tight_layout()
     plt.draw()
-    plt.show()
+    if img_path is None:
+        plt.show()
+    else:
+        plt.savefig(img_path, bbox_inches="tight")
     
     
 ##################################################################################################

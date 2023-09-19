@@ -9,14 +9,14 @@ class Prescription(models.Model):
     gender = models.CharField(max_length=1) # This might change with time (transgender people)!
     prescription_location_id = models.CharField(max_length=35)
     #prescription_location = models.ForeignKey("Location", on_delete=models.CASCADE)
-    med_specialty = models.CharField(max_length=35)
+    med_specialty = models.CharField(max_length=45)
     #med_specialty = models.ForeignKey("MedicalSpecialty", on_delete=models.CASCADE)
 
     class Meta:
         ordering = ("user", "week", "year")
 
 class PrescriptionDrug(models.Model):
-    prescription_id = models.CharField(max_length=35)
+    prescription_id = models.CharField(max_length=45)
     #prescription = models.ForeignKey("Prescription", on_delete=models.CASCADE)
     drug = models.CharField(max_length=35)
     mode = models.CharField(max_length=75)

@@ -15,7 +15,7 @@ class PrescriptionMetricsView(models.Model):
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
-    med_specialty = models.CharField(max_length=35)
+    med_specialty = models.CharField(max_length=45)
     spec_group = models.CharField(max_length=30)
     spec_major = models.CharField(max_length=30)
     age_group = models.CharField(max_length=7) # This might change with time!
@@ -78,7 +78,7 @@ class PolipharmacyView(models.Model):
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
-    med_specialty = models.CharField(max_length=35)
+    med_specialty = models.CharField(max_length=45)
     spec_group = models.CharField(max_length=30)
     spec_major = models.CharField(max_length=30)
     age_group = models.CharField(max_length=7) # This might change with time!

@@ -1,3 +1,5 @@
+#!/bin/bash
+
 # Create virtual environment
 python -m venv bpsienv
 source bpsienv/bin/activate

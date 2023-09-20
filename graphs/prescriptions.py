@@ -4,7 +4,8 @@ from mappings import metric_map, variable_map, label_map
             
 def get_plot(variable, metric, stacked=False, language="EN",
              ascending=None, divide_by=None, filter=None,
-             rel_freq_bars=False, rel_freq_labels=False, total=False):
+             rel_freq_bars=False, rel_freq_labels=False,
+             total=False, img_path=None):
     
     if language == "EN":
         by_str, and_str = "by", "and"
@@ -41,7 +42,7 @@ def get_plot(variable, metric, stacked=False, language="EN",
                rel_freq_bars=rel_freq_bars,
                rel_freq_labels=rel_freq_labels,
                total=total,
-               img_path=f"../img/{variable}_{metric}.png")
+               img_path=img_path)
 
 def get_all_data(min_year, max_year):
     metrics = ["prescription_count", "sum_regular_price", "sum_copayment"]

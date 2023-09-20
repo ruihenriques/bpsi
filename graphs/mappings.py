@@ -205,15 +205,30 @@ message_map_en = {"metric": "Choose the metric to observe:",
                   "variable": "Choose the variable to group the data by:",
                   "divide_variable": "Optionally, choose a variable to split the grouped data by:",
                   "stacked": "Keep the split data stacked in the graph? Yes - Y/S; No - N",
-                  "invalid_choice": "Invalid choice, please try again!"}
+                  "invalid_choice": "Invalid choice, please try again!",
+                  "ordering": "Impose a metric-related ordering of the values:",
+                  "img_path": "Choose a path to save your graph (press Enter to show it on-screen):"}
 
 message_map_pt = {"metric": "Escolha a métrica a observar:",
                   "variable": "Escolha a variável para agrupar os dados:",
                   "divide_variable": "Opcionalmente, escolha uma variável para dividir os dados agrupados:",
                   "stacked": "Manter os dados divididos empilhados no gráfico? Sim - S/Y; Não - N",
-                  "invalid_choice": "Escolha inválida, por favor tente de novo!"}
+                  "invalid_choice": "Escolha inválida, por favor tente de novo!",
+                  "ordering": "Estabeleça uma ordem para os resultados com base na métrica selecionada:",
+                  "img_path": "Escreva um caminho para guardar o gráfico (carregue no Enter para o mostrar no ecrã):"}
 
 message_map = {"EN": message_map_en,
                "PT": message_map_pt}
 
 boolean_map = {"S": True, "Y": True, "N": False}
+
+ordering_map_en = {True: "Ascending",
+                   False: "Descending",
+                   None: "None"}
+
+ordering_map_pt = {True: "Ascendente",
+                   False: "Descendente",
+                   None: "Nenhuma"}
+
+ordering_map = {"EN": ordering_map_en,
+                "PT": ordering_map_pt}

@@ -96,7 +96,6 @@ def get_prescription_dataframe(variable, metric, language="EN", ascending=None,
             del entry[new_metric[1]]
         new_data.append(entry)
         
-    print(new_data)
     # Collapse duplicate rows
     df = pd.DataFrame.from_records(new_data, index=variable).groupby(variable).sum()
     

@@ -20,7 +20,7 @@ class PrescriptionDrug(models.Model):
     #prescription = models.ForeignKey("Prescription", on_delete=models.CASCADE)
     drug = models.CharField(max_length=35)
     mode = models.CharField(max_length=75)
-    box = models.CharField(max_length=40)
+    box = models.CharField(max_length=50)
     dosage_per_unit = models.CharField(max_length=20)
     prescribed_qty = models.IntegerField()
     dispensed_qty = models.IntegerField()

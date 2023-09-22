@@ -1,7 +1,7 @@
 from django.db import models
 
 class MedicalSpecialty(models.Model):
-    name = models.CharField(max_length=35, primary_key=True)
+    name = models.CharField(max_length=45, primary_key=True)
     spec_group = models.ForeignKey("MedicalSpecialtyGroup", on_delete=models.CASCADE)
 
     class Meta:

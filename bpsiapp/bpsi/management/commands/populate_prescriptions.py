@@ -1,4 +1,4 @@
-from bpsi.models import Location
+from bpsi.models import Location, Drug, DrugBox
 from django.db import connection
 from .utils import check_district_name, check_municipality_name, check_med_specialty_name, insert_locations
 import locale
@@ -7,9 +7,6 @@ import os.path
 
 locale.setlocale(locale.LC_ALL, "")
 path = "/home/funky/tese/data/Prescricao_Dispensa/"
-# TODO: Replace this list with the results of a query to the database (more flexible)
-psych_drugs = ["Escitalopram", "Brotizolam", "Diazepam", "Paroxetina", "Sertralina", "Haloperidol", "Trazodona", "Amitriptilina", "Fluoxetina", "Lorazepam", "Bromazepam", "Midazolam", "Clorazepato dipotássico", "Alprazolam", "Flurazepam", "Levomepromazina", "Clobazam", "Quetiapina", "Olanzapina", "Mirtazapina", "Sulpirida", "Fluvoxamina", "Cloxazolam", "Oxazepam", "Tiaprida", "Venlafaxina", "Mexazolam", "Clomipramina", "Amissulprida", "Temazepam", "Maprotilina", "Dosulepina", "Estazolam", "Risperidona", "Ciamemazina", "Citalopram", "Duloxetina", "Aripiprazol", "Loprazolam", "Cetazolam", "Imipramina", "Vortioxetina", "Clorodiazepóxido", "Melperona", "Clorpromazina", "Moclobemida", "Nortriptilina", "Zuclopentixol", "Paliperidona", "Trimipramina", "Zotepina", "Flupentixol", "Milnaciprano", "Ziprasidona", "Reboxetina", "Pimozida", "Pirlindol", "Prazepam", "Mianserina", "Triazolam", "Flufenazina"]
-psych_drugs = {drug: True for drug in psych_drugs} # Faster lookup
 
 age_groups = {
     "[-18]": "0-17",
@@ -34,6 +31,10 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
     csv_written = os.path.isfile(presc_writer_file) and os.path.isfile(presc_drugs_writer_file)
     locations, prescription_dict = [], {}
     
+    drug_dict = {drug: True for drug in Drug.objects.values_list("name", flat=True)}
+    drug_box_dict = {box: True for box in DrugBox.objects.values_list("drug", "mode", "box", "dosage_per_unit")}
+    new_boxes = {}
+    
     if locations_dict == {}:
         print("\tFetching locations...")
         # Get previously inserted locations
@@ -47,6 +48,8 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
         
     for year in range(min_year, max_year + 1):
         for week in range(1, 54):
+            if year == 2021 and week == 5:
+                continue # The file has problems for now :(
             
             if csv_written:
                 print(f"\tProcessing locations from {year}, week {week}...")
@@ -81,7 +84,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
                         
                 age_group = age_groups[age_group] # Tweak age group string
                 
-                if drug not in psych_drugs:
+                if drug not in drug_dict:
                     continue # Prescription already checked / Irrelevant drug
                 
                 if location_id not in locations_dict:
@@ -99,7 +102,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
                 if csv_written:
                     continue
                 
-                # The rest of this code block is only relevant when the CSV haven't been created yet
+                # The rest of this code block is only relevant when the CSVs haven't been created yet
                 
                 if drug == "Cloropromazina":
                     drug = "Clorpromazina"
@@ -108,10 +111,16 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
                 prescribed_qty, dispensed_qty = int(prescribed_qty), int(dispensed_qty)
                 drug_mode = drug_mode.replace(", ", " - ")
                 drug_box = drug_box.replace(" - ", " ") \
-                                    .replace("1 unidade(s)", "1x") \
-                                    .replace("Recipiente unidose", "Unidose") \
-                                    .replace(" (6 comp. pêssego + 3 comp. amarelos + 1 comp. branco)", "")
+                                   .replace("1 unidade(s)", "1x") \
+                                   .replace("28 unidade(s) 28 unidade(s)",  "28 unidade(s)") \
+                                   .replace("Recipiente unidose", "Unidose") \
+                                   .replace(" (6 comp. pêssego + 3 comp. amarelos + 1 comp. branco)", "") \
+                                   .replace("Bisnaga", "Cânula") \
+                                   .replace(" 30 mg", "")
                 drug_dosage = drug_dosage.replace("(25 mg) + (100 mg) + (200 mg)", "25mg+100mg+200mg")
+                
+                if (drug, drug_mode, drug_box, drug_dosage) not in drug_box_dict:
+                    new_boxes[(drug, drug_mode, drug_box, drug_dosage)] = True
                 
                 if presc_id not in prescription_dict:
                     # Prescription not checked yet
@@ -126,6 +135,12 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
     if not csv_written:
         presc_writer_fp.close()
         presc_drugs_writer_fp.close()
+        
+    if len(new_boxes) > 0 and not csv_written:
+        print("New boxes found:")
+        for box in new_boxes.keys():
+            print(box)
+        exit()
         
     insert_locations(locations)
     insert_prescriptions(presc_writer_file, presc_drugs_writer_file)

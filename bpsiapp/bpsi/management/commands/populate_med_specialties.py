@@ -12,7 +12,6 @@ def process_specialities(file, spec_groups, specialties):
         if spec_group not in spec_groups:
             spec_groups[spec_group] = MedicalSpecialtyGroup(name=spec_group, spec_major=spec_major)
         specialties.append(MedicalSpecialty(name=spec, spec_group_id=spec_group))
-    specialties.append(MedicalSpecialty(name="Não Especialistas", spec_group_id="Desconhecido"))
 
 def insert_data(spec_groups, specialties):
     with transaction.atomic():

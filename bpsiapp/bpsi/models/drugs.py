@@ -20,7 +20,7 @@ class DrugSubtype(models.Model):
 class DrugBox(models.Model):
     drug = models.ForeignKey("Drug", on_delete=models.CASCADE)
     mode = models.CharField(max_length=75)
-    box = models.CharField(max_length=40)
+    box = models.CharField(max_length=50)
     dosage_per_unit = models.CharField(max_length=20)
     total_dosage = models.DecimalField(max_digits=6, decimal_places=4) # Dosage in grams
     ddds_per_box = models.DecimalField(max_digits=6, decimal_places=3) # Might transform into a derived field

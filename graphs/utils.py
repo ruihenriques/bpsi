@@ -29,7 +29,7 @@ def request_data(url, json=None):
         raise Exception(f"Error {r.status_code}: {json['error']}")
     return json
 
-def get_data(variables, metrics, filters=None):
+def get_data(variables, metrics, filters=None, ascending=None):
     
     variables = convert_to_iterable(variables)
     metrics = convert_to_iterable(metrics)
@@ -45,11 +45,14 @@ def get_data(variables, metrics, filters=None):
     else:
         url = prescriptions_url
         
-    if filters:
+    if filters is not None:
         filters_copy = deepcopy(filters)
         for filter in filters_copy:
             filters_copy[filter] = convert_to_iterable(filters_copy[filter])
         json["filters"] = filters_copy
+        
+    if ascending is not None:
+        json["order_by"] = [(metric, ascending) for metric in metrics]
 
     return request_data(url, json=json)
 
@@ -64,7 +67,7 @@ def get_prescription_dataframe(variable, metric, language="EN", ascending=None,
         new_metric = [metric]
     
     data = get_data([divide_by, variable] if divide_by else variable,
-                    new_metric, filters=filters)
+                    new_metric, filters=filters, ascending=ascending)
     
     # Convert to dataframe while changing divide_by to index
         
@@ -105,10 +108,6 @@ def get_prescription_dataframe(variable, metric, language="EN", ascending=None,
     # Impose a row order
     if ascending is None:
         df = df.sort_index()
-    else:
-        sum = df.sum(1)
-        sum.sort_values(ascending=ascending, inplace=True)
-        df = df.reindex(sum.index)
         
     return df
 

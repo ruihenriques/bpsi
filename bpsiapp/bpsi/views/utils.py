@@ -100,5 +100,12 @@ def get_table_content(request, table, possible_variables, possible_metrics, poss
         columns += data["metrics"]
     else:
         columns += list(possible_metrics)
+        
+    if "order_by" in data:
+        order_by_names = [x[0] for x in data["order_by"]]
+        if len(order_by_names) != len(set(order_by_names) & possible_variables.union(possible_metrics)):
+            return JsonResponse({"error": "Invalid order_by"}, status=400)
+        order_by_values = [x[0] if x[1] else f"-{x[0]}" for x in data["order_by"]]
+        objects = objects.order_by(*order_by_values)
               
     return JsonResponse(list(objects.values(*columns)), safe=False)

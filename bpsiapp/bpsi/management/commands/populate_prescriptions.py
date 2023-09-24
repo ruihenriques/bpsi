@@ -4,8 +4,8 @@ from .utils import check_district_name, check_municipality_name, check_med_speci
 import locale
 import csv
 import os.path
+import re
 
-locale.setlocale(locale.LC_ALL, "")
 path = "/home/funky/tese/data/Prescricao_Dispensa/"
 
 age_groups = {
@@ -45,11 +45,15 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
         presc_writer = csv.writer(presc_writer_fp, delimiter="|")
         presc_drugs_writer_fp = open(presc_drugs_writer_file, "w", encoding="utf-8")
         presc_drugs_writer = csv.writer(presc_drugs_writer_fp, delimiter="|")
+        dosage_pattern = re.compile(r" [0-9]+ mg")
         
     for year in range(min_year, max_year + 1):
         for week in range(1, 54):
-            if year == 2021 and week == 5:
+            if year == 2020 and week == 5:
                 continue # The file has problems for now :(
+                
+            if year == 2023 and week == 36:
+                break # No more data for now
             
             if csv_written:
                 print(f"\tProcessing locations from {year}, week {week}...")
@@ -115,8 +119,8 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
                                    .replace("28 unidade(s) 28 unidade(s)",  "28 unidade(s)") \
                                    .replace("Recipiente unidose", "Unidose") \
                                    .replace(" (6 comp. pêssego + 3 comp. amarelos + 1 comp. branco)", "") \
-                                   .replace("Bisnaga", "Cânula") \
-                                   .replace(" 30 mg", "")
+                                   .replace("Bisnaga", "Cânula")
+                drug_box = dosage_pattern.sub("", drug_box)
                 drug_dosage = drug_dosage.replace("(25 mg) + (100 mg) + (200 mg)", "25mg+100mg+200mg")
                 
                 if (drug, drug_mode, drug_box, drug_dosage) not in drug_box_dict:

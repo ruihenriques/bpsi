@@ -8,7 +8,7 @@ from .populate_contacts import populate_appointment_contacts, populate_primary_h
 class Command(BaseCommand):
     def handle(self, *args, **options):
         min_year = 2016
-        max_year = 2022
+        max_year = 2023
         municipalities = populate_demographics()
         populate_med_specialties()
         populate_drugs()

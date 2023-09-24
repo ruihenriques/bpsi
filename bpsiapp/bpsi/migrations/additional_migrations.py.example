@@ -14,22 +14,6 @@ class Migration(migrations.Migration):
             name='prescription_id',
             field=models.CharField(max_length=35, unique=True),
         ),
-        migrations.AlterUniqueTogether(
-            name='appointmentcontact',
-            unique_together={('user', 'date')},
-        ),
-        migrations.AlterUniqueTogether(
-            name='emergencycontact',
-            unique_together={('user', 'date')},
-        ),
-        migrations.AlterUniqueTogether(
-            name='hospitalisationcontact',
-            unique_together={('user', 'date')},
-        ),
-        migrations.AlterUniqueTogether(
-            name='primaryhealthcarecontact',
-            unique_together={('user', 'date')},
-        ),
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_prescriptionmetrics_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY presc_agg.year) AS id,
@@ -52,7 +36,8 @@ class Migration(migrations.Migration):
                    presc_agg.sum_prescribed_ddds,
                    presc_agg.sum_dispensed_ddds,
                    presc_agg.sum_regular_price,
-                   presc_agg.sum_copayment
+                   presc_agg.sum_copayment,
+                   presc_agg.prescription_count
             FROM (SELECT prescription_drug.drug AS drug_name,
                          drug_subtype.drug_type,
                          prescription.year, 
@@ -66,7 +51,8 @@ class Migration(migrations.Migration):
                          SUM(prescription_drug.prescribed_qty * drug_box.ddds_per_box) AS sum_prescribed_ddds,
                          SUM(prescription_drug.dispensed_qty * drug_box.ddds_per_box) AS sum_dispensed_ddds,
                          SUM(prescription_drug.regular_price) AS sum_regular_price,
-                         SUM(prescription_drug.copayment) AS sum_copayment
+                         SUM(prescription_drug.copayment) AS sum_copayment,
+                         COUNT(*) AS prescription_count
                   FROM (SELECT prescription_id, year, med_specialty, age_group, gender, prescription_location_id
                         FROM bpsi_prescription)
                         AS prescription
@@ -128,15 +114,25 @@ class Migration(migrations.Migration):
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
                    year, drug_type, drug_name, gender,
                    COUNT(*) AS user_count
-            FROM (SELECT bpsi_prescription.year, 
-                         bpsi_prescription.user,
-                         bpsi_drugsubtype.drug_type,
-                         bpsi_drug.name AS drug_name,
-                         bpsi_prescription.gender
-                  FROM bpsi_prescriptiondrug
-                  JOIN bpsi_drug ON bpsi_prescriptiondrug.drug = bpsi_drug.name
-                  JOIN bpsi_drugsubtype ON bpsi_drug.drug_subtype_id = bpsi_drugsubtype.name
-                  JOIN bpsi_prescription ON bpsi_prescriptiondrug.prescription_id = bpsi_prescription.prescription_id 
+            FROM (SELECT prescription.year, 
+                         prescription.user,
+                         drug_subtype.drug_type,
+                         drug.name AS drug_name,
+                         prescription.gender
+                  FROM (SELECT prescription_id, user, year, gender
+                        FROM bpsi_prescription)
+                        AS prescription
+                  JOIN (SELECT prescription_id, drug
+                        FROM bpsi_prescriptiondrug)
+                        AS prescription_drug
+                        ON prescription_drug.prescription_id = prescription.prescription_id 
+                  JOIN (SELECT name, drug_subtype_id
+                        FROM bpsi_drug)
+                        AS drug
+                        ON prescription_drug.drug = drug.name
+                  JOIN bpsi_drugsubtype
+                       AS drug_subtype
+                       ON drug.drug_subtype_id = drug_subtype.name
                   GROUP BY year, "user", drug_type, drug_name, gender
                   HAVING COUNT(DISTINCT gender) = 1) AS distinct_gender_users
             GROUP BY year, drug_type, drug_name, gender
@@ -144,14 +140,24 @@ class Migration(migrations.Migration):
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
                    year, drug_type, drug_name, '-1' AS gender,
                    COUNT(*) AS user_count
-            FROM (SELECT bpsi_prescription.year, 
-                         bpsi_prescription.user,
-                         bpsi_drugsubtype.drug_type,
-                         bpsi_drug.name AS drug_name
-                  FROM bpsi_prescriptiondrug
-                  JOIN bpsi_drug ON bpsi_prescriptiondrug.drug = bpsi_drug.name
-                  JOIN bpsi_drugsubtype ON bpsi_drug.drug_subtype_id = bpsi_drugsubtype.name
-                  JOIN bpsi_prescription ON bpsi_prescriptiondrug.prescription_id = bpsi_prescription.prescription_id 
+            FROM (SELECT prescription.year, 
+                         prescription.user,
+                         drug_subtype.drug_type,
+                         drug.name AS drug_name
+                  FROM (SELECT prescription_id, user, year, gender
+                        FROM bpsi_prescription)
+                        AS prescription
+                  JOIN (SELECT prescription_id, drug
+                        FROM bpsi_prescriptiondrug)
+                        AS prescription_drug
+                        ON prescription_drug.prescription_id = prescription.prescription_id 
+                  JOIN (SELECT name, drug_subtype_id
+                        FROM bpsi_drug)
+                        AS drug
+                        ON prescription_drug.drug = drug.name
+                  JOIN bpsi_drugsubtype
+                       AS drug_subtype
+                       ON drug.drug_subtype_id = drug_subtype.name
                   GROUP BY year, "user", drug_type, drug_name
                   HAVING COUNT(DISTINCT gender) > 1) AS changed_gender_users
             GROUP BY year, drug_type, drug_name, gender
@@ -162,14 +168,24 @@ class Migration(migrations.Migration):
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
                    year, drug_type, gender,
                    COUNT(*) AS user_count
-            FROM (SELECT bpsi_prescription.year, 
-                         bpsi_prescription.user,
-                         bpsi_drugsubtype.drug_type,
-                         bpsi_prescription.gender
-                  FROM bpsi_prescriptiondrug
-                  JOIN bpsi_drug ON bpsi_prescriptiondrug.drug = bpsi_drug.name
-                  JOIN bpsi_drugsubtype ON bpsi_drug.drug_subtype_id = bpsi_drugsubtype.name
-                  JOIN bpsi_prescription ON bpsi_prescriptiondrug.prescription_id = bpsi_prescription.prescription_id 
+            FROM (SELECT prescription.year, 
+                         prescription.user,
+                         drug_subtype.drug_type,
+                         prescription.gender
+                  FROM (SELECT prescription_id, user, year, gender
+                        FROM bpsi_prescription)
+                        AS prescription
+                  JOIN (SELECT prescription_id, drug
+                        FROM bpsi_prescriptiondrug)
+                        AS prescription_drug
+                        ON prescription_drug.prescription_id = prescription.prescription_id 
+                  JOIN (SELECT name, drug_subtype_id
+                        FROM bpsi_drug)
+                        AS drug
+                        ON prescription_drug.drug = drug.name
+                  JOIN bpsi_drugsubtype
+                       AS drug_subtype
+                       ON drug.drug_subtype_id = drug_subtype.name
                   GROUP BY year, "user", drug_type, gender
                   HAVING COUNT(DISTINCT gender) = 1) AS distinct_gender_users
             GROUP BY year, drug_type, gender
@@ -177,13 +193,23 @@ class Migration(migrations.Migration):
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
                    year, drug_type, '-1' AS gender,
                    COUNT(*) AS user_count
-            FROM (SELECT bpsi_prescription.year, 
-                         bpsi_prescription.user,
-                         bpsi_drugsubtype.drug_type
-                  FROM bpsi_prescriptiondrug
-                  JOIN bpsi_drug ON bpsi_prescriptiondrug.drug = bpsi_drug.name
-                  JOIN bpsi_drugsubtype ON bpsi_drug.drug_subtype_id = bpsi_drugsubtype.name
-                  JOIN bpsi_prescription ON bpsi_prescriptiondrug.prescription_id = bpsi_prescription.prescription_id 
+            FROM (SELECT prescription.year, 
+                         prescription.user,
+                         drug_subtype.drug_type
+                  FROM (SELECT prescription_id, user, year, gender
+                        FROM bpsi_prescription)
+                        AS prescription
+                  JOIN (SELECT prescription_id, drug
+                        FROM bpsi_prescriptiondrug)
+                        AS prescription_drug
+                        ON prescription_drug.prescription_id = prescription.prescription_id 
+                  JOIN (SELECT name, drug_subtype_id
+                        FROM bpsi_drug)
+                        AS drug
+                        ON prescription_drug.drug = drug.name
+                  JOIN bpsi_drugsubtype
+                       AS drug_subtype
+                       ON drug.drug_subtype_id = drug_subtype.name
                   GROUP BY year, "user", drug_type
                   HAVING COUNT(DISTINCT gender) > 1) AS changed_gender_users
             GROUP BY year, drug_type, gender

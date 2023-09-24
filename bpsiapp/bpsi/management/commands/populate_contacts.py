@@ -23,53 +23,57 @@ def populate_hospitalisation_contacts(min_year, max_year, locations_dict):
     return populate_contacts_table(path + "INTernamento/", "bpsi_hospitalisationcontact", min_year, max_year, 1, "INT", locations_dict)
 
 def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, file_id, locations_dict):
-    locations, contacts_dict = [], {}
+    
     writer_file = f"{path}temp.csv"
+    
     csv_written = os.path.isfile(writer_file)
+    locations = []
+    
     if locations_dict == {}:
         print("Fetching locations...")
         locations_dict = {id: True for id in Location.objects.all().values_list("id", flat=True)}
-    if csv_written: # This is useless if we are going to read from the CSVs afterwards
-        for year in range(min_year, max_year + 1):
-            for sem in range(1, yearly_divs + 1):
-                print(f"\tProcessing contacts from {year}" + (f", semester {sem}..." if yearly_divs == 2 else "..."))
-                yearly_div_id = f"S{sem}_" if yearly_divs == 2 else ""
-                reader = csv.reader(open(f"{path}{yearly_div_id}{file_id}_{year}.txt", "r", encoding="utf-8"), delimiter="|")
-                next(reader) # Skip header
-                for row in reader:
-                    location_id = row[2]
-                    if location_id not in locations_dict:
-                        # Location not checked yet
-                        locations_dict[location_id] = True
-                        district = check_district_name(row[4])
-                        municipality = check_municipality_name(row[3])
-                        locations.append(Location(id=location_id, municipality=municipality, district=district))
-    else:
+    
+    if not csv_written:
         writer_fp = open(writer_file, "w", encoding="utf-8")
         writer = csv.writer(writer_fp, delimiter="|")
-        for year in range(min_year, max_year + 1):
-            for sem in range(1, yearly_divs + 1):
-                print(f"\tProcessing contacts from {year}" + (f", semester {sem}" if yearly_divs == 2 else ""))
-                yearly_div_id = f"S{sem}_" if yearly_divs == 2 else ""
+        
+    for year in range(min_year, max_year + 1):
+        for sem in range(1, yearly_divs + 1):
+            
+            if csv_written:
+                print(f"\tProcessing locations from {year}" + (f", semester {sem}..." if yearly_divs == 2 else "..."))
+            else:
+                print(f"\tProcessing contacts from {year}" + (f", semester {sem}" if yearly_divs == 2 else "..."))
                 contacts = []
-                reader = csv.reader(open(f"{path}{yearly_div_id}{file_id}_{year}.txt", "r", encoding="utf-8"), delimiter="|")
-                next(reader) # Skip header
-                for row in reader:
-                    (user_id, date, location_id, municipality, district) = row
-                    if user_id + date in contacts_dict:
-                        continue # Filter out duplicates
-                    contacts_dict[user_id + date] = True
-                    if location_id not in locations_dict:
-                        # Location not checked yet
-                        locations_dict[location_id] = True
-                        district = check_district_name(district)
-                        municipality = check_municipality_name(municipality)
-                        locations.append(Location(id=location_id, municipality=municipality, district=district))
+            
+            yearly_div_id = f"S{sem}_" if yearly_divs == 2 else ""
+            reader = csv.reader(open(f"{path}{yearly_div_id}{file_id}_{year}.txt", "r", encoding="utf-8"), delimiter="|")
+            next(reader) # Skip header
+            
+            for row in reader:
+                
+                (user_id, date, location_id, municipality, district) = row
+                
+                if location_id not in locations_dict:
+                    # Location not checked yet
+                    locations_dict[location_id] = True
+                    district = check_district_name(district)
+                    municipality = check_municipality_name(municipality)
+                    locations.append(Location(id=location_id, municipality=municipality, district=district))
+                
+                if not csv_written:
                     contacts.append((user_id, date, location_id))
+            
+            if not csv_written:     
+                print("\t\tWriting data to CSV...")
                 writer.writerows(contacts)
+            
+    if not csv_written:
         writer_fp.close()
+        
     print("\tWriting data to database...")
     with connection.cursor() as cursor:
         cursor.copy_from(open(writer_file, "r", encoding="utf-8"), table_name, sep="|", null="", columns=("user", "date", "location_id"))
     insert_locations(locations)
+    
     return locations_dict

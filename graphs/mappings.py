@@ -5,6 +5,8 @@
 @version 1.0
 """
 
+gender_plot_colours = {"M": "#2E88B6", "F": "#EFA7AC", "-1": "orange"}
+
 variable_map_en = {"gender": "Gender",
                    "age_group": "Age Group",
                    "nuts1": "NUTS I",
@@ -196,8 +198,7 @@ label_map = {"med_specialty": spec_map,
              "med_specialty_group": spec_group_map,
              "med_specialty_major": spec_major_map,
              "drug_name": drug_map,
-             "drug_type": drug_type_map,
-             "presc_details": {"PT": {}, "EN": {}}}
+             "drug_type": drug_type_map}
 
 language_map = {"PT": "Português", "EN": "English"}
 
@@ -207,7 +208,7 @@ message_map_en = {"metric": "Choose the metric to observe:",
                   "stacked": "Keep the split data stacked in the graph? Yes - Y/S; No - N",
                   "invalid_choice": "Invalid choice, please try again!",
                   "ordering": "Impose a metric-related ordering of the values:",
-                  "img_path": "Choose a path to save your graph (press Enter to show it on-screen):"}
+                  "img_path": "Choose a path to save your graph (press Enter to show it on-screen): "}
 
 message_map_pt = {"metric": "Escolha a métrica a observar:",
                   "variable": "Escolha a variável para agrupar os dados:",
@@ -215,7 +216,7 @@ message_map_pt = {"metric": "Escolha a métrica a observar:",
                   "stacked": "Manter os dados divididos empilhados no gráfico? Sim - S/Y; Não - N",
                   "invalid_choice": "Escolha inválida, por favor tente de novo!",
                   "ordering": "Estabeleça uma ordem para os resultados com base na métrica selecionada:",
-                  "img_path": "Escreva um caminho para guardar o gráfico (carregue no Enter para o mostrar no ecrã):"}
+                  "img_path": "Escreva um caminho para guardar o gráfico (carregue no Enter para o mostrar no ecrã): "}
 
 message_map = {"EN": message_map_en,
                "PT": message_map_pt}

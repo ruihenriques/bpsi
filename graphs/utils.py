@@ -11,8 +11,6 @@ users_by_drug_type_url = "http://localhost:8000/bpsi/users/by-drug-type"
 users_by_drug_name_url = "http://localhost:8000/bpsi/users/by-drug-name"
 polipharmacy_url = "http://localhost:8000/bpsi/polipharmacy"
 
-gender_plot_colours = {"M": "#2E88B6", "F": "#EFA7AC", "-1": "orange"}
-
 def convert_to_iterable(value):
     if type(value) in [list, tuple]:
         return value
@@ -99,7 +97,10 @@ def get_prescription_dataframe(variable, metric, language="EN", ascending=None,
     # Collapse duplicate rows
     df = pd.DataFrame.from_records(new_data, index=variable).groupby(variable).sum()
     
-    df.rename(index=label_map[variable][language], inplace=True)
+    try:
+        df.rename(index=label_map[variable][language], inplace=True)
+    except KeyError:
+        pass
     
     if rel_freq_bars:
         df = df.div(df.sum(axis=1), axis=0) * 100

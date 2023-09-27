@@ -89,7 +89,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities):
                 age_group = age_groups[age_group] # Tweak age group string
                 
                 if drug not in drug_dict:
-                    continue # Prescription already checked / Irrelevant drug
+                    continue # Irrelevant drug
                 
                 if location_id not in locations_dict:
                     # Location not checked yet

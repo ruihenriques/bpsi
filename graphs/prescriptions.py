@@ -70,10 +70,9 @@ def get_prescription_data_func(min_year, max_year):
     year_filters = [{"year": list(range(min_year, max_year+1))}]
     filters = list({**x, **y} for x, y in product(drug_type_filters, year_filters))
     
-    for filter in filters:
-        get_plot("year", "prescription_count", stacked=True,
-                 ascending=None, divide_by="age_group",
-                 filter=filter)
+    for filter in year_filters:
+        get_plot("drug_type", "user_count", stacked=True,
+                 ascending=None, filter=filter)
 
 if __name__ == "__main__":
     #get_plot("presc_details", "count_presc_details", ascending=False)

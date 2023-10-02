@@ -57,4 +57,4 @@ data/
 # extra stuff
 stuff/
 bpsiapp/bpsi/migrations/*
-!bpsiapp/bpsi/migrations/additional_migrations.py.example
+!bpsiapp/bpsi/migrations/*.txt

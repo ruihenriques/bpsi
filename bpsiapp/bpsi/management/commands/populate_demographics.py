@@ -50,10 +50,10 @@ def transform_municipality_name(municipality, district):
     except KeyError:
         return municipality
 
-def process_nuts(file):
+def process_nuts(file, min_year, max_year):
     reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter=",")
     next(reader)
-    municipalities, all_nuts3, all_nuts2, districts = {}, {}, {}, {}
+    municipalities, all_nuts3, all_nuts2, districts, municipalities_pop = {}, {}, {}, {}, []
     for row in reader:
         (nuts1, nuts2, nuts3, district, municipality) = row
         nuts1, nuts2, municipality = check_nuts_name(nuts1), check_nuts_name(nuts2), check_municipality_name(municipality)
@@ -66,6 +66,13 @@ def process_nuts(file):
         if district not in districts:
             districts[district] = True
             municipalities[f"-1 ({district})"] = Municipality(name="-1", district=district, nuts3_id="-1")
+            for year in range(min_year, max_year + 1):
+                for gender in ("M", "F"):
+                    for age_group in ("0-17", "18-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"):
+                        municipalities_pop.append(MunicipalityPopulation(
+                            municipality="-1", district=district, year=year,
+                            gender=gender, age_group=age_group, population=0
+                        ))
         if nuts3 not in all_nuts3:
             all_nuts3[nuts3] = Nuts3(name=nuts3, nuts2_id=nuts2)
         if nuts2 not in all_nuts2:
@@ -73,8 +80,15 @@ def process_nuts(file):
     municipalities["-1 (-1)"] = Municipality(name="-1", district="-1", nuts3_id="-1")
     all_nuts3["-1"] = Nuts3(name="-1", nuts2_id="-1")
     all_nuts2["-1"] = Nuts2(name="-1", nuts1="-1")
+    for year in range(min_year, max_year + 1):
+        for gender in ("M", "F"):
+            for age_group in ("0-17", "18-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"):
+                municipalities_pop.append(MunicipalityPopulation(
+                    municipality="-1", district="-1", year=year,
+                    gender=gender, age_group=age_group, population=0
+                ))
     
-    return municipalities, all_nuts3, all_nuts2
+    return municipalities, all_nuts3, all_nuts2, municipalities_pop
 
 def process_demographics(file, municipalities_pop):
     genders = ["M", "F"]
@@ -145,10 +159,12 @@ def insert_data(municipalities, nuts3, nuts2, municipalities_pop):
         Municipality.objects.bulk_create(municipalities.values())
         MunicipalityPopulation.objects.bulk_create(municipalities_pop)
     
-def populate_demographics():
+def populate_demographics(min_year, max_year):
     print("Processing demographics...")
-    municipalities, nuts3, nuts2 = process_nuts(path + "nuts.csv")
-    municipalities_pop = process_demographics(path + "demographics_2016_2019.csv", [])
-    municipalities_pop = process_demographics(path + "demographics_2020_2022.csv", municipalities_pop)
+    municipalities, nuts3, nuts2, municipalities_pop = process_nuts(path + "nuts.csv", min_year, max_year)
+    for year in range(min_year, max_year + 1):
+        if year == 2023:
+            continue # No data for 2023 yet
+        municipalities_pop = process_demographics(path + f"demographics_{year}.csv", municipalities_pop)
     insert_data(municipalities, nuts3, nuts2, municipalities_pop)
     return municipalities

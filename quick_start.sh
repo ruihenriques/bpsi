@@ -13,7 +13,7 @@ cd bpsiapp/
 pip install -e .
 
 # Create migrations
-rm -f bpsi/migrations/additional_migrations.py
+ls | grep -P "^[0-9A-z]*_migration[s]?.py$" | xargs -d"\n" rm
 python manage.py makemigrations
 python manage.py migrate
 
@@ -21,5 +21,10 @@ python manage.py migrate
 python manage.py populate
 
 # Add some foreign key constraints
-cp bpsi/migrations/additional_migrations.py.example bpsi/migrations/additional_migrations.py
+cd bpsi/migrations
+for file in *.txt; do
+    cp -- "$file" "${file%.txt}.py"
+done
+
+cd ../..
 python manage.py migrate

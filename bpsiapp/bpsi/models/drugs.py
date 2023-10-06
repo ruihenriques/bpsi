@@ -18,6 +18,7 @@ class DrugSubtype(models.Model):
         ordering = ("name",)
 
 class DrugBox(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True)
     drug = models.ForeignKey("Drug", on_delete=models.CASCADE)
     mode = models.CharField(max_length=75)
     box = models.CharField(max_length=50)

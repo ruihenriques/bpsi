@@ -1,21 +1,23 @@
 from django.core.management.base import BaseCommand
-from .populate_demographics import populate_demographics
-from .populate_med_specialties import populate_med_specialties
-from .populate_drugs import populate_drugs
-from .populate_prescriptions import populate_prescriptions
-from .populate_contacts import populate_appointment_contacts, populate_primary_healthcare_contacts, populate_emergency_contacts, populate_hospitalisation_contacts
+from .populate_demographics import *
+from .populate_med_specialties import *
+from .populate_drugs import *
+from .populate_prescriptions import *
+from .populate_contacts import *
 
 class Command(BaseCommand):
     def handle(self, *args, **options):
         min_year = 2016
-        max_year = 2023
-        municipalities = populate_demographics(min_year, max_year)
-        populate_med_specialties()
-        populate_drugs()
+        max_year = 2022
+        municipalities, municipalities_key_dict = populate_demographics(min_year, max_year)
+        #populate_med_specialties()
+        #populate_drugs()
+        #get_missing_drugs_and_boxes(min_year, max_year)
         locations_dict = {}
-        locations_dict = populate_prescriptions(min_year, max_year, locations_dict, municipalities)
+        #municipalities_key_dict = {}
+        locations_dict = populate_prescriptions(min_year, max_year, locations_dict, municipalities, municipalities_key_dict)
         max_year = 2019
-        locations_dict = populate_appointment_contacts(min_year, max_year, locations_dict)
-        locations_dict = populate_primary_healthcare_contacts(min_year, max_year, locations_dict)
-        locations_dict = populate_emergency_contacts(min_year, max_year, locations_dict)
-        locations_dict = populate_hospitalisation_contacts(min_year, max_year, locations_dict)
+        #locations_dict = populate_appointment_contacts(min_year, max_year, locations_dict, municipalities_key_dict)
+        #locations_dict = populate_primary_healthcare_contacts(min_year, max_year, locations_dict, municipalities_key_dict)
+        #locations_dict = populate_emergency_contacts(min_year, max_year, locations_dict, municipalities_key_dict)
+        #locations_dict = populate_hospitalisation_contacts(min_year, max_year, locations_dict, municipalities_key_dict)

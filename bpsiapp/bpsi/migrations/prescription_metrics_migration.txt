@@ -5,15 +5,10 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('bpsi', '0001_initial'),
+        ('bpsi', 'full_prescription_data_migration'),
     ]
 
     operations = [
-        migrations.AlterField(
-            model_name='prescription',
-            name='prescription_id',
-            field=models.CharField(max_length=35, unique=True),
-        ),
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_prescriptionmetrics_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
@@ -23,8 +18,8 @@ class Migration(migrations.Migration):
                    gender, age_group,
                    SUM(prescribed_qty) AS sum_prescribed_qty,
                    SUM(dispensed_qty) AS sum_dispensed_qty,
-                   SUM(prescribed_qty * drug_box.ddds_per_box) AS sum_prescribed_ddds,
-                   SUM(dispensed_qty * drug_box.ddds_per_box) AS sum_dispensed_ddds,
+                   SUM(prescribed_qty * ddds_per_box) AS sum_prescribed_ddds,
+                   SUM(dispensed_qty * ddds_per_box) AS sum_dispensed_ddds,
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment,
                    COUNT(*) AS prescription_count

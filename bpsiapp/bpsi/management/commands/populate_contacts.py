@@ -1,4 +1,4 @@
-from bpsi.models import Location
+from bpsi.models import Location, Municipality
 from django.db import connection
 from .utils import check_district_name, check_municipality_name, insert_locations
 import csv
@@ -6,23 +6,23 @@ import os.path
 
 path = "/home/funky/tese/data/Contactos_"
 
-def populate_appointment_contacts(min_year, max_year, locations_dict):
+def populate_appointment_contacts(min_year, max_year, locations_dict, municipalities_key_dict):
     print("Processing appointment contacts...")
-    return populate_contacts_table(path + "CONsulta/", "bpsi_appointmentcontact", min_year, max_year, 2, "CON", locations_dict)
+    return populate_contacts_table(path + "CONsulta/", "bpsi_appointmentcontact", min_year, max_year, 2, "CON", locations_dict, municipalities_key_dict)
 
-def populate_primary_healthcare_contacts(min_year, max_year, locations_dict):
+def populate_primary_healthcare_contacts(min_year, max_year, locations_dict, municipalities_key_dict):
     print("Processing primary healthcare contacts...")
-    return populate_contacts_table(path + "CuidadosSaudePrimarios/", "bpsi_primaryhealthcarecontact", min_year, max_year, 2, "CSP", locations_dict)
+    return populate_contacts_table(path + "CuidadosSaudePrimarios/", "bpsi_primaryhealthcarecontact", min_year, max_year, 2, "CSP", locations_dict, municipalities_key_dict)
 
-def populate_emergency_contacts(min_year, max_year, locations_dict):
+def populate_emergency_contacts(min_year, max_year, locations_dict, municipalities_key_dict):
     print("Processing emergency contacts...")
-    return populate_contacts_table(path + "URGencia/", "bpsi_emergencycontact", min_year, max_year, 2, "URG", locations_dict)
+    return populate_contacts_table(path + "URGencia/", "bpsi_emergencycontact", min_year, max_year, 2, "URG", locations_dict, municipalities_key_dict)
 
-def populate_hospitalisation_contacts(min_year, max_year, locations_dict):
+def populate_hospitalisation_contacts(min_year, max_year, locations_dict, municipalities_key_dict):
     print("Processing hospitalisation contacts...")
-    return populate_contacts_table(path + "INTernamento/", "bpsi_hospitalisationcontact", min_year, max_year, 1, "INT", locations_dict)
+    return populate_contacts_table(path + "INTernamento/", "bpsi_hospitalisationcontact", min_year, max_year, 1, "INT", locations_dict, municipalities_key_dict)
 
-def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, file_id, locations_dict):
+def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, file_id, locations_dict, municipalities_key_dict):
     
     writer_file = f"{path}temp.csv"
     
@@ -30,8 +30,12 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
     locations = []
     
     if locations_dict == {}:
-        print("Fetching locations...")
+        print("\tFetching locations...")
         locations_dict = {id: True for id in Location.objects.all().values_list("id", flat=True)}
+        
+    if municipalities_key_dict == {}:
+        print("\tFetching municipalities...")
+        municipalities_key_dict = {municipality[1:]: municipality[0] for municipality in Municipality.objects.values_list("id", "name", "district")}
     
     if not csv_written:
         writer_fp = open(writer_file, "w", encoding="utf-8")
@@ -43,7 +47,7 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
             if csv_written:
                 print(f"\tProcessing locations from {year}" + (f", semester {sem}..." if yearly_divs == 2 else "..."))
             else:
-                print(f"\tProcessing contacts from {year}" + (f", semester {sem}" if yearly_divs == 2 else "..."))
+                print(f"\tProcessing contacts from {year}" + (f", semester {sem}..." if yearly_divs == 2 else "..."))
                 contacts = []
             
             yearly_div_id = f"S{sem}_" if yearly_divs == 2 else ""
@@ -59,7 +63,7 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
                     locations_dict[location_id] = True
                     district = check_district_name(district)
                     municipality = check_municipality_name(municipality)
-                    locations.append(Location(id=location_id, municipality=municipality, district=district))
+                    locations.append(Location(id=location_id, municipality_id=municipalities_key_dict[(municipality, district)]))
                 
                 if not csv_written:
                     contacts.append((user_id, date, location_id))
@@ -73,7 +77,7 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
         
     print("\tWriting data to database...")
     with connection.cursor() as cursor:
-        cursor.copy_from(open(writer_file, "r", encoding="utf-8"), table_name, sep="|", null="", columns=("user", "date", "location_id"))
+        cursor.copy_from(open(writer_file, "r", encoding="utf-8"), table_name, sep="|", null="", columns=("user_id", "date", "location_id"))
     insert_locations(locations)
     
     return locations_dict

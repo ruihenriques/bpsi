@@ -7,28 +7,28 @@ class PrescriptionMetricsView(models.Model):
     prescription and dispensation by year, drug type, district, age group, gender, etc."""
     
     id = models.CharField(max_length=35, primary_key=True)
-    year = models.IntegerField()
+    year = models.SmallIntegerField()
     drug_name = models.CharField(max_length=35)
+    drug_subtype = models.CharField(max_length=25)
     drug_type = models.CharField(max_length=25)
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
+    population = models.PositiveIntegerField()
     med_specialty = models.CharField(max_length=45)
     spec_group = models.CharField(max_length=30)
     spec_major = models.CharField(max_length=30)
-    age_group = models.CharField(max_length=7) # This might change with time!
     gender = models.CharField(max_length=1) # This might change with time (transgender people)!
-    population = models.IntegerField()
-    user_count = models.IntegerField()
-    sum_prescribed_qty = models.IntegerField()
-    sum_dispensed_qty = models.IntegerField()
+    age_group = models.CharField(max_length=7) # This might change with time!
+    sum_prescribed_qty = models.PositiveIntegerField()
+    sum_dispensed_qty = models.PositiveIntegerField()
     sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
     sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
     sum_regular_price = models.DecimalField(max_digits=12, decimal_places=2)
     sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
-    prescription_count = models.IntegerField()
+    prescription_count = models.PositiveIntegerField()
 
     def save(self, *args, **kwargs):
         raise NotSupportedError("This model is tied to a view, it cannot be saved.")
@@ -39,10 +39,10 @@ class PrescriptionMetricsView(models.Model):
 
 class PrescriptionUsersByDrugTypeView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
-    year = models.IntegerField()
+    year = models.PositiveSmallIntegerField()
     drug_type = models.CharField(max_length=25)
     gender = models.CharField(max_length=2)
-    user_count = models.IntegerField()
+    user_count = models.PositiveIntegerField()
     
     def save(self, *args, **kwargs):
         raise NotSupportedError("This model is tied to a view, it cannot be saved.")
@@ -53,11 +53,11 @@ class PrescriptionUsersByDrugTypeView(models.Model):
              
 class PrescriptionUsersByDrugNameView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
-    year = models.IntegerField()
+    year = models.PositiveSmallIntegerField()
     drug_type = models.CharField(max_length=25)
     drug_name = models.CharField(max_length=35)
     gender = models.CharField(max_length=2)
-    user_count = models.IntegerField()
+    user_count = models.PositiveIntegerField()
     
     def save(self, *args, **kwargs):
         raise NotSupportedError("This model is tied to a view, it cannot be saved.")
@@ -65,6 +65,36 @@ class PrescriptionUsersByDrugNameView(models.Model):
     class Meta:
         managed = False
         db_table = "bpsi_users_drugname_view"
+
+class PolipharmacyDrugTypeView(models.Model):
+    """This view shows how many drugs of each type are prescribed to each patient,
+    which can be used to collect metrics regarding polipharmacy by year, drug type,
+    district, age group, gender, etc."""
+    
+    id = models.CharField(max_length=35, primary_key=True)
+    year = models.PositiveSmallIntegerField()
+    drug_type = models.CharField(max_length=25)
+    municipality = models.CharField(max_length=30)
+    district = models.CharField(max_length=20)
+    nuts3 = models.CharField(max_length=30)
+    nuts2 = models.CharField(max_length=30)
+    nuts1 = models.CharField(max_length=30)
+    population = models.PositiveIntegerField()
+    med_specialty = models.CharField(max_length=45)
+    spec_group = models.CharField(max_length=30)
+    spec_major = models.CharField(max_length=30)
+    gender = models.CharField(max_length=1)
+    age_group = models.CharField(max_length=7)
+    prescribed_drugs = ArrayField(models.CharField(max_length=35))
+    count_prescribed_drugs = models.PositiveIntegerField()
+    count_presc_details = models.PositiveIntegerField()
+
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_polipharmacy_by_drugtype_view"
         
 class PolipharmacyView(models.Model):
     """This view shows how many drugs of each type are prescribed to each patient,
@@ -72,20 +102,21 @@ class PolipharmacyView(models.Model):
     district, age group, gender, etc."""
     
     id = models.CharField(max_length=35, primary_key=True)
-    year = models.IntegerField()
+    year = models.PositiveSmallIntegerField()
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
+    population = models.PositiveIntegerField()
     med_specialty = models.CharField(max_length=45)
     spec_group = models.CharField(max_length=30)
     spec_major = models.CharField(max_length=30)
-    age_group = models.CharField(max_length=7) # This might change with time!
-    gender = models.CharField(max_length=1) # This might change with time (transgender people)!
-    population = models.IntegerField()
-    presc_details = ArrayField(models.CharField(max_length=62)) # drug_name + ", " + drug_type
-    count_presc_details = models.IntegerField()
+    gender = models.CharField(max_length=1)
+    age_group = models.CharField(max_length=7)
+    prescribed_drugs = ArrayField(models.CharField(max_length=35))
+    count_prescribed_drugs = models.PositiveIntegerField()
+    count_presc_details = models.PositiveIntegerField()
 
     def save(self, *args, **kwargs):
         raise NotSupportedError("This model is tied to a view, it cannot be saved.")

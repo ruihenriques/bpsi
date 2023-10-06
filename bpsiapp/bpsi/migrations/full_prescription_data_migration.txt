@@ -9,46 +9,45 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AlterField(
-            model_name='prescription',
-            name='prescription_id',
-            field=models.CharField(max_length=35, unique=True),
-        ),
+        # year < 2023 is only there because 
+        # there is no population data for 2023 yet
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_full_prescription_data_view AS
-            SELECT ROW_NUMBER() OVER (ORDER BY presc_agg.year) AS id,
+            SELECT prescription.id,
                    prescription.prescription_id,
+                   prescription.user_id,
                    prescription.year,
-                   prescription_drug.drug AS drug_name,
+                   drug.name AS drug_name,
                    drug_subtype.name AS drug_subtype,
                    drug_subtype.drug_type,
-                   prescription_drug.prescribed_qty,
-                   prescription_drug.dispensed_qty,
+                   prescription.prescribed_qty,
+                   prescription.dispensed_qty,
                    drug_box.ddds_per_box,
-                   prescription_drug.regular_price,
-                   prescription_drug.copayment,
+                   prescription.regular_price,
+                   prescription.copayment,
                    prescription.med_specialty,
                    med_specialty_group.name AS spec_group,
                    med_specialty_group.spec_major,
-                   location.municipality,
-                   location.district,
+                   municipality.name AS municipality,
+                   municipality.district,
                    municipality.nuts3_id AS nuts3,
-                   nuts2.nuts2_id AS nuts2,
+                   nuts3.nuts2_id AS nuts2,
                    nuts2.nuts1,
                    prescription.gender,
                    prescription.age_group,
                    municipality_population.population
-            FROM (SELECT prescription_id, year, med_specialty, age_group, gender, prescription_location_id
-                  FROM bpsi_prescription)
+            FROM (SELECT *
+                  FROM bpsi_prescription
+                  WHERE year < 2023)
                   AS prescription
-            JOIN bpsi_prescriptiondrug
-                 AS prescription_drug
-                 ON prescription.prescription_id = prescription_drug.prescription_id
+            JOIN bpsi_drugbox 
+                 AS drug_box
+                 ON prescription.box_id = drug_box.id
             JOIN (SELECT name, drug_subtype_id
                   FROM bpsi_drug
                   ORDER BY name)
                   AS drug
-                  ON prescription_drug.drug = drug.name
+                  ON drug_box.drug_id = drug.name
             JOIN bpsi_drugsubtype
                  AS drug_subtype
                  ON drug.drug_subtype_id = drug_subtype.name
@@ -57,8 +56,7 @@ class Migration(migrations.Migration):
                  ON prescription.prescription_location_id = location.id
             JOIN bpsi_municipality
                  AS municipality
-                 ON presc_agg.municipality = municipality.name
-                 AND presc_agg.district = municipality.district
+                 ON location.municipality_id = municipality.id
             JOIN bpsi_nuts3
                  AS nuts3
                  ON municipality.nuts3_id = nuts3.name
@@ -67,20 +65,13 @@ class Migration(migrations.Migration):
                  ON nuts3.nuts2_id = nuts2.name
             JOIN bpsi_municipalitypopulation 
                  AS municipality_population
-                 ON presc_agg.municipality = municipality_population.municipality
-                 AND presc_agg.district = municipality_population.district
-                 AND presc_agg.age_group = municipality_population.age_group
-                 AND presc_agg.gender = municipality_population.gender
-                 AND presc_agg.year = municipality_population.year
-            JOIN bpsi_drugbox 
-                 AS drug_box
-                 ON prescription_drug.drug = drug_box.drug_id
-                 AND prescription_drug.mode = drug_box.mode
-                 AND prescription_drug.box = drug_box.box
-                 AND prescription_drug.dosage_per_unit = drug_box.dosage_per_unit
+                 ON location.municipality_id = municipality_population.municipality_id
+                 AND prescription.age_group = municipality_population.age_group
+                 AND prescription.gender = municipality_population.gender
+                 AND prescription.year = municipality_population.year
             JOIN bpsi_medicalspecialty 
                  AS med_specialty 
-                 ON presc_agg.med_specialty = med_specialty.name
+                 ON prescription.med_specialty = med_specialty.name
             JOIN bpsi_medicalspecialtygroup
                  AS med_specialty_group
                  ON med_specialty.spec_group_id = med_specialty_group.name

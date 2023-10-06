@@ -1,6 +1,7 @@
 from django.db import models
 
 class Municipality(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True)
     name = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     nuts3 = models.ForeignKey("Nuts3", on_delete=models.CASCADE)
@@ -10,16 +11,15 @@ class Municipality(models.Model):
         ordering = ("name", "district")
         
 class MunicipalityPopulation(models.Model):
-    municipality = models.CharField(max_length=30)
-    district = models.CharField(max_length=20)
+    municipality_id = models.PositiveIntegerField()
     year = models.PositiveIntegerField()
     gender = models.CharField(max_length=1)
     age_group = models.CharField(max_length=7)
     population = models.PositiveIntegerField()
     
     class Meta:
-        unique_together = ("year", "municipality", "district", "age_group", "gender")
-        ordering = ("year", "municipality", "district", "age_group", "gender")
+        unique_together = ("year", "municipality_id", "age_group", "gender")
+        ordering = ("year", "municipality_id", "age_group", "gender")
 
 class Nuts3(models.Model):
     name = models.CharField(max_length=30, primary_key=True)

@@ -67,11 +67,11 @@ def get_all_data(min_year, max_year):
                 
 def get_prescription_data_func(min_year, max_year):
     drug_type_filters = [{"drug_type": type} for type in ["Antidepressivo", "Antipsicótico", "Benzodiazepina"]]
-    year_filters = [{"year": list(range(min_year, max_year+1))}]
+    year_filters = [{"year": range(min_year, max_year+1)}]
     filters = list({**x, **y} for x, y in product(drug_type_filters, year_filters))
     
-    for filter in year_filters:
-        get_plot("drug_type", "user_count", stacked=True,
+    for filter in drug_type_filters:
+        get_plot("year", "prescription_count", stacked=True,
                  ascending=None, filter=filter)
 
 if __name__ == "__main__":

@@ -9,6 +9,8 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        # Get prescriptions with 2 or more drugs,
+        # then group those drugs by drug type
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_polipharmacy_by_drugtype_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
@@ -16,18 +18,30 @@ class Migration(migrations.Migration):
                    municipality, district, nuts3, nuts2, nuts1, population,
                    med_specialty, spec_group, spec_major,
                    gender, age_group,
-                   ARRAY_AGG(DISTINCT(drug_name)) AS prescribed_drugs,
-                   CARDINALITY(ARRAY_AGG(DISTINCT(drug_name))) AS count_prescribed_drugs,
+                   prescribed_drugs,
+                   count_prescribed_drugs,
                    COUNT(*) AS count_presc_details
-            FROM bpsi_full_prescription_data_view
+            FROM (SELECT prescription_id, year, drug_type,
+                         municipality, district, nuts3, nuts2, nuts1, population,
+                         med_specialty, spec_group, spec_major,
+                         gender, age_group,
+                         ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
+                         CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs
+                  FROM bpsi_full_prescription_data_view
+                  JOIN (SELECT prescription_id
+                        FROM bpsi_full_prescription_data_view
+                        GROUP BY prescription_id
+                        HAVING COUNT(DISTINCT drug_name) > 1)
+                  AS polipharmacy_drugs
+                  USING (prescription_id)
+                  GROUP BY prescription_id, year, drug_type,
+                           municipality, district, nuts3, nuts2, nuts1, population,
+                           med_specialty, spec_group, spec_major,
+                           gender, age_group) AS polipharmacy_prescriptions
             GROUP BY year, drug_type,
                      municipality, district, nuts3, nuts2, nuts1, population,
                      med_specialty, spec_group, spec_major,
-                     gender, age_group
-            WHERE prescription_id IN (SELECT prescription_id
-                                      FROM bpsi_prescriptiondrug
-                                      GROUP BY prescription_id
-                                      HAVING COUNT(DISTINCT drug) > 1)
+                     gender, age_group, prescribed_drugs
         """),
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_polipharmacy_view AS
@@ -36,13 +50,24 @@ class Migration(migrations.Migration):
                    municipality, district, nuts3, nuts2, nuts1, population,
                    med_specialty, spec_group, spec_major,
                    gender, age_group,
-                   ARRAY_AGG(DISTINCT(drug_name)) AS prescribed_drugs,
-                   CARDINALITY(ARRAY_AGG(DISTINCT(drug_name))) AS count_prescribed_drugs,
+                   prescribed_drugs,
+                   count_prescribed_drugs,
                    COUNT(*) AS count_presc_details
-            FROM bpsi_full_prescription_data_view
+            FROM (SELECT prescription_id, year,
+                         municipality, district, nuts3, nuts2, nuts1, population,
+                         med_specialty, spec_group, spec_major,
+                         gender, age_group,
+                         ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
+                         CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs
+                  FROM bpsi_full_prescription_data_view
+                  GROUP BY prescription_id, year,
+                           municipality, district, nuts3, nuts2, nuts1, population,
+                           med_specialty, spec_group, spec_major,
+                           gender, age_group
+                  HAVING CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) > 1) AS polipharmacy_prescriptions
             GROUP BY year,
                      municipality, district, nuts3, nuts2, nuts1, population,
                      med_specialty, spec_group, spec_major,
-                     gender, age_group
+                     gender, age_group, prescribed_drugs
         """)
     ]

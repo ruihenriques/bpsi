@@ -13,14 +13,16 @@ cd bpsiapp/
 pip install -e .
 
 # Create migrations
+cd bpsi/migrations
 ls | grep -P "^[0-9A-z]*_migration[s]?.py$" | xargs -d"\n" rm
+cd ../..
 python manage.py makemigrations
 python manage.py migrate
 
 # Populate database
 python manage.py populate
 
-# Add some foreign key constraints
+# Create views
 cd bpsi/migrations
 for file in *.txt; do
     cp -- "$file" "${file%.txt}.py"

@@ -29,7 +29,7 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_users_drugtype_view AS
-            SELECT ROW_NUMBER() OVER (ORDER BY year, drug_name, drug_subtype, drug_type, gender_alt) AS id,
+            SELECT ROW_NUMBER() OVER (ORDER BY year, drug_type, gender_alt) AS id,
                    year, drug_type, gender_alt AS gender,
                    COUNT(*) AS user_count
             FROM (SELECT year, user_id, drug_type, gender AS gender_alt

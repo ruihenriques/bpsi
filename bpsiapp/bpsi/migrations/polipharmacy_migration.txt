@@ -41,7 +41,7 @@ class Migration(migrations.Migration):
             GROUP BY year, drug_type,
                      municipality, district, nuts3, nuts2, nuts1, population,
                      med_specialty, spec_group, spec_major,
-                     gender, age_group, prescribed_drugs
+                     gender, age_group, prescribed_drugs, count_prescribed_drugs
         """),
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_polipharmacy_view AS
@@ -68,6 +68,6 @@ class Migration(migrations.Migration):
             GROUP BY year,
                      municipality, district, nuts3, nuts2, nuts1, population,
                      med_specialty, spec_group, spec_major,
-                     gender, age_group, prescribed_drugs
+                     gender, age_group, prescribed_drugs, count_prescribed_drugs
         """)
     ]

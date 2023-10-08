@@ -36,10 +36,8 @@ class Migration(migrations.Migration):
                    prescription.gender,
                    prescription.age_group,
                    municipality_population.population
-            FROM (SELECT *
-                  FROM bpsi_prescription
-                  WHERE year < 2023)
-                  AS prescription
+            FROM bpsi_prescription
+                 AS prescription
             JOIN bpsi_drugbox 
                  AS drug_box
                  ON prescription.box_id = drug_box.id

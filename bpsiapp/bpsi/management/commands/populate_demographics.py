@@ -64,7 +64,7 @@ def process_nuts(file):
         nuts1, nuts2, municipality = check_nuts_name(nuts1), check_nuts_name(nuts2), check_municipality_name(municipality)
         
         municipalities[transform_municipality_name(municipality, district)] = \
-            Municipality(name=municipality, district=district, nuts3_id=nuts3)     
+            Municipality(id=count, name=municipality, district=district, nuts3_id=nuts3)     
             
         if municipality in municipality_to_district: # Two municipalities with the same name
             municipality_to_district[municipality] = None

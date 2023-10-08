@@ -10,8 +10,8 @@ class Command(BaseCommand):
         min_year = 2016
         max_year = 2022
         municipalities, municipalities_key_dict = populate_demographics(min_year, max_year)
-        #populate_med_specialties()
-        #populate_drugs()
+        populate_med_specialties()
+        populate_drugs()
         #get_missing_drugs_and_boxes(min_year, max_year)
         locations_dict = {}
         #municipalities_key_dict = {}

@@ -124,3 +124,7 @@ class PolipharmacyView(models.Model):
     class Meta:
         managed = False
         db_table = "bpsi_polipharmacy_view"
+        
+class AggregatedPrescriptionsByUserView(models.Model):
+    user_id = models.CharField(max_length=35, primary_key=True)
+    prescriptions = ArrayField(models.CharField())

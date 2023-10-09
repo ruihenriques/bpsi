@@ -5,12 +5,10 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('bpsi', '0001_initial'),
+        ('bpsi', 'index_migrations'),
     ]
 
     operations = [
-        # year < 2023 is only there because 
-        # there is no population data for 2023 yet
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_full_prescription_data_view AS
             SELECT prescription.id,
@@ -73,5 +71,41 @@ class Migration(migrations.Migration):
             JOIN bpsi_medicalspecialtygroup
                  AS med_specialty_group
                  ON med_specialty.spec_group_id = med_specialty_group.name
+        """),
+        migrations.RunSQL("""
+             CREATE INDEX bpsi_full_prescription_data_view_id_idx
+             ON bpsi_full_prescription_data_view (id) USING hash
+        """),
+        migrations.RunSQL("""
+            CREATE INDEX bpsi_full_prescription_data_view_prescription_id_idx
+            ON bpsi_full_prescription_data_view (prescription_id) USING hash
+        """),
+        migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_aggregated_prescriptions_by_user_view AS
+            SELECT user_id,
+                   ARRAY_AGG(prescription_id || ', ' ||
+                             user_id || ', ' ||
+                             year || ', ' ||
+                             drug_name || ', ' ||
+                             drug_subtype || ', ' ||
+                             drug_type || ', ' ||
+                             prescribed_qty || ', ' ||
+                             dispensed_qty || ', ' ||
+                             ddds_per_box || ', ' ||
+                             regular_price || ', ' ||
+                             copayment || ', ' ||
+                             med_specialty || ', ' ||
+                             spec_group || ', ' ||
+                             spec_major || ', ' ||
+                             municipality || ', ' ||
+                             district || ', ' ||
+                             nuts3 || ', ' ||
+                             nuts2 || ', ' ||
+                             nuts1 || ', ' ||
+                             gender || ', ' ||
+                             age_group || ', ' ||
+                             population) AS prescriptions
+            FROM bpsi_full_prescription_data_view
+            GROUP BY user_id
         """)
     ]

@@ -1,6 +1,7 @@
-from bpsi.models import Location, Drug, DrugBox, Municipality
+from bpsi.models import Location, Drug, DrugBox
 from django.db import connection
 from .utils import check_district_name, check_municipality_name, check_med_specialty_name, insert_locations
+import locale
 import csv
 import os.path
 import re
@@ -21,18 +22,20 @@ age_groups = {
 dosage_pattern = re.compile(r" [0-9]+ mg")
 
 def populate_prescriptions(min_year, max_year, locations_dict, municipalities, municipalities_key_dict):
+
     print("Processing prescriptions...")
     
     # Write files to intermediate CSV files before loading them directly into the database
     presc_writer_file = f"{path}temp_presc.csv"
+    presc_drugs_writer_file = f"{path}temp_presc_drugs.csv"
     
     # The CSV files might have already been created;
     # in that case, we only need to check the locations (those are added through a query)
-    csv_written = os.path.isfile(presc_writer_file)
-    locations = []
+    csv_written = os.path.isfile(presc_writer_file) and os.path.isfile(presc_drugs_writer_file)
+    locations, prescription_dict = [], {}
     
     drug_dict = {drug: True for drug in Drug.objects.values_list("name", flat=True)}
-    drug_box_dict = {box[1:]: box[0] for box in DrugBox.objects.values_list("id", "drug", "mode", "box", "dosage_per_unit")}
+    drug_box_dict = {box: True for box in DrugBox.objects.values_list("drug", "mode", "box", "dosage_per_unit")}
     missing_drug_boxes = {}
     
     if locations_dict == {}:
@@ -40,13 +43,11 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
         # Get previously inserted locations
         locations_dict = {id: True for id in Location.objects.all().values_list("id", flat=True)}
         
-    if municipalities_key_dict == {}:
-        print("\tFetching municipalities...")
-        municipalities_key_dict = {municipality[1:]: municipality[0] for municipality in Municipality.objects.values_list("id", "name", "district")}
-        
     if not csv_written:
         presc_writer_fp = open(presc_writer_file, "w", encoding="utf-8")
         presc_writer = csv.writer(presc_writer_fp, delimiter="|")
+        presc_drugs_writer_fp = open(presc_drugs_writer_file, "w", encoding="utf-8")
+        presc_drugs_writer = csv.writer(presc_drugs_writer_fp, delimiter="|")
         
     for year in range(min_year, max_year + 1):
         for week in range(1, 54):
@@ -58,7 +59,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                 print(f"\tProcessing locations from {year}, week {week}...")
             else:
                 print(f"\tProcessing prescriptions from {year}, week {week}...")
-                prescriptions = []
+                prescriptions, presc_drugs = [], []
                 
             reader = csv.reader(open(f"{path}{year}/{'w' if year < 2020 else 'W'}{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
             next(reader) # Skip header
@@ -68,7 +69,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                 if year < 2020:
                     if len(row) == 17:
                         (_, user_id, presc_id, location_id, district, municipality, age_group, gender, med_specialty, drug, \
-                         drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty, regular_price, copayment) = row
+                            drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty, regular_price, copayment) = row
                         regular_price, copayment = regular_price.replace(",", "."), copayment.replace(",", ".")
                     else:
                         # Some drugs may not have a price or copayment
@@ -78,11 +79,11 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                 else:
                     if len(row) == 19:
                         (_, presc_id, _, med_specialty, user_id, gender, age_group, drug, drug_mode, drug_box, drug_dosage, \
-                         prescribed_qty, _, location_id, municipality, _, dispensed_qty, regular_price, copayment) = row
+                            prescribed_qty, _, location_id, municipality, _, dispensed_qty, regular_price, copayment) = row
                         regular_price, copayment = regular_price.replace(",", "."), copayment.replace(",", ".")
                     else:
                         (_, presc_id, _, med_specialty, user_id, gender, age_group, drug, drug_mode, drug_box, drug_dosage, \
-                         prescribed_qty, _, location_id, municipality, _, dispensed_qty) = row
+                            prescribed_qty, _, location_id, municipality, _, dispensed_qty) = row
                         regular_price, copayment = None, None
                         
                 age_group = age_groups[age_group] # Tweak age group string
@@ -112,7 +113,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                 if csv_written:
                     continue
                 
-                # The rest of this code block is only relevant when the CSVs haven't been created yet
+                # The rest of this code block is only relevant when the CSV files haven't been created yet
                     
                 med_specialty = check_med_specialty_name(med_specialty)
                 prescribed_qty, dispensed_qty = int(prescribed_qty), int(dispensed_qty)
@@ -125,30 +126,47 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                                    .replace("Bisnaga", "Cânula")
                 drug_box = dosage_pattern.sub("", drug_box)
                 drug_dosage = drug_dosage.replace("(25 mg) + (100 mg) + (200 mg)", "25mg+100mg+200mg")
-                
+                                
+                if presc_id not in prescription_dict:
+                    # Prescription not checked yet
+                    prescription_dict[presc_id] = True
+                    prescriptions.append((presc_id, user_id, week, year, age_group, gender, location_id, med_specialty))
+                    
                 try:
                     drug_box_id = drug_box_dict[(drug, drug_mode, drug_box, drug_dosage)]
-                    prescriptions.append((presc_id, user_id, week, year, age_group, gender, location_id, med_specialty, drug_box_id, prescribed_qty, dispensed_qty, regular_price, copayment))
+                    presc_drugs.append((presc_id, drug_box_id, prescribed_qty, dispensed_qty, regular_price, copayment))
                 except KeyError:
                     missing_drug_boxes[(drug, drug_mode, drug_box, drug_dosage)] = True
                 
             if not csv_written:     
                 print("\t\tWriting data to CSV...")
-                write_prescriptions(prescriptions, presc_writer)
+                write_prescriptions(prescriptions, presc_drugs, presc_writer, presc_drugs_writer)
                 
     if not csv_written:
         presc_writer_fp.close()
+        presc_drugs_writer_fp.close()
         
-    if len(missing_drug_boxes) > 0:
+    if len(missing_drug_boxes) > 0 and not csv_written:
         print("New boxes found:")
         for box in missing_drug_boxes.keys():
             print(box)
         exit()
         
     insert_locations(locations)
-    insert_prescriptions(presc_writer_file)
+    insert_prescriptions(presc_writer_file, presc_drugs_writer_file)
     return locations_dict
 
+def write_prescriptions(prescriptions, presc_drugs, presc_writer, presc_drugs_writer):
+    presc_writer.writerows(prescriptions)
+    presc_drugs_writer.writerows(presc_drugs)
+
+def insert_prescriptions(presc_writer_file, presc_drugs_writer_file):
+    with connection.cursor() as cursor:
+        print("\tInserting prescriptions...")
+        cursor.copy_from(open(presc_writer_file, "r", encoding="utf-8"), "bpsi_prescription", sep="|", null="", columns=("prescription_id", "user", "week", "year", "age_group", "gender", "location_id", "med_specialty"))
+        print("\tInserting prescription drugs...")
+        cursor.copy_from(open(presc_drugs_writer_file, "r", encoding="utf-8"), "bpsi_prescriptiondrug", sep="|", null="", columns=("prescription_id", "box_id", "prescribed_qty", "dispensed_qty", "regular_price", "copayment"))
+        
 def get_missing_drugs_and_boxes(min_year, max_year):
     
     drug_dict = {drug: True for drug in Drug.objects.values_list("name", flat=True)}
@@ -199,12 +217,3 @@ def get_missing_drugs_and_boxes(min_year, max_year):
         print("New boxes found:")
         for box in missing_drug_boxes.keys():
             print(box)
-    
-
-def write_prescriptions(prescriptions, presc_writer):
-    presc_writer.writerows(prescriptions)
-
-def insert_prescriptions(presc_writer_file):
-    with connection.cursor() as cursor:
-        print("\tInserting prescriptions...")
-        cursor.copy_from(open(presc_writer_file, "r", encoding="utf-8"), "bpsi_prescription", sep="|", null="", columns=("prescription_id", "user_id", "week", "year", "age_group", "gender", "prescription_location_id", "med_specialty", "box_id", "prescribed_qty", "dispensed_qty", "regular_price", "copayment"))

@@ -18,11 +18,11 @@ class Migration(migrations.Migration):
                    drug.name AS drug_name,
                    drug_subtype.name AS drug_subtype,
                    drug_subtype.drug_type,
-                   prescription.prescribed_qty,
-                   prescription.dispensed_qty,
+                   prescription_drug.prescribed_qty,
+                   prescription_drug.dispensed_qty,
                    drug_box.ddds_per_box,
-                   prescription.regular_price,
-                   prescription.copayment,
+                   prescription_drug.regular_price,
+                   prescription_drug.copayment,
                    prescription.med_specialty,
                    med_specialty_group.name AS spec_group,
                    med_specialty_group.spec_major,
@@ -36,6 +36,9 @@ class Migration(migrations.Migration):
                    municipality_population.population
             FROM bpsi_prescription
                  AS prescription
+            JOIN bpsi_prescriptiondrug
+                 AS prescription_drug
+                 ON prescription.prescription_id = prescription_drug.prescription_id
             JOIN bpsi_drugbox 
                  AS drug_box
                  ON prescription.box_id = drug_box.id
@@ -49,7 +52,7 @@ class Migration(migrations.Migration):
                  ON drug.drug_subtype_id = drug_subtype.name
             JOIN bpsi_location 
                  AS location
-                 ON prescription.prescription_location_id = location.id
+                 ON prescription.location_id = location.id
             JOIN bpsi_municipality
                  AS municipality
                  ON location.municipality_id = municipality.id
@@ -74,10 +77,10 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
              CREATE INDEX bpsi_full_prescription_data_view_id_idx
-             ON bpsi_full_prescription_data_view (id) USING hash
+             ON bpsi_full_prescription_data_view USING hash (id)
         """),
         migrations.RunSQL("""
             CREATE INDEX bpsi_full_prescription_data_view_prescription_id_idx
-            ON bpsi_full_prescription_data_view (prescription_id) USING hash
+            ON bpsi_full_prescription_data_view USING hash (prescription_id)
         """)
     ]

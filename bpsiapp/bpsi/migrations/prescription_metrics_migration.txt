@@ -23,7 +23,7 @@ class Migration(migrations.Migration):
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment,
                    COUNT(*) AS prescription_count
-            FROM bpsi_full_prescription_data_view
+            FROM bpsi_full_prescription_metrics_data_view
             GROUP BY year, drug_name, drug_subtype, drug_type,
                      municipality, district, nuts3, nuts2, nuts1, population,
                      med_specialty, spec_group, spec_major,

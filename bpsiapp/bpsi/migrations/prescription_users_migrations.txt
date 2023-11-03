@@ -16,13 +16,13 @@ class Migration(migrations.Migration):
                    COUNT(*) AS user_count
             FROM (SELECT year, user_id, drug_name, drug_subtype, drug_type,
                          gender AS gender_alt
-                  FROM bpsi_full_prescription_data_view
+                  FROM bpsi_full_prescription_metrics_data_view
                   GROUP BY year, user_id, drug_name, drug_subtype, drug_type, gender
                   HAVING COUNT(DISTINCT gender) = 1
                   UNION ALL
                   SELECT year, user_id, drug_name, drug_subtype, drug_type,
                          'I' AS gender_alt
-                  FROM bpsi_full_prescription_data_view
+                  FROM bpsi_full_prescription_metrics_data_view
                   GROUP BY year, user_id, drug_name, drug_subtype, drug_type
                   HAVING COUNT(DISTINCT gender) > 1) AS alt
             GROUP BY year, drug_name, drug_subtype, drug_type, gender;
@@ -33,12 +33,12 @@ class Migration(migrations.Migration):
                    year, drug_type, gender_alt AS gender,
                    COUNT(*) AS user_count
             FROM (SELECT year, user_id, drug_type, gender AS gender_alt
-                  FROM bpsi_full_prescription_data_view
+                  FROM bpsi_full_prescription_metrics_data_view
                   GROUP BY year, user_id, drug_type, gender
                   HAVING COUNT(DISTINCT gender) = 1
                   UNION ALL
                   SELECT year, user_id, drug_type, 'I' AS gender_alt
-                  FROM bpsi_full_prescription_data_view
+                  FROM bpsi_full_prescription_metrics_data_view
                   GROUP BY year, user_id, drug_type
                   HAVING COUNT(DISTINCT gender) > 1) AS alt
             GROUP BY year, drug_type, gender;

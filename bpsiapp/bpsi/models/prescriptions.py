@@ -1,23 +1,22 @@
 from django.db import models
 
-class Prescription(models.Model):
-    prescription_id = models.CharField(max_length=35)
-    user = models.CharField(max_length=35)
+class PrescriptionDetails(models.Model):
+    id = models.CharField(max_length=40, primary_key=True)
     week = models.PositiveSmallIntegerField()
     year = models.PositiveSmallIntegerField()
     age_group = models.CharField(max_length=7) # This might change with time!
     gender = models.CharField(max_length=1) # This might change with time (transgender people)!
-    prescription_location_id = models.CharField(max_length=35)
-    #prescription_location = models.ForeignKey("Location", on_delete=models.CASCADE)
-    med_specialty = models.CharField(max_length=45)
-    #med_specialty = models.ForeignKey("MedicalSpecialty", on_delete=models.CASCADE)
+    location_id = models.CharField(max_length=35)
 
     class Meta:
-        ordering = ("user", "week", "year")
+        ordering = ("user_id", "week", "year")
 
-class PrescriptionDrug(models.Model):
+class Prescription(models.Model):
     prescription_id = models.CharField(max_length=45)
-    #prescription = models.ForeignKey("Prescription", on_delete=models.CASCADE)
+    original_details_id = models.CharField(max_length=40)
+    real_details_id = models.CharField(max_length=40)
+    user_id = models.CharField(max_length=35)
+    med_specialty = models.CharField(max_length=45)
     box_id = models.PositiveSmallIntegerField()
     prescribed_qty = models.PositiveSmallIntegerField()
     dispensed_qty = models.PositiveSmallIntegerField()

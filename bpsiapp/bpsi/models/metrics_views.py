@@ -66,9 +66,9 @@ class PrescriptionUsersByDrugNameView(models.Model):
         managed = False
         db_table = "bpsi_users_drugname_view"
 
-class PolipharmacyDrugTypeView(models.Model):
+class PolypharmacyDrugTypeView(models.Model):
     """This view shows how many drugs of each type are prescribed to each patient,
-    which can be used to collect metrics regarding polipharmacy by year, drug type,
+    which can be used to collect metrics regarding polypharmacy by year, drug type,
     district, age group, gender, etc."""
     
     id = models.CharField(max_length=35, primary_key=True)
@@ -94,11 +94,11 @@ class PolipharmacyDrugTypeView(models.Model):
     
     class Meta:
         managed = False
-        db_table = "bpsi_polipharmacy_by_drugtype_view"
+        db_table = "bpsi_polypharmacy_by_drugtype_view"
         
-class PolipharmacyView(models.Model):
+class PolypharmacyView(models.Model):
     """This view shows how many drugs of each type are prescribed to each patient,
-    which can be used to collect metrics regarding polipharmacy by year, drug type,
+    which can be used to collect metrics regarding polypharmacy by year, drug type,
     district, age group, gender, etc."""
     
     id = models.CharField(max_length=35, primary_key=True)
@@ -123,7 +123,7 @@ class PolipharmacyView(models.Model):
     
     class Meta:
         managed = False
-        db_table = "bpsi_polipharmacy_view"
+        db_table = "bpsi_polypharmacy_view"
         
 class AggregatedPrescriptionsByUserView(models.Model):
     user_id = models.CharField(max_length=35, primary_key=True)

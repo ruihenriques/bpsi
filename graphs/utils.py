@@ -9,15 +9,17 @@ from mappings import label_map
 prescriptions_url = "http://localhost:8000/bpsi/prescriptions"
 users_by_drug_type_url = "http://localhost:8000/bpsi/users/by-drug-type"
 users_by_drug_name_url = "http://localhost:8000/bpsi/users/by-drug-name"
-polipharmacy_url = "http://localhost:8000/bpsi/polipharmacy"
+polypharmacy_url = "http://localhost:8000/bpsi/polypharmacy"
 
 def convert_to_iterable(value):
     if type(value) in [list, tuple]:
         return value
     return [value]
 
+
 def million_formatter(x, pos):
     return f"{x/1000000:.1f}M"
+
 
 def request_data(url, json=None):
     
@@ -26,6 +28,7 @@ def request_data(url, json=None):
     if r.status_code != 200:
         raise Exception(f"Error {r.status_code}: {json['error']}")
     return json
+
 
 def get_data(variables, metrics, filters=None, ascending=None):
     
@@ -39,7 +42,7 @@ def get_data(variables, metrics, filters=None, ascending=None):
         else:
             url = users_by_drug_type_url
     elif metrics == ["count_presc_details"]:
-        url = polipharmacy_url
+        url = polypharmacy_url
     else:
         url = prescriptions_url
         
@@ -53,6 +56,7 @@ def get_data(variables, metrics, filters=None, ascending=None):
         json["order_by"] = [(metric, ascending) for metric in metrics]
 
     return request_data(url, json=json)
+
 
 def get_prescription_dataframe(variable, metric, language="EN", ascending=None, 
                                rel_freq_bars=False, divide_by=None, filters=None, years=None):

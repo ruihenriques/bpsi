@@ -5,7 +5,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('bpsi', 'polipharmacy_migration'),
+        ('bpsi', 'polypharmacy_migration'),
     ]
 
     operations = [
@@ -34,7 +34,7 @@ class Migration(migrations.Migration):
                              gender || ', ' ||
                              age_group || ', ' ||
                              population) AS prescriptions
-            FROM bpsi_full_prescription_data_view
+            FROM bpsi_full_prescription_metrics_data_view
             GROUP BY user_id
         """)
     ]

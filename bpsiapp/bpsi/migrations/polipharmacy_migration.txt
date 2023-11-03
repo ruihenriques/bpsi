@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
         # Get prescriptions with 2 or more drugs,
         # then group those drugs by drug type
         migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_polipharmacy_by_drugtype_view AS
+            CREATE MATERIALIZED VIEW bpsi_polypharmacy_by_drugtype_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
                    year, drug_type,
                    municipality, district, nuts3, nuts2, nuts1, population,
@@ -27,24 +27,24 @@ class Migration(migrations.Migration):
                          gender, age_group,
                          ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
                          CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs
-                  FROM bpsi_full_prescription_data_view
+                  FROM bpsi_full_prescription_polypharmacy_data_view
                   JOIN (SELECT prescription_id
-                        FROM bpsi_full_prescription_data_view
+                        FROM bpsi_full_prescription_polypharmacy_data_view
                         GROUP BY prescription_id
                         HAVING COUNT(DISTINCT drug_name) > 1)
-                  AS polipharmacy_drugs
+                  AS polypharmacy_drugs
                   USING (prescription_id)
                   GROUP BY prescription_id, year, drug_type,
                            municipality, district, nuts3, nuts2, nuts1, population,
                            med_specialty, spec_group, spec_major,
-                           gender, age_group) AS polipharmacy_prescriptions
+                           gender, age_group) AS polypharmacy_prescriptions
             GROUP BY year, drug_type,
                      municipality, district, nuts3, nuts2, nuts1, population,
                      med_specialty, spec_group, spec_major,
                      gender, age_group, prescribed_drugs, count_prescribed_drugs
         """),
         migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_polipharmacy_view AS
+            CREATE MATERIALIZED VIEW bpsi_polypharmacy_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
                    year,
                    municipality, district, nuts3, nuts2, nuts1, population,
@@ -59,12 +59,12 @@ class Migration(migrations.Migration):
                          gender, age_group,
                          ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
                          CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs
-                  FROM bpsi_full_prescription_data_view
+                  FROM bpsi_full_prescription_polypharmacy_data_view
                   GROUP BY prescription_id, year,
                            municipality, district, nuts3, nuts2, nuts1, population,
                            med_specialty, spec_group, spec_major,
                            gender, age_group
-                  HAVING CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) > 1) AS polipharmacy_prescriptions
+                  HAVING CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) > 1) AS polypharmacy_prescriptions
             GROUP BY year,
                      municipality, district, nuts3, nuts2, nuts1, population,
                      med_specialty, spec_group, spec_major,

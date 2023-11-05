@@ -14,7 +14,9 @@ pip install -e .
 
 # Create migrations
 cd bpsi/migrations
-ls | grep -P "^[0-9A-z]*_migration[s]?.py$" | xargs -d"\n" rm
+rm -f *.py
+rm -rf __pycache__
+touch __init__.py
 cd ../..
 python manage.py makemigrations
 python manage.py migrate

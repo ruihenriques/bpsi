@@ -37,10 +37,11 @@ class Migration(migrations.Migration):
             FROM bpsi_prescription
                  AS prescription
             JOIN bpsi_prescriptiondetails
-                 ON presciption.real_details_id = prescription_details.id
+                 AS prescription_details
+                 ON prescription.real_details_id = prescription_details.details_id
             JOIN bpsi_drugbox 
                  AS drug_box
-                 ON prescription_details.box_id = drug_box.id
+                 ON prescription.box_id = drug_box.id
             JOIN (SELECT name, drug_subtype_id
                   FROM bpsi_drug
                   ORDER BY name)
@@ -75,11 +76,11 @@ class Migration(migrations.Migration):
                  ON med_specialty.spec_group_id = med_specialty_group.name
         """),
         migrations.RunSQL("""
-             CREATE INDEX bpsi_full_prescription_data_view_id_idx
+             CREATE INDEX bpsi_full_prescription_metrics_data_view_id_idx
              ON bpsi_full_prescription_metrics_data_view USING hash (id)
         """),
         migrations.RunSQL("""
-            CREATE INDEX bpsi_full_prescription_data_view_prescription_id_idx
+            CREATE INDEX bpsi_full_prescription_metrics_data_view_prescription_id_idx
             ON bpsi_full_prescription_metrics_data_view USING hash (prescription_id)
         """),
         migrations.RunSQL("""
@@ -110,10 +111,11 @@ class Migration(migrations.Migration):
             FROM bpsi_prescription
                  AS prescription
             JOIN bpsi_prescriptiondetails
-                 ON presciption.original_details_id = prescription_details.id
+                 AS prescription_details
+                 ON prescription.original_details_id = prescription_details.details_id
             JOIN bpsi_drugbox 
                  AS drug_box
-                 ON prescription_details.box_id = drug_box.id
+                 ON prescription.box_id = drug_box.id
             JOIN (SELECT name, drug_subtype_id
                   FROM bpsi_drug
                   ORDER BY name)
@@ -146,5 +148,13 @@ class Migration(migrations.Migration):
             JOIN bpsi_medicalspecialtygroup
                  AS med_specialty_group
                  ON med_specialty.spec_group_id = med_specialty_group.name
+        """),
+        migrations.RunSQL("""
+             CREATE INDEX bpsi_full_prescription_polypharmacy_data_view_id_idx
+             ON bpsi_full_prescription_polypharmacy_data_view USING hash (id)
+        """),
+        migrations.RunSQL("""
+            CREATE INDEX bpsi_full_prescription_polypharmacy_data_view_prescription_id_idx
+            ON bpsi_full_prescription_polypharmacy_data_view USING hash (prescription_id)
         """)
     ]

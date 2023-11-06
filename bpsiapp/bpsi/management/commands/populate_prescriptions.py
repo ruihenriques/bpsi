@@ -34,7 +34,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
     locations, prescription_dict = [], {}
     
     drug_dict = {drug: True for drug in Drug.objects.values_list("name", flat=True)}
-    drug_box_dict = {box: True for box in DrugBox.objects.values_list("drug", "mode", "box", "dosage_per_unit")}
+    drug_box_dict = {box[1:]: box[0] for box in DrugBox.objects.values_list("id", "drug", "mode", "box", "dosage_per_unit")}
     missing_drug_boxes = {}
     
     if locations_dict == {}:
@@ -57,7 +57,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
             if csv_written:
                 print(f"\tProcessing locations from {year}, week {week}...")
             else:
-                print(f"\tProcessing presc_details from {year}, week {week}...")
+                print(f"\tProcessing prescriptions from {year}, week {week}...")
                 presc_details, prescriptions = [], []
                 
             reader = csv.reader(open(f"{path}{year}/{'w' if year < 2020 else 'W'}{str(week).zfill(2)}-{year}.txt", "r", encoding="utf-8"), delimiter="|")
@@ -168,7 +168,7 @@ def write_prescriptions(presc_details, prescriptions, presc_writer, presc_drugs_
 def insert_prescriptions(presc_details_writer_file, presc_writer_file):
     with connection.cursor() as cursor:
         print("\tInserting prescription details...")
-        cursor.copy_from(open(presc_details_writer_file, "r", encoding="utf-8"), "bpsi_prescriptiondetails", sep="|", null="", columns=("id", "week", "year", "age_group", "gender", "location_id"))
+        cursor.copy_from(open(presc_details_writer_file, "r", encoding="utf-8"), "bpsi_prescriptiondetails", sep="|", null="", columns=("details_id", "week", "year", "age_group", "gender", "location_id"))
         print("\tInserting prescriptions...")
         cursor.copy_from(open(presc_writer_file, "r", encoding="utf-8"), "bpsi_prescription", sep="|", null="", columns=("prescription_id", "original_details_id", "real_details_id", "user_id", "med_specialty", "box_id", "prescribed_qty", "dispensed_qty", "regular_price", "copayment"))
         

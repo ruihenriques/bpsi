@@ -1,7 +1,7 @@
 from django.db import models
 
 class PrescriptionDetails(models.Model):
-    id = models.CharField(max_length=40, primary_key=True)
+    details_id = models.CharField(max_length=40)
     week = models.PositiveSmallIntegerField()
     year = models.PositiveSmallIntegerField()
     age_group = models.CharField(max_length=7) # This might change with time!
@@ -9,7 +9,7 @@ class PrescriptionDetails(models.Model):
     location_id = models.CharField(max_length=35)
 
     class Meta:
-        ordering = ("user_id", "week", "year")
+        ordering = ("week", "year")
 
 class Prescription(models.Model):
     prescription_id = models.CharField(max_length=45)

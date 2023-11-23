@@ -154,7 +154,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
     if len(missing_drug_boxes) > 0 and not csv_written:
         print("New boxes found:")
         for box in missing_drug_boxes.keys():
-            print(box)
+            print("\t".join(box))
         exit()
         
     insert_locations(locations)
@@ -221,4 +221,4 @@ def get_missing_drugs_and_boxes(min_year, max_year):
     if len(missing_drug_boxes) > 0:
         print("New boxes found:")
         for box in missing_drug_boxes.keys():
-            print(box)
+            print("\t".join(box))

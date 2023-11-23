@@ -6,10 +6,11 @@ from copy import deepcopy
 from calendar import isleap
 from mappings import label_map
 
-prescriptions_url = "http://localhost:8000/bpsi/prescriptions"
-users_by_drug_type_url = "http://localhost:8000/bpsi/users/by-drug-type"
-users_by_drug_name_url = "http://localhost:8000/bpsi/users/by-drug-name"
-polypharmacy_url = "http://localhost:8000/bpsi/polypharmacy"
+root_url = "http://localhost:8000/bpsi"
+prescriptions_url = root_url + "/prescriptions"
+users_by_drug_type_url = root_url + "/by-drug-type"
+users_by_drug_name_url = root_url + "/by-drug-name"
+polypharmacy_url = root_url + "/polypharmacy"
 
 def convert_to_iterable(value):
     if type(value) in [list, tuple]:
@@ -34,8 +35,8 @@ def get_data(variables, metrics, filters=None, ascending=None):
     
     variables = convert_to_iterable(variables)
     metrics = convert_to_iterable(metrics)
-        
-    json = {"variables": variables, "metrics": metrics}
+    json = {"variables": variables, "metrics": metrics}    
+    
     if metrics == ["user_count"]:
         if "drug_name" in variables:
             url = users_by_drug_name_url

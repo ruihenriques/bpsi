@@ -8,7 +8,7 @@ class PrescriptionMetricsView(models.Model):
     
     id = models.CharField(max_length=35, primary_key=True)
     year = models.SmallIntegerField()
-    drug_name = models.CharField(max_length=35)
+    drug_name = models.CharField(max_length=40)
     drug_subtype = models.CharField(max_length=25)
     drug_type = models.CharField(max_length=25)
     municipality = models.CharField(max_length=30)
@@ -55,7 +55,7 @@ class PrescriptionUsersByDrugNameView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
     drug_type = models.CharField(max_length=25)
-    drug_name = models.CharField(max_length=35)
+    drug_name = models.CharField(max_length=40)
     gender = models.CharField(max_length=2)
     user_count = models.PositiveIntegerField()
     

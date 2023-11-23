@@ -4,18 +4,14 @@ from django.db import transaction
 
 path = "/home/funky/tese/data/Dominio/"
 
-def check_drug_name(drug):
-    return "Clorpromazina" if drug == "Cloropromazina" else drug
-
 def process_drug_boxes(drug_boxes, drugs, file):
     reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter="\t")
     next(reader)
     count = 0
     for row in reader:
         (drug, mode, box, dosage_per_unit, total_dosage, atc_code, ddd, ddds_package) = row
-        drug = check_drug_name(drug)
         count += 1
-        atc_code = "N06AX" if drug == "Pirlindol" else atc_code.strip() # Found this ATC code online, must confirm
+        atc_code = "-1" if drug == "Pirlindol" else atc_code.strip() # Found this ATC code online, must confirm
         if (drug, mode, box, dosage_per_unit) not in drug_boxes:
             drug_boxes[(drug, mode, box, dosage_per_unit)] = DrugBox(id=count, drug_id=drug, mode=mode, box=box, dosage_per_unit=dosage_per_unit, total_dosage=total_dosage, ddds_per_box=ddds_package)
         if drug not in drugs:
@@ -28,7 +24,7 @@ def process_drug_types(drugs, drug_types, file):
         (drug, type, subtype, note) = row
         if drug.startswith("Clorodiazepóxido + Brometo"):
             continue # No information about this drug
-        drug, type, subtype = check_drug_name(drug), type.title(), subtype.title() if type != "benzodiazepina" else "Benzodiazepina"
+        type, subtype = type.title(), subtype.title()
         try:
             drugs[drug] = [subtype, note] + drugs[drug]
         except KeyError:

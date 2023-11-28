@@ -27,9 +27,9 @@ class Migration(migrations.Migration):
                          gender, age_group,
                          ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
                          CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs
-                  FROM bpsi_full_prescription_polypharmacy_data_view
+                  FROM bpsi_full_prescription_metrics_data_view
                   JOIN (SELECT prescription_id
-                        FROM bpsi_full_prescription_polypharmacy_data_view
+                        FROM bpsi_full_prescription_metrics_data_view
                         GROUP BY prescription_id
                         HAVING COUNT(DISTINCT drug_name) > 1)
                   AS polypharmacy_drugs
@@ -59,7 +59,7 @@ class Migration(migrations.Migration):
                          gender, age_group,
                          ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
                          CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs
-                  FROM bpsi_full_prescription_polypharmacy_data_view
+                  FROM bpsi_full_prescription_metrics_data_view
                   GROUP BY prescription_id, year,
                            municipality, district, nuts3, nuts2, nuts1, population,
                            med_specialty, spec_group, spec_major,

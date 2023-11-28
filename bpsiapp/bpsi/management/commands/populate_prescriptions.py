@@ -145,6 +145,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
             if not csv_written:     
                 print("\t\tWriting data to CSV...")
                 write_prescriptions(fully_disp_prescs.values(), presc_writer)
+                fully_disp_prescs = {}
                 
     if not csv_written:
         write_prescriptions(part_disp_prescs.values(), presc_writer)

@@ -25,10 +25,7 @@ def process_drug_types(drugs, drug_types, file):
         if drug.startswith("Clorodiazepóxido + Brometo"):
             continue # No information about this drug
         type, subtype = type.title(), subtype.title()
-        try:
-            drugs[drug] = [subtype, note] + drugs[drug]
-        except KeyError:
-            drugs[drug] = [subtype, note]
+        drugs[drug] = [subtype, note] + drugs[drug]
         if subtype not in drug_types:
             drug_types[subtype] = DrugSubtype(name=subtype, drug_type=type)
 

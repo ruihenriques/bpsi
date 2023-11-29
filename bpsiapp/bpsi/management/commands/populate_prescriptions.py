@@ -68,7 +68,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                         # Some drugs may not have a price or copayment
                         (_, user_id, presc_id, location_id, district, municipality, age_group, gender, med_specialty, drug, \
                             drug_mode, drug_box, drug_dosage, prescribed_qty, dispensed_qty) = row
-                        regular_price, copayment = None, None
+                        regular_price, copayment = 0, 0
                 else:
                     if len(row) == 19:
                         (_, presc_id, _, med_specialty, user_id, gender, age_group, drug, drug_mode, drug_box, drug_dosage, \
@@ -78,12 +78,9 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                         # Some drugs may not have a price or copayment
                         (_, presc_id, _, med_specialty, user_id, gender, age_group, drug, drug_mode, drug_box, drug_dosage, \
                             prescribed_qty, _, location_id, municipality, _, dispensed_qty) = row
-                        regular_price, copayment = None, None
+                        regular_price, copayment = 0, 0
                         
                 age_group = age_groups[age_group] # Tweak age group string
-                
-                if drug == "Cloropromazina":
-                    drug = "Clorpromazina"
                 
                 if drug not in drug_dict:
                     continue # Irrelevant drug
@@ -120,7 +117,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                                    .replace("Bisnaga", "Cânula")
                 drug_box = dosage_pattern.sub("", drug_box)
                 drug_dosage = drug_dosage.replace("(25 mg) + (100 mg) + (200 mg)", "25mg+100mg+200mg")
-                    
+                regular_price, copayment = float(regular_price), float(copayment)
                 try:
                     drug_box_id = drug_box_dict[(drug, drug_mode, drug_box, drug_dosage)]
                     try:
@@ -134,10 +131,8 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                             fully_disp_prescs[(presc_id, drug_box_id)] = part_disp_prescs[(presc_id, drug_box_id)]
                             del part_disp_prescs[(presc_id, drug_box_id)]
                     except KeyError:
-                        if prescribed_qty == dispensed_qty:
-                            fully_disp_prescs[(presc_id, drug_box_id)] = [presc_id, week, year, user_id, age_group, gender, location_id, med_specialty, drug_box_id, prescribed_qty, dispensed_qty, regular_price, copayment]
-                        else:    
-                            part_disp_prescs[(presc_id, drug_box_id)] = [presc_id, week, year, user_id, age_group, gender, location_id, med_specialty, drug_box_id, prescribed_qty, dispensed_qty, regular_price, copayment]
+                        presc_array = fully_disp_prescs if prescribed_qty == dispensed_qty else part_disp_prescs
+                        presc_array[(presc_id, drug_box_id)] = [presc_id, week, year, user_id, age_group, gender, location_id, med_specialty, drug_box_id, prescribed_qty, dispensed_qty, regular_price, copayment]
                 
                 except KeyError:
                     missing_drug_boxes[(drug, drug_mode, drug_box, drug_dosage)] = True
@@ -189,9 +184,6 @@ def get_missing_drugs_and_boxes(min_year, max_year):
                     drug, drug_mode, drug_box, drug_dosage = row[9:13]
                 else:
                     drug, drug_mode, drug_box, drug_dosage = row[7:11]
-                        
-                if drug == "Cloropromazina":
-                    drug = "Clorpromazina"
                     
                 if drug not in drug_dict:
                     missing_drugs[drug] = True

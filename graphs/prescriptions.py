@@ -26,8 +26,12 @@ def get_plot(variable, metric, stacked=False, language="EN",
     if filter:
         title += " (" + ", ".join(label_map[key][language][str(filter[key])]
                  if key in label_map else str(filter[key]) for key in filter) + ")"
-        
-    years = filter["year"] if filter and "year" in filter else None
+    print(filter)        
+    try:  
+        years = filter["year"]
+    except:
+        years = None
+    
     df = get_prescription_dataframe(variable, metric, language=language,
                                     ascending=ascending, divide_by=divide_by,
                                     rel_freq_bars=rel_freq_bars, filters=filter,
@@ -66,13 +70,13 @@ def get_all_data(min_year, max_year):
                                       filter=None if variable in ["drug_name", "drug_type"] else filter)
                 
 def get_prescription_data_func(min_year, max_year):
-    drug_type_filters = [{"drug_type": type} for type in ["Antidepressivo", "Antipsicótico", "Benzodiazepina"]]
-    year_filters = [{"year": range(min_year, max_year+1)}]
+    drug_type_filters = [{"drug_type": type} for type in ["Antidepressivo", "Antipsicótico", "Ansiolítico"]]
+    year_filters = [{"year": list(range(min_year, max_year+1))}]
     filters = list({**x, **y} for x, y in product(drug_type_filters, year_filters))
     
-    for filter in drug_type_filters:
-        get_plot("year", "prescription_count", stacked=True,
-                 ascending=None, filter=filter)
+    for filter in filters:
+        get_plot("year", "sum_dispensed_dids", stacked=True,
+                 ascending=None, filter=filter, divide_by="gender")
 
 if __name__ == "__main__":
     #get_plot("presc_details", "count_presc_details", ascending=False)

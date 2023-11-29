@@ -48,6 +48,8 @@ metric_map_en = {"prescription_count": "Prescriptions",
                  "user_count": "Users",
                  "sum_prescribed_dids": "Prescribed DIDs",
                  "sum_dispensed_dids": "Dispensed DIDs",
+                 "sum_prescribed_qty": "Prescribed Boxes",
+                 "sum_dispensed_qty": "Dispensed Boxes",
                  "count_presc_details": "Number of Prescribed Combinations"}
 
 metric_map_pt = {"prescription_count": "Prescrições",
@@ -56,6 +58,8 @@ metric_map_pt = {"prescription_count": "Prescrições",
                  "user_count": "Utentes",
                  "sum_prescribed_dids": "DIDs Prescritos",
                  "sum_dispensed_dids": "DIDs Levantados",
+                 "sum_prescribed_qty": "Caixas Prescritas",
+                 "sum_dispensed_qty": "Caixas Levantadas",
                  "count_presc_details": "Número de Combinações de Medicamentos Prescritos"}
 
 metric_map = {"EN": metric_map_en,
@@ -63,7 +67,7 @@ metric_map = {"EN": metric_map_en,
 
 drug_class_map_en = {"Antidepressivo": "Antidepressant",
                      "Antipsicótico": "Antipsychotic",
-                     "Benzodiazepina": "Benzodiazepine"}
+                     "Ansiolítico": "Anxiolytic"}
 
 drug_type_map = {"EN": drug_class_map_en,
                  "PT": {}}

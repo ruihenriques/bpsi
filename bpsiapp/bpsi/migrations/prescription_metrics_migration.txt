@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
             CREATE MATERIALIZED VIEW bpsi_prescriptionmetrics_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
                    year, drug_name, drug_subtype, drug_type,
-                   municipality, district, nuts3, nuts2, nuts1, population,
+                   municipality, district, nuts3, nuts2, nuts1,
                    med_specialty, spec_group, spec_major,
                    gender, age_group,
                    SUM(prescribed_qty) AS sum_prescribed_qty,
@@ -25,8 +25,32 @@ class Migration(migrations.Migration):
                    COUNT(*) AS prescription_count
             FROM bpsi_full_prescription_metrics_data_view
             GROUP BY year, drug_name, drug_subtype, drug_type,
-                     municipality, district, nuts3, nuts2, nuts1, population,
+                     municipality, district, nuts3, nuts2, nuts1,
                      med_specialty, spec_group, spec_major,
                      gender, age_group
+        """),
+        migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_population_demographics_view AS
+            SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
+                   municipality_population.year,
+                   municipality.name AS municipality,
+                   municipality.district,
+                   municipality.nuts3_id AS nuts3,
+                   nuts3.nuts2_id AS nuts2,
+                   nuts2.nuts1,
+                   prescription.gender,
+                   prescription.age_group,
+                   municipality_population.population
+            FROM bpsi_muncipalitypopulation
+                 AS municipality_population
+            JOIN bpsi_municipality
+                 AS municipality
+                 ON municipality_population.municipality_id = municipality.id
+            JOIN bpsi_nuts3
+                 AS nuts3
+                 ON municipality.nuts3_id = nuts3.name
+            JOIN bpsi_nuts2
+                 AS nuts2
+                 ON nuts3.nuts2_id = nuts2.name
         """)
     ]

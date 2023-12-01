@@ -16,7 +16,6 @@ class PrescriptionMetricsView(models.Model):
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
-    population = models.PositiveIntegerField()
     med_specialty = models.CharField(max_length=45)
     spec_group = models.CharField(max_length=30)
     spec_major = models.CharField(max_length=30)
@@ -79,7 +78,6 @@ class PolypharmacyDrugTypeView(models.Model):
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
-    population = models.PositiveIntegerField()
     med_specialty = models.CharField(max_length=45)
     spec_group = models.CharField(max_length=30)
     spec_major = models.CharField(max_length=30)
@@ -108,7 +106,6 @@ class PolypharmacyView(models.Model):
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
-    population = models.PositiveIntegerField()
     med_specialty = models.CharField(max_length=45)
     spec_group = models.CharField(max_length=30)
     spec_major = models.CharField(max_length=30)
@@ -128,3 +125,20 @@ class PolypharmacyView(models.Model):
 class AggregatedPrescriptionsByUserView(models.Model):
     user_id = models.CharField(max_length=35, primary_key=True)
     prescriptions = ArrayField(models.CharField())
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_aggregated_prescriptions_by_user_view"
+    
+class PopulationDemographicsView(models.Model):
+    year = models.PositiveSmallIntegerField()
+    municipality = models.CharField(max_length=30)
+    district = models.CharField(max_length=20)
+    nuts3 = models.CharField(max_length=30)
+    nuts2 = models.CharField(max_length=30)
+    nuts1 = models.CharField(max_length=30)
+    population = models.PositiveIntegerField()
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_population_demographics_view"

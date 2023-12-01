@@ -82,6 +82,9 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                         
                 age_group = age_groups[age_group] # Tweak age group string
                 
+                if drug == "Cloropromazina":
+                    drug = "Clorpromazina"
+                
                 if drug not in drug_dict:
                     continue # Irrelevant drug
                 
@@ -118,6 +121,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                 drug_box = dosage_pattern.sub("", drug_box)
                 drug_dosage = drug_dosage.replace("(25 mg) + (100 mg) + (200 mg)", "25mg+100mg+200mg")
                 regular_price, copayment = float(regular_price), float(copayment)
+                
                 try:
                     drug_box_id = drug_box_dict[(drug, drug_mode, drug_box, drug_dosage)]
                     try:
@@ -184,6 +188,9 @@ def get_missing_drugs_and_boxes(min_year, max_year):
                     drug, drug_mode, drug_box, drug_dosage = row[9:13]
                 else:
                     drug, drug_mode, drug_box, drug_dosage = row[7:11]
+                    
+                if drug == "Cloropromazina":
+                    drug = "Clorpromazina"
                     
                 if drug not in drug_dict:
                     missing_drugs[drug] = True

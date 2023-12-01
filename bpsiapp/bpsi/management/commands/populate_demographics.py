@@ -66,9 +66,9 @@ def process_nuts(file):
         municipalities[transform_municipality_name(municipality, district)] = \
             Municipality(id=count, name=municipality, district=district, nuts3_id=nuts3)     
             
-        if municipality in municipality_to_district: # Two municipalities with the same name
+        try: # Two municipalities with the same name
             municipality_to_district[municipality] = None
-        else:
+        except KeyError:
             municipality_to_district[municipality] = district
             
         districts[district] = True
@@ -84,7 +84,6 @@ def process_nuts(file):
     districts["-1"] = True
     
     for district in districts:
-        
         count += 1
         municipalities[f"-1 ({district})"] = Municipality(id=count, name="-1", district=district, nuts3_id="-1")
     
@@ -181,7 +180,7 @@ def populate_demographics(min_year, max_year):
         municipalities_pop = []
         for year in range(min_year, max_year + 1):
             if year == 2023:
-                continue # No data for 2023 yet
+                break # No data from 2023 onwards
             municipalities_pop = process_demographics(path, year, municipalities_pop, municipalities_key_dict)
         MunicipalityPopulation.objects.bulk_create(municipalities_pop)
         return municipalities, municipalities_key_dict

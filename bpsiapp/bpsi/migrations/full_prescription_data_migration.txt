@@ -32,8 +32,7 @@ class Migration(migrations.Migration):
                    nuts3.nuts2_id AS nuts2,
                    nuts2.nuts1,
                    prescription.gender,
-                   prescription.age_group,
-                   municipality_population.population
+                   prescription.age_group
             FROM bpsi_prescription
                  AS prescription
             JOIN bpsi_drugbox 
@@ -59,12 +58,6 @@ class Migration(migrations.Migration):
             JOIN bpsi_nuts2
                  AS nuts2
                  ON nuts3.nuts2_id = nuts2.name
-            JOIN bpsi_municipalitypopulation 
-                 AS municipality_population
-                 ON location.municipality_id = municipality_population.municipality_id
-                 AND prescription.age_group = municipality_population.age_group
-                 AND prescription.gender = municipality_population.gender
-                 AND prescription.year = municipality_population.year
             JOIN bpsi_medicalspecialty 
                  AS med_specialty 
                  ON prescription.med_specialty = med_specialty.name

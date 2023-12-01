@@ -41,7 +41,7 @@ class Migration(migrations.Migration):
                    prescription.gender,
                    prescription.age_group,
                    municipality_population.population
-            FROM bpsi_muncipalitypopulation
+            FROM bpsi_municipalitypopulation
                  AS municipality_population
             JOIN bpsi_municipality
                  AS municipality

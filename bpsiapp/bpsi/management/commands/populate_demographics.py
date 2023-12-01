@@ -66,9 +66,9 @@ def process_nuts(file):
         municipalities[transform_municipality_name(municipality, district)] = \
             Municipality(id=count, name=municipality, district=district, nuts3_id=nuts3)     
             
-        try: # Two municipalities with the same name
+        if municipality in municipality_to_district: # Two municipalities with the same name
             municipality_to_district[municipality] = None
-        except KeyError:
+        else:
             municipality_to_district[municipality] = district
             
         districts[district] = True

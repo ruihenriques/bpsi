@@ -45,6 +45,4 @@ def get_prescription_users_by_drug_name(request):
                              PrescriptionUsersByDrugNameView,
                              possible_user_drug_name_variables,
                              possible_user_metrics,
-                             possible_filters=possible_user_drug_name_variables
-                                              .union(possible_user_metrics)
-                                              .union(set(["drug_type"])))
+                             additional_possible_filters=set(["drug_type"]))

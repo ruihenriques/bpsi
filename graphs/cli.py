@@ -1,5 +1,5 @@
 from mappings import language_map, metric_map, variable_map, message_map, boolean_map, ordering_map
-from prescriptions import get_plot
+from graphs.prescriptions_old import get_plot
 from copy import deepcopy
 
 def choose_option(message, choices, language):

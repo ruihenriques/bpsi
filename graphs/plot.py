@@ -1,0 +1,190 @@
+from abc import ABC, abstractmethod
+import matplotlib.pyplot as plt
+from mappings import *
+
+class Plot(ABC):
+    
+    def __init__(self, language, metric, variable, 
+                 filters=None, divide_by=None, plot_colours=None):
+
+        self.language = language
+        self.metric = metric
+        self.variable = variable
+        self.filters = filters
+        self.divide_by = divide_by
+        self.plot_colours = plot_colours
+        
+        self.metric_str = metric_map[self.language][self.metric]
+        self.variable_str = variable_map[self.language][self.variable]
+        self.title = self.get_plot_title(self.metric_str, self.variable_str)
+    
+    def get_plot_title(self, metric_str, variable_str):
+        if self.language == "EN":
+            by_str, and_str = "by", "and"
+        else:
+            by_str, and_str = "por", "e"
+            
+        title = "{} {} {}".format(metric_str, by_str, variable_str)
+    
+        if self.rel_freq_bars:
+            metric_str += " (%)"
+        
+        if self.divide_by is not None:
+            divide_by_str = variable_map[self.language][self.divide_by]
+            title += " {} {}".format(and_str, divide_by_str)
+            
+        if self.filters:
+            title += " ({})".format(", ".join(label_map[key][self.language][str(self.filters[key])]
+                                              if key in label_map
+                                              else str(self.filters[key])
+                                              for key in self.filters))
+        
+        return title
+    
+    def plot_or_save(self, plt, img_path=None):
+        plt.tight_layout()
+        plt.draw()
+        if img_path is None:
+            plt.show()
+        else:
+            plt.savefig(img_path, bbox_inches="tight")
+    
+    @abstractmethod
+    def plot_graph(self, df, img_path=None):
+        pass
+
+class BarPlot(Plot):
+    
+    def __init__(self, language, metric, variable, 
+                 filters=None, divide_by=None, plot_colours=None, 
+                 stacked=False, style=None, x_formatter=None, y_formatter=None, 
+                 rel_freq_bars=False, rel_freq_labels=False, total=False, 
+                 bar_format = "{:.3f}", kind="bar"):
+        
+        super().__init__(language, metric, variable, 
+                 filters=filters, divide_by=divide_by, plot_colours=plot_colours)
+        
+        self.stacked = stacked
+        self.style = style
+        self.x_formatter = x_formatter
+        self.y_formatter = y_formatter
+        self.rel_freq_bars = rel_freq_bars
+        self.rel_freq_labels = rel_freq_labels
+        self.total = total
+        self.bar_format = bar_format
+        
+        self.kind = kind
+        
+        if self.kind == "barh": 
+            # Swap x and y axis for horizontal bar charts
+            x_formatter, y_formatter = y_formatter, x_formatter
+            self.x_axis_label, self.y_axis_label = self.metric_str, self.variable_str
+        else:
+            self.x_axis_label, self.y_axis_label = self.variable_str, self.metric_str
+        
+    
+    def plot_graph(self, df, img_path=None):
+        
+        labels = df.columns.tolist()
+        
+        if self.plot_colours is not None: # For custom colours
+            plot_colours = [self.plot_colours[label] if label in self.plot_colours else "#2E88B6" for label in labels]
+        else: # Default colours
+            plot_colours = [f"C{i}" for i in range(len(labels))]
+        
+        axes = df.plot(kind=self.kind, title=self.title, rot=0, 
+                       style=self.style, stacked=self.stacked, color=plot_colours)
+        
+        if len(labels) > 1:
+            axes.legend(bbox_to_anchor=(1, 0.5), loc="center left", frameon=False)
+        else: # No legend needed if there is only one label
+            axes.get_legend().remove()
+        
+        x_axis, y_axis = axes.get_xaxis(), axes.get_yaxis()
+        x_axis.set_label_text(self.x_axis_label)
+        y_axis.set_label_text(self.y_axis_label)
+        
+        
+        if self.kind == "bar":
+            y_axis.get_major_formatter().set_scientific(False)
+            if len(df.index) > 10: # Rotate x-axis labels to make them fit
+                plt.setp(axes.get_xticklabels(), rotation=45, ha="right")
+        else:
+            x_axis.get_major_formatter().set_scientific(False)
+            axes.invert_yaxis() # Otherwise the order of the bars is reversed
+        
+        #if x_formatter:
+        #    x_axis.set_major_formatter(x_formatter)
+        #if y_formatter:
+        #    y_axis.set_major_formatter(y_formatter)
+        
+        df_total = df.sum(axis=1)
+        
+        if self.rel_freq_labels:
+            
+            df_rel = df.div(df_total, axis=0) * 100 if self.rel_freq_bars else df
+
+            # Iterate through the containers
+            for c in axes.containers:
+                # Get the current segment label (a string); corresponds to column / legend
+                label = eval(c.get_label())
+                # Create custom labels with percent
+                labels = df_rel[label].round(2).astype(str) + "%"
+                # Add the annotation
+                axes.bar_label(c, labels=labels, label_type="center", 
+                            rotation=0, 
+                            fontsize=9)
+        
+        if self.total:
+            # annotate the top of the bar with the full count
+            axes.bar_label(axes.containers[-1], label_type="edge",
+                        rotation=0, fontsize=9, fmt=self.bar_format)
+        
+        self.plot_or_save(plt, img_path=img_path)
+
+class PiePlot(Plot):
+    
+    def __init__(self, language, metric, variable, plot_colours=None):
+        super().__init__(language, metric, variable, plot_colours=plot_colours)
+
+    def plot_graph(self, outer_df, inner_df):
+        # Plotting the nested pie chart
+        fig, ax = plt.subplots()
+        plt.title(self.title)
+        
+        # Calculating sizes and labels for the inner and outer pie charts
+        outer_sizes = []
+        outer_labels = []
+        inner_sizes = inner_df[self.metric].tolist()
+        inner_labels = inner_df.index.tolist()
+
+        for label in inner_labels:
+            outer_sizes.extend(outer_df.loc[label][self.metric].tolist())
+            outer_labels.extend(outer_df.loc[label].index.tolist())
+            
+        #patches, labels, pct_texts = ax.pie(outer_sizes, radius=1, pctdistance=0.75, rotatelabels=True, labels=outer_labels, autopct='%1.1f%%', colors=[self.plot_colours[label] for label, _ in outer_df.index], wedgeprops=dict(width=0.5, edgecolor='w'))
+        #for label, pct_text in zip(labels, pct_texts):
+        #    pct_text.set_rotation(label.get_rotation())
+        
+        _, labels = ax.pie(outer_sizes, radius=1, labeldistance=0.75, 
+                           rotatelabels=True, labels=outer_labels, 
+                           colors=[self.plot_colours[label] for label, _ in outer_df.index],
+                           wedgeprops=dict(width=0.5, edgecolor='w'))
+        
+        for label in labels:
+            label.set_horizontalalignment("center")
+            label.set_verticalalignment("center")
+            
+        #patches, labels, pct_texts = ax.pie(inner_sizes, radius=0.5, labeldistance=0.25, pctdistance=0.55, labels=inner_labels, autopct='%1.1f%%', colors=[self.plot_colours[label] for label in inner_labels], wedgeprops=dict(width=0.5, edgecolor='w'))
+        
+        _, labels = ax.pie(inner_sizes, radius=0.5, labeldistance=0.5, 
+                           labels=inner_labels, colors=[self.plot_colours[label] for label in inner_labels], 
+                           wedgeprops=dict(width=0.5, edgecolor='w'))
+        
+        for label in labels:
+            label.set_horizontalalignment("center")
+            label.set_verticalalignment("center")
+        
+        # Equal aspect ratio ensures that pie is drawn as a circle
+        ax.axis("equal")  
+        self.plot_or_save(plt)

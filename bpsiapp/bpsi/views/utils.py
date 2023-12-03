@@ -34,7 +34,7 @@ def build_query(columns, tables, group_by=None, order_by=None):
 def request_has_body(request):
     return request.body not in (None, b"{}")
 
-def get_table_content(request, table, possible_variables, possible_metrics, possible_filters=None, aggregate=False):
+def get_table_content(request, table, possible_variables, possible_metrics, additional_possible_filters=None, aggregate=False):
     
     objects = table.objects.all()
     
@@ -46,8 +46,9 @@ def get_table_content(request, table, possible_variables, possible_metrics, poss
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
     
-    if possible_filters is None:
-        possible_filters = possible_variables.union(possible_metrics)
+    possible_filters = possible_variables.union(possible_metrics)
+    if additional_possible_filters is not None:
+        possible_filters = possible_filters.union(additional_possible_filters)
         
     # Ensure that the request is valid
     if "filters" in data:
@@ -81,22 +82,22 @@ def get_table_content(request, table, possible_variables, possible_metrics, poss
     else:
         columns += list(possible_variables)
         
-    if aggregate and "metrics" in data:
-        
-        objects = objects.values(*columns)
-        for metrics in data["metrics"]:
-            objects = objects.annotate(**{metrics: Sum(metrics)})
-            
-        objects = list(objects)
-        for object in objects:
-            for metric in set(data["metrics"]) & set(metrics_to_float):
-                object[metric] = float(object[metric])
-                
-        return JsonResponse(objects, safe=False)
-      
     if "metrics" in data:
+        if aggregate:
+            objects = objects.values(*columns)
+            for metrics in data["metrics"]:
+                objects = objects.annotate(**{metrics: Sum(metrics)})
+                
+            objects = list(objects)
+            for object in objects:
+                for metric in set(data["metrics"]) & set(metrics_to_float):
+                    object[metric] = float(object[metric])
+                    
+            return JsonResponse(objects, safe=False)
+        
         if len(data["metrics"]) != len(set(data["metrics"]) & possible_metrics):
             return JsonResponse({"error": "Invalid metrics"}, status=400)
+        
         columns += data["metrics"]
     else:
         columns += list(possible_metrics)

@@ -210,10 +210,10 @@ def get_missing_drugs_and_boxes(min_year, max_year):
     
     if len(missing_drugs) > 0:
         print("New drugs found:")
-        for drug in missing_drugs.keys():
+        for drug in sorted(missing_drugs.keys()):
             print(drug)
     
     if len(missing_drug_boxes) > 0:
         print("New boxes found:")
-        for box in missing_drug_boxes.keys():
+        for box in sorted(missing_drug_boxes.keys()):
             print("\t".join(box))

@@ -11,7 +11,6 @@ def process_drug_boxes(drug_boxes, drugs, file):
     for row in reader:
         (drug, mode, box, dosage_per_unit, total_dosage, atc_code, ddd, ddds_package) = row
         count += 1
-        atc_code = "-1" if drug == "Pirlindol" else atc_code.strip() # Found this ATC code online, must confirm
         if (drug, mode, box, dosage_per_unit) not in drug_boxes:
             drug_boxes[(drug, mode, box, dosage_per_unit)] = DrugBox(id=count, drug_id=drug, mode=mode, box=box, dosage_per_unit=dosage_per_unit, total_dosage=total_dosage, ddds_per_box=ddds_package)
         if drug not in drugs:
@@ -22,8 +21,6 @@ def process_drug_types(drugs, drug_types, file):
     next(reader)
     for row in reader:
         (drug, type, subtype, note) = row
-        if drug.startswith("Clorodiazepóxido + Brometo"):
-            continue # No information about this drug
         type, subtype = type.title(), subtype.title()
         drugs[drug] = [subtype, note] + drugs[drug]
         if subtype not in drug_types:

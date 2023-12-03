@@ -38,8 +38,8 @@ class Migration(migrations.Migration):
                    municipality.nuts3_id AS nuts3,
                    nuts3.nuts2_id AS nuts2,
                    nuts2.nuts1,
-                   prescription.gender,
-                   prescription.age_group,
+                   municipality_population.gender,
+                   municipality_population.age_group,
                    municipality_population.population
             FROM bpsi_municipalitypopulation
                  AS municipality_population

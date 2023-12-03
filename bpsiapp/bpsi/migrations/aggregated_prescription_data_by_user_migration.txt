@@ -32,8 +32,7 @@ class Migration(migrations.Migration):
                              nuts2 || ', ' ||
                              nuts1 || ', ' ||
                              gender || ', ' ||
-                             age_group || ', ' ||
-                             population) AS prescriptions
+                             age_group) AS prescriptions
             FROM bpsi_full_prescription_metrics_data_view
             GROUP BY user_id
         """)

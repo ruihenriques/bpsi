@@ -29,9 +29,9 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
     csv_written = os.path.isfile(writer_file)
     locations = []
     
-    if locations_dict == {}:
+    if len(locations_dict) == 0:
         print("\tFetching locations...")
-        locations_dict = {id: True for id in Location.objects.all().values_list("id", flat=True)}
+        locations_dict = set(Location.objects.all().values_list("id", flat=True))
         
     if municipalities_key_dict == {}:
         print("\tFetching municipalities...")
@@ -60,7 +60,7 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
                 
                 if location_id not in locations_dict:
                     # Location not checked yet
-                    locations_dict[location_id] = True
+                    locations_dict.add(location_id)
                     district = check_district_name(district)
                     municipality = check_municipality_name(municipality)
                     locations.append(Location(id=location_id, municipality_id=municipalities_key_dict[(municipality, district)]))

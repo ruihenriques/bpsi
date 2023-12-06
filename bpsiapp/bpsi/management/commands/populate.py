@@ -13,7 +13,7 @@ class Command(BaseCommand):
         populate_med_specialties()
         populate_drugs()
         #get_missing_drugs_and_boxes(min_year, max_year)
-        locations_dict = {}
+        locations_dict = set()
         #municipalities_key_dict = {}
         locations_dict = populate_prescriptions(min_year, max_year, locations_dict, municipalities, municipalities_key_dict)
         #max_year = 2019

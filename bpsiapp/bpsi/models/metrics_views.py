@@ -137,6 +137,8 @@ class PopulationDemographicsView(models.Model):
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
+    gender = models.CharField(max_length=1)
+    age_group = models.CharField(max_length=7)
     population = models.PositiveIntegerField()
     
     class Meta:

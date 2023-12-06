@@ -56,7 +56,7 @@ def populate_contacts_table(path, table_name, min_year, max_year, yearly_divs, f
             
             for row in reader:
                 
-                (user_id, date, location_id, municipality, district) = row
+                user_id, date, location_id, municipality, district = row
                 
                 if location_id not in locations_dict:
                     # Location not checked yet

@@ -60,7 +60,7 @@ def process_nuts(file):
         
         count += 1
         
-        (nuts1, nuts2, nuts3, district, municipality) = row
+        nuts1, nuts2, nuts3, district, municipality = row
         nuts1, nuts2, municipality = check_nuts_name(nuts1), check_nuts_name(nuts2), check_municipality_name(municipality)
         
         municipalities[transform_municipality_name(municipality, district)] = \
@@ -101,17 +101,17 @@ def process_demographics(file, year, municipalities_pop, municipalities_key_dict
     
     for row in reader:
         
-        (year_aux, municipality, \
-         male_0_to_4, male_5_to_9, male_10_to_14, male_15_to_19, \
-         male_20_to_24, male_25_to_29, male_30_to_34, male_35_to_39, \
-         male_40_to_44, male_45_to_49, male_50_to_54, male_55_to_59, \
-         male_60_to_64, male_65_to_69, male_70_to_74, male_75_to_79, \
-         male_80_to_84, male_85_plus, \
-         female_0_to_4, female_5_to_9, female_10_to_14, female_15_to_19, \
-         female_20_to_24, female_25_to_29, female_30_to_34, female_35_to_39, \
-         female_40_to_44, female_45_to_49, female_50_to_54, female_55_to_59, \
-         female_60_to_64, female_65_to_69, female_70_to_74, female_75_to_79, \
-         female_80_to_84, female_85_plus) = row
+        year_aux, municipality, \
+        male_0_to_4, male_5_to_9, male_10_to_14, male_15_to_19, \
+        male_20_to_24, male_25_to_29, male_30_to_34, male_35_to_39, \
+        male_40_to_44, male_45_to_49, male_50_to_54, male_55_to_59, \
+        male_60_to_64, male_65_to_69, male_70_to_74, male_75_to_79, \
+        male_80_to_84, male_85_plus, \
+        female_0_to_4, female_5_to_9, female_10_to_14, female_15_to_19, \
+        female_20_to_24, female_25_to_29, female_30_to_34, female_35_to_39, \
+        female_40_to_44, female_45_to_49, female_50_to_54, female_55_to_59, \
+        female_60_to_64, female_65_to_69, female_70_to_74, female_75_to_79, \
+        female_80_to_84, female_85_plus = row
         
         if year_aux:
             year = year_aux

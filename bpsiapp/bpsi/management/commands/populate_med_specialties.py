@@ -8,7 +8,7 @@ def process_specialities(file, spec_groups, specialties):
     reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter=",")
     next(reader)
     for row in reader:
-        (spec, spec_group, spec_major) = row
+        spec, spec_group, spec_major = row
         if spec_group not in spec_groups:
             spec_groups[spec_group] = MedicalSpecialtyGroup(name=spec_group, spec_major=spec_major)
         specialties.append(MedicalSpecialty(name=spec, spec_group_id=spec_group))

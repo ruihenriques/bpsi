@@ -9,7 +9,7 @@ def process_drug_boxes(drug_boxes, drugs, file):
     next(reader)
     count = 0
     for row in reader:
-        (drug, mode, box, dosage_per_unit, total_dosage, atc_code, ddd, ddds_package) = row
+        drug, mode, box, dosage_per_unit, total_dosage, atc_code, ddd, ddds_package = row
         count += 1
         if (drug, mode, box, dosage_per_unit) not in drug_boxes:
             drug_boxes[(drug, mode, box, dosage_per_unit)] = DrugBox(id=count, drug_id=drug, mode=mode, box=box, dosage_per_unit=dosage_per_unit, total_dosage=total_dosage, ddds_per_box=ddds_package)
@@ -20,7 +20,7 @@ def process_drug_types(drugs, drug_types, file):
     reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter=",")
     next(reader)
     for row in reader:
-        (drug, type, subtype, note) = row
+        drug, type, subtype, note = row
         type, subtype = type.title(), subtype.title()
         drugs[drug] = [subtype, note] + drugs[drug]
         if subtype not in drug_types:

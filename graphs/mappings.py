@@ -109,7 +109,8 @@ drug_map_en = {"Amissulprida": "Amisulpride",
                "Moclobemida": "Moclobemide",
                "Reboxetina": "Reboxetine",
                "Clorazepato dipotássico": "Dipotassium chlorazepate",
-               "Clorodiazepóxido": "Chlorodiazepoxide"}
+               "Clorodiazepóxido": "Chlorodiazepoxide",
+               "Clorodiazepóxido + Brometo de clinídio": "Chlordiazepoxide/Clidinium bromide"}
 
 drug_map = {"EN": drug_map_en,
             "PT": {}}

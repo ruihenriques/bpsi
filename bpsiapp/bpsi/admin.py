@@ -14,7 +14,8 @@ admin.site.register(Drug)
 admin.site.register(DrugSubtype)
 admin.site.register(DrugBox)
 
-admin.site.register(Prescription)
+admin.site.register(PrescriptionInfo)
+admin.site.register(PrescriptionDrugBox)
 
 admin.site.register(AppointmentContact)
 admin.site.register(PrimaryHealthcareContact)

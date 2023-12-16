@@ -1,7 +1,6 @@
 from django.db import models
 
-
-class Prescription(models.Model):
+class PrescriptionInfo(models.Model):
     prescription_id = models.CharField(max_length=45)
     week = models.PositiveSmallIntegerField()
     year = models.PositiveSmallIntegerField()
@@ -10,6 +9,9 @@ class Prescription(models.Model):
     gender = models.CharField(max_length=1) # This might change with time (transgender people)!
     location_id = models.CharField(max_length=35)
     med_specialty = models.CharField(max_length=45)
+
+class PrescriptionDrugBox(models.Model):
+    prescription_id = models.CharField(max_length=45)
     box_id = models.PositiveSmallIntegerField()
     prescribed_qty = models.PositiveSmallIntegerField()
     dispensed_qty = models.PositiveSmallIntegerField()

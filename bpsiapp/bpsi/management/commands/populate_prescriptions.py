@@ -130,11 +130,11 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                     drug_box_id = drug_box_dict[(drug, drug_mode, drug_box, drug_dosage)]
                     try:
                         # Accumulate all dispensed quantities for a given prescription
-                        partly_disp_drug_boxes[(presc_id, drug_box_id)][10] += dispensed_qty
-                        partly_disp_drug_boxes[(presc_id, drug_box_id)][11] += regular_price
-                        partly_disp_drug_boxes[(presc_id, drug_box_id)][12] += copayment
+                        partly_disp_drug_boxes[(presc_id, drug_box_id)][-3] += dispensed_qty
+                        partly_disp_drug_boxes[(presc_id, drug_box_id)][-2] += regular_price
+                        partly_disp_drug_boxes[(presc_id, drug_box_id)][-1] += copayment
                         
-                        if partly_disp_drug_boxes[(presc_id, drug_box_id)][10] == partly_disp_drug_boxes[(presc_id, drug_box_id)][9]:
+                        if partly_disp_drug_boxes[(presc_id, drug_box_id)][-3] == partly_disp_drug_boxes[(presc_id, drug_box_id)][-4]:
                             # All boxes have been dispensed
                             fully_disp_drug_boxes[(presc_id, drug_box_id)] = partly_disp_drug_boxes[(presc_id, drug_box_id)]
                             del partly_disp_drug_boxes[(presc_id, drug_box_id)]

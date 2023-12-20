@@ -22,7 +22,7 @@ class BPSIData(ABC):
         self.url = self.root_url + endpoint
     
     def request_data(self, json=None):
-        return request_data(self.request_url, json=json)
+        return request_data(self.url, json=json)
     
     def get_request_variables(self):
         return convert_to_iterable(self.variable)
@@ -35,13 +35,14 @@ class BPSIData(ABC):
         variables = self.get_request_variables()
         if self.divide_by is not None:
             variables = convert_to_iterable(self.divide_by) + variables
-        metrics = self.get_request_metrics()
+        metrics = convert_to_iterable(self.get_request_metrics())
         json = {"variables": variables, "metrics": metrics}    
 
         if self.filters is not None:
             filters_copy = deepcopy(self.filters)
-            for _filter in filters_copy:
-                filters_copy[_filter] = convert_to_iterable(filters_copy[_filter])
+            print(filters_copy)
+            for filter_ in filters_copy:
+                filters_copy[filter_] = convert_to_iterable(filters_copy[filter_])
             json["filters"] = filters_copy
 
         if self.ascending is not None:
@@ -56,10 +57,11 @@ class BPSIData(ABC):
             entry[label] = entry[self.metric]
             del entry[self.metric]
             del entry[self.divide_by]
+        return entry
     
     def get_dataframe(self, data):
         new_data = [self.process_data_entry(entry) for entry in deepcopy(data)]
-
+        print(new_data)
         # Collapse duplicate rows
         df = pd.DataFrame.from_records(new_data, index=self.variable).groupby(self.variable).sum()
 
@@ -90,6 +92,12 @@ class PrescriptionInfo(BPSIData):
     def get_request_metrics(self):
         return self.metric.replace("dids", "ddds")
         
+    def process_data_entry(self, entry):
+        entry = super().process_data_entry(entry)
+        entry[self.metric] = entry[self.get_request_metrics()]
+        del entry[self.get_request_metrics()]
+        return entry
+        
     # TODO: Create out-of-class function that takes DDDs and population metrics
     # and converts into DIDs
     
@@ -108,9 +116,10 @@ class PrescriptionInfoConsumptionRatio(PrescriptionInfo):
     
     def process_data_entry(self, entry):
         entry[self.metric] = entry["sum_dispensed_ddds"] / entry["sum_prescribed_ddds"]
-        super().process_data_entry(entry)
+        entry = super().process_data_entry(entry)
         del entry["sum_dispensed_ddds"]
         del entry["sum_prescribed_ddds"]
+        return entry
         
 class UsersInfoByDrugName(BPSIData):
     

@@ -32,7 +32,8 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
     # in that case, we only need to check the locations (those are added through a query)
     csv_written = os.path.isfile(presc_drug_boxes_file) and os.path.isfile(presc_info_file)
     locations = []
-    presc_info = {}
+    presc_info = []
+    found_presc_info = set()
     
     drug_dict = set(Drug.objects.values_list("name", flat=True))
     drug_box_dict = {box[1:]: box[0] for box in DrugBox.objects.values_list("id", "drug", "mode", "box", "dosage_per_unit")}
@@ -47,7 +48,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
         presc_drug_boxes_fp = open(presc_drug_boxes_file, "w", encoding="utf-8")
         presc_info_fp = open(presc_info_file, "w", encoding="utf-8")
         presc_drug_boxes_csv = csv.writer(presc_drug_boxes_fp, delimiter="|")
-        presc_info_csv = csv.writer(presc_drug_boxes_fp, delimiter="|")
+        presc_info_csv = csv.writer(presc_info_fp, delimiter="|")
         
     for year in range(min_year, max_year + 1):
         for week in range(1, 54):
@@ -139,8 +140,9 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                             fully_disp_drug_boxes[(presc_id, drug_box_id)] = partly_disp_drug_boxes[(presc_id, drug_box_id)]
                             del partly_disp_drug_boxes[(presc_id, drug_box_id)]
                     except KeyError:
-                        if presc_id not in presc_info:
-                            presc_info[presc_id] = [presc_id, week, year, user_id, age_group, gender, location_id, med_specialty]
+                        if presc_id not in found_presc_info:
+                            found_presc_info.add(presc_id)
+                            presc_info.append([presc_id, week, year, user_id, age_group, gender, location_id, med_specialty])
                         presc_array = fully_disp_drug_boxes if prescribed_qty == dispensed_qty else partly_disp_drug_boxes
                         presc_array[(presc_id, drug_box_id)] = [presc_id, drug_box_id, prescribed_qty, dispensed_qty, regular_price, copayment]
                 
@@ -149,13 +151,15 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                 
             if not csv_written:     
                 print("\t\tWriting data to CSV...")
+                write_to_csv(presc_info, presc_info_csv)
                 write_to_csv(fully_disp_drug_boxes.values(), presc_drug_boxes_csv)
+                presc_info = []
                 fully_disp_drug_boxes = {}
                 
     if not csv_written:
-        write_to_csv(presc_info.values(), presc_info_csv)
         write_to_csv(partly_disp_drug_boxes.values(), presc_drug_boxes_csv)
         presc_drug_boxes_fp.close()
+        presc_info_fp.close()
         
         if len(missing_drug_boxes) > 0:
             print("New boxes found:")

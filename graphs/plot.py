@@ -4,12 +4,13 @@ from mappings import *
 
 class Plot(ABC):
     
-    def __init__(self, language, metric, variable, 
+    def __init__(self, language, metric, variable, rel_freq,
                  filters=None, divide_by=None, plot_colours=None):
 
         self.language = language
         self.metric = metric
         self.variable = variable
+        self.rel_freq = rel_freq
         self.filters = filters
         self.divide_by = divide_by
         self.plot_colours = plot_colours
@@ -26,7 +27,7 @@ class Plot(ABC):
             
         title = "{} {} {}".format(metric_str, by_str, variable_str)
     
-        if self.rel_freq_bars:
+        if self.rel_freq:
             metric_str += " (%)"
         
         if self.divide_by is not None:
@@ -55,20 +56,19 @@ class Plot(ABC):
 
 class BarPlot(Plot):
     
-    def __init__(self, language, metric, variable, 
-                 filters=None, divide_by=None, plot_colours=None, 
+    def __init__(self, metric, variable, 
+                 language="EN", filters=None, divide_by=None, plot_colours=None, 
                  stacked=False, style=None, x_formatter=None, y_formatter=None, 
-                 rel_freq_bars=False, rel_freq_labels=False, total=False, 
+                 rel_freq=False, rel_freq_labels=False, total=False, 
                  bar_format = "{:.3f}", kind="bar"):
         
-        super().__init__(language, metric, variable, 
+        super().__init__(language, metric, variable, rel_freq=rel_freq,
                  filters=filters, divide_by=divide_by, plot_colours=plot_colours)
         
         self.stacked = stacked
         self.style = style
         self.x_formatter = x_formatter
         self.y_formatter = y_formatter
-        self.rel_freq_bars = rel_freq_bars
         self.rel_freq_labels = rel_freq_labels
         self.total = total
         self.bar_format = bar_format
@@ -122,7 +122,7 @@ class BarPlot(Plot):
         
         if self.rel_freq_labels:
             
-            df_rel = df.div(df_total, axis=0) * 100 if self.rel_freq_bars else df
+            df_rel = df.div(df_total, axis=0) * 100 if self.rel_freq else df
 
             # Iterate through the containers
             for c in axes.containers:

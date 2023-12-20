@@ -54,7 +54,7 @@ def get_table_content(request, table, possible_variables, possible_metrics, addi
     if "filters" in data:
         
         if len(data["filters"]) != len(set(data["filters"]) & possible_filters):
-            return JsonResponse({"error": "Invalid filters"}, status=400)
+            return JsonResponse({"error": "Invalid filters. The appropriate filters are " + str(possible_filters)}, status=400)
         
         if "municipality" in data["filters"] and \
            "district" not in data["filters"]:
@@ -72,7 +72,7 @@ def get_table_content(request, table, possible_variables, possible_metrics, addi
     
     if "variables" in data:
         if len(data["variables"]) != len(set(data["variables"]) & possible_variables):
-            return JsonResponse({"error": "Invalid variables"}, status=400)
+            return JsonResponse({"error": "Invalid variables. The appropriate variables are " + str(possible_variables)}, status=400)
 
         if "municipality" in data["variables"] and \
            "district" not in data["variables"]:

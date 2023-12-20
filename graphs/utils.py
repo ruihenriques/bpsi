@@ -10,7 +10,6 @@ def million_formatter(x, pos):
     return f"{x/1000000:.1f}M"
 
 def request_data(url, json=None):
-    
     r = requests.get(url, json=json)
     json = r.json()
     if r.status_code != 200:

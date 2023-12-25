@@ -65,10 +65,7 @@ class PrescriptionUsersByDrugNameView(models.Model):
         managed = False
         db_table = "bpsi_users_drugname_view"
 
-class PolypharmacyDrugTypeView(models.Model):
-    """This view shows how many drugs of each type are prescribed to each patient,
-    which can be used to collect metrics regarding polypharmacy by year, drug type,
-    district, age group, gender, etc."""
+class SameClassPolypharmacyView(models.Model):
     
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
@@ -92,12 +89,35 @@ class PolypharmacyDrugTypeView(models.Model):
     
     class Meta:
         managed = False
-        db_table = "bpsi_polypharmacy_by_drugtype_view"
+        db_table = "bpsi_same_class_polypharmacy_view"
         
-class PolypharmacyView(models.Model):
-    """This view shows how many drugs of each type are prescribed to each patient,
-    which can be used to collect metrics regarding polypharmacy by year, drug type,
-    district, age group, gender, etc."""
+class MultiClassPolypharmacyView(models.Model):
+    
+    id = models.CharField(max_length=35, primary_key=True)
+    year = models.PositiveSmallIntegerField()
+    municipality = models.CharField(max_length=30)
+    district = models.CharField(max_length=20)
+    nuts3 = models.CharField(max_length=30)
+    nuts2 = models.CharField(max_length=30)
+    nuts1 = models.CharField(max_length=30)
+    med_specialty = models.CharField(max_length=45)
+    spec_group = models.CharField(max_length=30)
+    spec_major = models.CharField(max_length=30)
+    gender = models.CharField(max_length=1)
+    age_group = models.CharField(max_length=7)
+    prescribed_drug_types = ArrayField(models.CharField(max_length=25))
+    prescribed_drugs = ArrayField(models.CharField(max_length=35))
+    count_prescribed_drugs = models.PositiveIntegerField()
+    count_presc_details = models.PositiveIntegerField()
+
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_multi_class_polypharmacy_view"
+        
+class TotalPolypharmacyView(models.Model):
     
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
@@ -120,7 +140,7 @@ class PolypharmacyView(models.Model):
     
     class Meta:
         managed = False
-        db_table = "bpsi_polypharmacy_view"
+        db_table = "bpsi_total_polypharmacy_view"
         
 class AggregatedPrescriptionsByUserView(models.Model):
     user_id = models.CharField(max_length=35, primary_key=True)

@@ -127,7 +127,7 @@ class UsersInfoByDrugName(BPSIData):
                  language="EN", filters=None, divide_by=None, 
                  rel_freq_bars=False, ascending=None):
         
-        super().__init__("user_count", variable, "/by-drug-name",
+        super().__init__("user_count", variable, "/users/prescriptions/by-drug-name",
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
         
@@ -137,17 +137,67 @@ class UsersInfoByDrugType(BPSIData):
                  language="EN", filters=None, divide_by=None, 
                  rel_freq_bars=False, ascending=None):
         
-        super().__init__("user_count", variable, "/by-drug-type",
+        super().__init__("user_count", variable, "/users/prescriptions/by-drug-type",
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
-        
-class PolypharmacyInfo(BPSIData):
+     
+class SameClassPolypharmacyInfo(BPSIData):
 
     def __init__(self, variable,
                  language="EN", filters=None, divide_by=None, 
                  rel_freq_bars=False, ascending=None):
         
-        super().__init__("count_presc_details", variable, "/polypharmacy",
+        super().__init__("count_presc_details", variable, "/polypharmacy/same-class",
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+      
+class MultiClassPolypharmacyInfo(BPSIData):
+
+    def __init__(self, variable,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__("count_presc_details", variable, "/polypharmacy/multi-class",
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+        
+class TotalPolypharmacyInfo(BPSIData):
+
+    def __init__(self, variable,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__("count_presc_details", variable, "/polypharmacy/total",
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+        
+class SameClassPolypharmacyUsersInfo(BPSIData):
+
+    def __init__(self, variable,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__("user_count", variable, "/users/polypharmacy/same-class",
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+      
+class MultiClassPolypharmacyUsersInfo(BPSIData):
+
+    def __init__(self, variable,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__("user_count", variable, "/users/polypharmacy/multi-class",
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+        
+class TotalPolypharmacyUsersInfo(BPSIData):
+
+    def __init__(self, variable,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__("user_count", variable, "/users/polypharmacy/total",
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
         

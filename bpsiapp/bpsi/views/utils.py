@@ -2,7 +2,7 @@ from django.db.models import Sum
 from django.http import JsonResponse
 import json
 
-metrics_to_float = set(["sum_prescribed_ddds", "sum_dispensed_ddds", "sum_regular_price", "sum_copayment"])
+metrics_to_float = {"sum_prescribed_ddds", "sum_dispensed_ddds", "sum_regular_price", "sum_copayment"}
 
 # Left here in case it comes in handy
 def build_query(columns, tables, group_by=None, order_by=None):

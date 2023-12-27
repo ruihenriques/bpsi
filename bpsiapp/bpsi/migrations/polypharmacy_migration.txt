@@ -5,7 +5,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('bpsi', 'prescription_users_migrations'),
+        ('bpsi', 'full_polypharmacy_data_migration'),
     ]
 
     operations = [
@@ -20,18 +20,7 @@ class Migration(migrations.Migration):
                    prescribed_drugs,
                    count_prescribed_drugs,
                    COUNT(*) AS count_presc_details
-            FROM (SELECT prescription_id, year, drug_type,
-                         municipality, district, nuts3, nuts2, nuts1,
-                         med_specialty, spec_group, spec_major,
-                         gender, age_group,
-                         ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
-                         CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs
-                  FROM bpsi_full_prescription_metrics_data_view
-                  GROUP BY prescription_id, year, drug_type,
-                           municipality, district, nuts3, nuts2, nuts1,
-                           med_specialty, spec_group, spec_major,
-                           gender, age_group
-                  HAVING CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) > 1) AS polypharmacy_prescriptions
+            FROM bpsi_drug_type_polypharmacy_view
             GROUP BY year, drug_type,
                      municipality, district, nuts3, nuts2, nuts1,
                      med_specialty, spec_group, spec_major,
@@ -48,19 +37,7 @@ class Migration(migrations.Migration):
                    prescribed_drug_types, prescribed_drugs,
                    count_prescribed_drug_types,
                    COUNT(*) AS count_presc_details
-            FROM (SELECT prescription_id, year,
-                         municipality, district, nuts3, nuts2, nuts1,
-                         med_specialty, spec_group, spec_major,
-                         gender, age_group,
-                         ARRAY_AGG(DISTINCT drug_type) AS prescribed_drug_types,
-                         ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
-                         CARDINALITY(ARRAY_AGG(DISTINCT drug_type)) AS count_prescribed_drug_types
-                  FROM bpsi_full_prescription_metrics_data_view
-                  GROUP BY prescription_id, year,
-                           municipality, district, nuts3, nuts2, nuts1,
-                           med_specialty, spec_group, spec_major,
-                           gender, age_group
-                  HAVING CARDINALITY(ARRAY_AGG(DISTINCT drug_type)) > 1) AS polypharmacy_prescriptions
+            FROM bpsi_drug_polypharmacy_view
             GROUP BY year,
                      municipality, district, nuts3, nuts2, nuts1,
                      med_specialty, spec_group, spec_major,
@@ -68,7 +45,7 @@ class Migration(migrations.Migration):
         """),
 
         migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_total_polypharmacy_view AS
+            CREATE MATERIALIZED VIEW bpsi_total_polypharmacy_users_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
                    year,
                    municipality, district, nuts3, nuts2, nuts1,
@@ -77,18 +54,7 @@ class Migration(migrations.Migration):
                    prescribed_drugs,
                    count_prescribed_drugs,
                    COUNT(*) AS count_presc_details
-            FROM (SELECT prescription_id, year,
-                         municipality, district, nuts3, nuts2, nuts1,
-                         med_specialty, spec_group, spec_major,
-                         gender, age_group,
-                         ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
-                         CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs
-                  FROM bpsi_full_prescription_metrics_data_view
-                  GROUP BY prescription_id, year,
-                           municipality, district, nuts3, nuts2, nuts1,
-                           med_specialty, spec_group, spec_major,
-                           gender, age_group
-                  HAVING CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) > 1) AS polypharmacy_prescriptions
+            FROM bpsi_drug_polypharmacy_view
             GROUP BY year,
                      municipality, district, nuts3, nuts2, nuts1,
                      med_specialty, spec_group, spec_major,

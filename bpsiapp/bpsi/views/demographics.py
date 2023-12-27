@@ -1,8 +1,8 @@
 from .utils import get_table_content
 from bpsi.models import PopulationDemographicsView
 
-possible_demographics_variables = set(["year", "district", "municipality", "nuts3", "nuts2", "nuts1", "age_group", "gender"])
-possible_demographics_metrics = set(["population"])
+possible_demographics_variables = {"year", "district", "municipality", "nuts3", "nuts2", "nuts1", "age_group", "gender"}
+possible_demographics_metrics = {"population"}
 
 def get_demographics_info(request):
     """Returns a list of dictionaries containing demographics-related information.

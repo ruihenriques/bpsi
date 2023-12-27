@@ -25,7 +25,15 @@ admin.site.register(HospitalisationContact)
 admin.site.register(PrescriptionMetricsView)
 admin.site.register(PrescriptionUsersByDrugTypeView)
 admin.site.register(PrescriptionUsersByDrugNameView)
+
 admin.site.register(SameClassPolypharmacyView)
+admin.site.register(MultiClassPolypharmacyView)
 admin.site.register(TotalPolypharmacyView)
+
+admin.site.register(SameClassPolypharmacyUsersView)
+admin.site.register(MultiClassPolypharmacyUsersView)
+admin.site.register(TotalPolypharmacyUsersView)
+
 admin.site.register(AggregatedPrescriptionsByUserView)
+
 admin.site.register(PopulationDemographicsView)

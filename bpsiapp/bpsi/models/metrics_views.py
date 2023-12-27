@@ -40,7 +40,7 @@ class PrescriptionUsersByDrugTypeView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
     drug_type = models.CharField(max_length=25)
-    gender = models.CharField(max_length=2)
+    gender = models.CharField(max_length=1)
     user_count = models.PositiveIntegerField()
     
     def save(self, *args, **kwargs):
@@ -55,7 +55,7 @@ class PrescriptionUsersByDrugNameView(models.Model):
     year = models.PositiveSmallIntegerField()
     drug_type = models.CharField(max_length=25)
     drug_name = models.CharField(max_length=40)
-    gender = models.CharField(max_length=2)
+    gender = models.CharField(max_length=1)
     user_count = models.PositiveIntegerField()
     
     def save(self, *args, **kwargs):
@@ -141,6 +141,49 @@ class TotalPolypharmacyView(models.Model):
     class Meta:
         managed = False
         db_table = "bpsi_total_polypharmacy_view"
+        
+class SameClassPolypharmacyUsersView(models.Model):
+    id = models.CharField(max_length=35, primary_key=True)
+    year = models.PositiveSmallIntegerField()
+    drug_type = models.CharField(max_length=25)
+    gender = models.CharField(max_length=1)
+    max_count_prescribed_drugs = models.PositiveSmallIntegerField()
+    user_count = models.PositiveIntegerField()
+    
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_same_class_polypharmacy_users_view"
+        
+class MultiClassPolypharmacyUsersView(models.Model):
+    id = models.CharField(max_length=35, primary_key=True)
+    year = models.PositiveSmallIntegerField()
+    gender = models.CharField(max_length=1)
+    max_count_prescribed_drug_types = models.PositiveSmallIntegerField()
+    user_count = models.PositiveIntegerField()
+    
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_multi_class_polypharmacy_users_view"
+        
+class TotalPolypharmacyUsersView(models.Model):
+    id = models.CharField(max_length=35, primary_key=True)
+    year = models.PositiveSmallIntegerField()
+    gender = models.CharField(max_length=1)
+    max_count_prescribed_drug_types = models.PositiveSmallIntegerField()
+    user_count = models.PositiveIntegerField()
+    
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_total_polypharmacy_users_view"
         
 class AggregatedPrescriptionsByUserView(models.Model):
     user_id = models.CharField(max_length=35, primary_key=True)

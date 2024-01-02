@@ -36,9 +36,8 @@ class Plot(ABC):
             
         if self.filters:
             title += " ({})".format(", ".join(label_map[key][self.language][str(self.filters[key])]
-                                              if key in label_map
-                                              else str(self.filters[key])
-                                              for key in self.filters))
+                                              for key in self.filters
+                                              if key in label_map))
         
         return title
     
@@ -103,7 +102,6 @@ class BarPlot(Plot):
         x_axis, y_axis = axes.get_xaxis(), axes.get_yaxis()
         x_axis.set_label_text(self.x_axis_label)
         y_axis.set_label_text(self.y_axis_label)
-        
         
         if self.kind == "bar":
             y_axis.get_major_formatter().set_scientific(False)

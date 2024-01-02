@@ -8,12 +8,12 @@ class BPSIData(ABC):
 
     root_url = "http://localhost:8000/bpsi"
 
-    def __init__(self, metric, variable, endpoint, 
+    def __init__(self, metric, variables, endpoint, 
                  language="EN", filters=None, divide_by=None,
                  rel_freq_bars=False, ascending=None):
         
         self.metric = metric
-        self.variable = variable
+        self.variables = variables
         self.language = language
         self.filters = filters
         self.divide_by = divide_by
@@ -25,7 +25,7 @@ class BPSIData(ABC):
         return request_data(self.url, json=json)
     
     def get_request_variables(self):
-        return convert_to_iterable(self.variable)
+        return convert_to_iterable(self.variables)
     
     def get_request_metrics(self):
         return convert_to_iterable(self.metric)
@@ -40,7 +40,6 @@ class BPSIData(ABC):
 
         if self.filters is not None:
             filters_copy = deepcopy(self.filters)
-            print(filters_copy)
             for filter_ in filters_copy:
                 filters_copy[filter_] = convert_to_iterable(filters_copy[filter_])
             json["filters"] = filters_copy
@@ -50,25 +49,25 @@ class BPSIData(ABC):
 
         return self.request_data(json=json)
     
-    def process_data_entry(self, entry):
-        # There must be a better way to do this using Pandas (pivoting?)
-        if self.divide_by:
-            label = entry[self.divide_by]
-            entry[label] = entry[self.metric]
-            del entry[self.metric]
-            del entry[self.divide_by]
-        return entry
+    def customise_df(self, df):
+        return df
     
     def get_dataframe(self, data):
-        new_data = [self.process_data_entry(entry) for entry in deepcopy(data)]
-        print(new_data)
-        # Collapse duplicate rows
-        df = pd.DataFrame.from_records(new_data, index=self.variable).groupby(self.variable).sum()
+        
+        df = pd.DataFrame.from_records(data)
 
-        try:
-            df.rename(index=label_map[self.variable][self.language], inplace=True)
-        except KeyError:
-            pass
+        if self.divide_by:
+            df = df.pivot(index=self.variables, columns=self.divide_by)
+            df.columns = df.columns.droplevel()
+        else:
+            df = df.set_index(self.variables)
+        
+        df = self.customise_df(df)
+        
+        #try:
+        #    df.rename(index=label_map[self.variables][self.language], inplace=True)
+        #except KeyError:
+        #    pass
         
         if self.rel_freq_bars:
             df = df.div(df.sum(axis=1), axis=0) * 100
@@ -92,11 +91,10 @@ class PrescriptionInfo(BPSIData):
     def get_request_metrics(self):
         return self.metric.replace("dids", "ddds")
         
-    def process_data_entry(self, entry):
-        entry = super().process_data_entry(entry)
-        entry[self.metric] = entry[self.get_request_metrics()]
-        del entry[self.get_request_metrics()]
-        return entry
+    def customise_df(self, df):
+        if self.divide_by is None and "dids" in self.metric:
+            df.columns = [self.metric]
+        return df
         
     # TODO: Create out-of-class function that takes DDDs and population metrics
     # and converts into DIDs
@@ -114,12 +112,11 @@ class PrescriptionInfoConsumptionRatio(PrescriptionInfo):
     def get_request_metrics(self):
         return ["sum_dispensed_ddds", "sum_prescribed_ddds"]
     
-    def process_data_entry(self, entry):
-        entry[self.metric] = entry["sum_dispensed_ddds"] / entry["sum_prescribed_ddds"]
-        entry = super().process_data_entry(entry)
-        del entry["sum_dispensed_ddds"]
-        del entry["sum_prescribed_ddds"]
-        return entry
+    def customise_df(self, df):
+        df["sum_dispensed_ddds"] /= df["sum_prescribed_ddds"]
+        df = df.drop(columns=["sum_prescribed_ddds"]) \
+               .rename({"sum_dispensed_ddds": "consumption_ratio"})
+        return df
         
 class UsersInfoByDrugName(BPSIData):
     

@@ -17,9 +17,13 @@ class Migration(migrations.Migration):
                    med_specialty, spec_group, spec_major,
                    gender, age_group,
                    ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
-                   CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs
+                   CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs,
                    ARRAY_AGG(DISTINCT drug_type) AS prescribed_drug_types,
-                   CARDINALITY(ARRAY_AGG(DISTINCT drug_type)) AS count_prescribed_drug_types
+                   CARDINALITY(ARRAY_AGG(DISTINCT drug_type)) AS count_prescribed_drug_types,
+                   SUM(prescribed_qty * ddds_per_box) AS sum_prescribed_ddds,
+                   SUM(dispensed_qty * ddds_per_box) AS sum_dispensed_ddds,
+                   SUM(regular_price) AS sum_regular_price,
+                   SUM(copayment) AS sum_copayment
             FROM bpsi_full_prescription_metrics_data_view
             GROUP BY prescription_id, user_id, year,
                      municipality, district, nuts3, nuts2, nuts1,
@@ -34,7 +38,11 @@ class Migration(migrations.Migration):
                    med_specialty, spec_group, spec_major,
                    gender, age_group,
                    ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
-                   CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs
+                   CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs,
+                   SUM(prescribed_qty * ddds_per_box) AS sum_prescribed_ddds,
+                   SUM(dispensed_qty * ddds_per_box) AS sum_dispensed_ddds,
+                   SUM(regular_price) AS sum_regular_price,
+                   SUM(copayment) AS sum_copayment
             FROM bpsi_full_prescription_metrics_data_view
             GROUP BY prescription_id, user_id, year, drug_type,
                      municipality, district, nuts3, nuts2, nuts1,

@@ -19,6 +19,10 @@ class Migration(migrations.Migration):
                    gender, age_group,
                    prescribed_drugs,
                    count_prescribed_drugs,
+                   SUM(sum_prescribed_ddds) AS sum_prescribed_ddds,
+                   SUM(sum_dispensed_ddds) AS sum_dispensed_ddds,
+                   SUM(sum_regular_price) AS sum_regular_price,
+                   SUM(sum_copayment) AS sum_copayment,
                    COUNT(*) AS count_presc_details
             FROM bpsi_drug_type_polypharmacy_view
             GROUP BY year, drug_type,
@@ -36,6 +40,10 @@ class Migration(migrations.Migration):
                    gender, age_group,
                    prescribed_drug_types, prescribed_drugs,
                    count_prescribed_drug_types,
+                   SUM(sum_prescribed_ddds) AS sum_prescribed_ddds,
+                   SUM(sum_dispensed_ddds) AS sum_dispensed_ddds,
+                   SUM(sum_regular_price) AS sum_regular_price,
+                   SUM(sum_copayment) AS sum_copayment,
                    COUNT(*) AS count_presc_details
             FROM bpsi_drug_polypharmacy_view
             GROUP BY year,
@@ -45,7 +53,7 @@ class Migration(migrations.Migration):
         """),
 
         migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_total_polypharmacy_users_view AS
+            CREATE MATERIALIZED VIEW bpsi_total_polypharmacy_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
                    year,
                    municipality, district, nuts3, nuts2, nuts1,
@@ -53,6 +61,10 @@ class Migration(migrations.Migration):
                    gender, age_group,
                    prescribed_drugs,
                    count_prescribed_drugs,
+                   SUM(sum_prescribed_ddds) AS sum_prescribed_ddds,
+                   SUM(sum_dispensed_ddds) AS sum_dispensed_ddds,
+                   SUM(sum_regular_price) AS sum_regular_price,
+                   SUM(sum_copayment) AS sum_copayment,
                    COUNT(*) AS count_presc_details
             FROM bpsi_drug_polypharmacy_view
             GROUP BY year,

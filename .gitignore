@@ -60,3 +60,4 @@ bpsiapp/bpsi/migrations/*
 !bpsiapp/bpsi/migrations/*.txt
 new_drugs.txt
 sandbox/
+results/

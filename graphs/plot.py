@@ -18,6 +18,8 @@ class Plot(ABC):
         self.metric_str = metric_map[self.language][self.metric]
         self.variable_str = variable_map[self.language][self.variable]
         self.title = self.get_plot_title(self.metric_str, self.variable_str)
+        
+        plt.rcParams['figure.dpi'] = 200
     
     def get_plot_title(self, metric_str, variable_str):
         if self.language == "EN":
@@ -59,7 +61,7 @@ class BarPlot(Plot):
                  language="EN", filters=None, divide_by=None, plot_colours=None, 
                  stacked=False, style=None, x_formatter=None, y_formatter=None, 
                  rel_freq=False, rel_freq_labels=False, total=False, 
-                 bar_format = "{:.3f}", kind="bar"):
+                 bar_format="{:.3f}", kind="bar"):
         
         super().__init__(language, metric, variable, rel_freq=rel_freq,
                  filters=filters, divide_by=divide_by, plot_colours=plot_colours)
@@ -83,6 +85,8 @@ class BarPlot(Plot):
         
     
     def plot_graph(self, df, img_path=None):
+        
+        plt.rcParams["figure.figsize"] = (15, 6)
         
         labels = df.columns.tolist()
         

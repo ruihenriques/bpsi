@@ -45,8 +45,10 @@ class BPSIData(ABC):
             json["filters"] = filters_copy
 
         if self.ascending is not None:
-            json["order_by"] = [(metric, self.ascending) for metric in metrics]
-
+            #json["order_by"] = [(metric, self.ascending) for metric in metrics]
+            json["order_by"] = [("drug_type", self.ascending) for variable in variables]
+            
+        print(json)
         return self.request_data(json=json)
     
     def customise_df(self, df):
@@ -64,10 +66,11 @@ class BPSIData(ABC):
         
         df = self.customise_df(df)
         
-        #try:
-        #    df.rename(index=label_map[self.variables][self.language], inplace=True)
-        #except KeyError:
-        #    pass
+        try:
+            df.rename(index=label_map[self.variables][self.language], inplace=True)
+        except Exception as e:
+            print(e)
+            pass
         
         if self.rel_freq_bars:
             df = df.div(df.sum(axis=1), axis=0) * 100
@@ -75,6 +78,8 @@ class BPSIData(ABC):
         # Impose a row order
         if self.ascending is None:
             df = df.sort_index()
+        else:
+            df.sort_values(by=df.columns[-1], ascending=self.ascending, inplace=True)
 
         return df   
     

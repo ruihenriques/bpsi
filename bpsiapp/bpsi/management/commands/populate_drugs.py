@@ -1,5 +1,5 @@
 import csv
-from bpsi.models import Drug, DrugSubtype, DrugBox
+from bpsi.models import Drug, DrugBox
 from django.db import transaction
 
 path = "/home/funky/tese/data/Dominio/"
@@ -22,16 +22,14 @@ def process_drug_types(drugs, drug_types, file):
     for row in reader:
         drug, type, subtype, note = row
         type, subtype = type.title(), subtype.title()
-        drugs[drug] = [subtype, note] + drugs[drug]
-        if subtype not in drug_types:
-            drug_types[subtype] = DrugSubtype(name=subtype, drug_type=type)
+        drugs[drug] = [type, subtype, note] + drugs[drug]
 
 def insert_data(drug_boxes, drugs, drug_types):
     drug_objects = []
     with transaction.atomic():
-        DrugSubtype.objects.bulk_create(drug_types.values())
         for drug, info in drugs.items():
-            drug_objects.append(Drug(name=drug, atc_code=info[2], drug_subtype_id=info[0], notes=info[1], ddd=info[3]))
+            print(info)
+            drug_objects.append(Drug(name=drug, atc_code=info[3], drug_type=info[0], drug_subtype=info[1], notes=info[2], ddd=info[4]))
         Drug.objects.bulk_create(drug_objects)
         DrugBox.objects.bulk_create(drug_boxes.values())
             

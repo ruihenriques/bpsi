@@ -3,16 +3,10 @@ from django.db import models
 class Drug(models.Model):
     name = models.CharField(max_length=40, primary_key=True)
     atc_code = models.CharField(max_length=7, unique=True)
-    drug_subtype = models.ForeignKey("DrugSubtype", on_delete=models.CASCADE)
+    drug_type = models.CharField(max_length=45)
+    drug_subtype = models.CharField(max_length=25)
     notes = models.TextField(null=True)
-    ddd = models.CharField(max_length=10)
-
-    class Meta:
-        ordering = ("name",)
-
-class DrugSubtype(models.Model):
-    name = models.CharField(max_length=25, primary_key=True)
-    drug_type = models.CharField(max_length=25)
+    ddd = models.CharField(max_length=20)
 
     class Meta:
         ordering = ("name",)

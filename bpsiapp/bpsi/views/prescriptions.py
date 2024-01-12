@@ -33,7 +33,8 @@ def get_prescription_users_by_drug_type(request):
     return get_table_content(request,
                              PrescriptionUsersByDrugTypeView,
                              possible_user_drug_type_variables,
-                             possible_user_metrics)
+                             possible_user_metrics,
+                             aggregate=True)
 
 def get_prescription_users_by_drug_name(request):
     """Returns a list of dictionaries containing the information about the users.
@@ -45,4 +46,5 @@ def get_prescription_users_by_drug_name(request):
                              PrescriptionUsersByDrugNameView,
                              possible_user_drug_name_variables,
                              possible_user_metrics,
-                             additional_possible_filters={"drug_type"})
+                             additional_possible_filters={"drug_type"},
+                             aggregate=True)

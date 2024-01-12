@@ -5,7 +5,7 @@
 @version 1.0
 """
 
-gender_plot_colours = {"M": "#2E88B6", "F": "#EFA7AC", "-1": "orange"}
+gender_plot_colours = {"M": "#2E88B6", "F": "#EFA7AC", "I": "orange"}
 
 variable_map_en = {"gender": "Gender",
                    "age_group": "Age Group",
@@ -14,7 +14,7 @@ variable_map_en = {"gender": "Gender",
                    "nuts3": "NUTS III",
                    "district": "District",
                    "municipality": "Municipality",
-                   "drug_type": "Drug Type",
+                   "drug_type": "Drug Class",
                    "drug_name": "Drug",
                    "year": "Year",
                    "med_specialty": "Medical Specialty",
@@ -73,7 +73,8 @@ metric_map = {"EN": metric_map_en,
 
 drug_class_map_en = {"Antidepressivo": "Antidepressant",
                      "Antipsicótico": "Antipsychotic",
-                     "Ansiolítico": "Anxiolytic"}
+                     "Ansiolítico": "Anxiolytic",
+                     "Benzodiazepina": "Benzodiazepine"}
 
 drug_type_map = {"EN": drug_class_map_en,
                  "PT": {}}
@@ -114,9 +115,10 @@ drug_map_en = {"Amissulprida": "Amisulpride",
                "Trazodona": "Trazodone",
                "Moclobemida": "Moclobemide",
                "Reboxetina": "Reboxetine",
-               "Clorazepato dipotássico": "Dipotassium chlorazepate",
-               "Clorodiazepóxido": "Chlorodiazepoxide",
-               "Clorodiazepóxido + Brometo de clinídio": "Chlordiazepoxide/Clidinium bromide"}
+               "Clorazepato dipotássico": "Chlorazepate dipotassium",
+               "Clorodiazepóxido": "Chlordiazepoxide",
+               "Clorodiazepóxido + Brometo de clidínio": "Chlordiazepoxide/Clidinium bromide",
+               "Zuclopentixol": "Zuclopenthixol"}
 
 drug_map = {"EN": drug_map_en,
             "PT": {}}

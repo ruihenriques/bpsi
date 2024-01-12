@@ -71,7 +71,9 @@ def get_table_content(request, table, possible_variables, possible_metrics, addi
     columns = []
     
     if "variables" in data:
-        if len(data["variables"]) != len(set(data["variables"]) & possible_variables):
+        
+        print(data["variables"], possible_variables)
+        if len(set(data["variables"])) != len(set(data["variables"]) & possible_variables):
             return JsonResponse({"error": "Invalid variables. The appropriate variables are " + str(possible_variables)}, status=400)
 
         if "municipality" in data["variables"] and \

@@ -76,5 +76,69 @@ class Migration(migrations.Migration):
         migrations.RunSQL("""
             CREATE INDEX bpsi_full_prescription_metrics_data_view_prescription_id_idx
             ON bpsi_full_prescription_metrics_data_view USING hash (prescription_id)
+        """),
+        migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_full_dispensation_metrics_data_view AS
+            SELECT dispensation.id,
+                   dispensation.dispensation_id,
+                   dispensation.user_id,
+                   dispensation.year,
+                   dispensation.week,
+                   drug.name AS drug_name,
+                   drug_subtype.name AS drug_subtype,
+                   drug_subtype.drug_type,
+                   dispensation.dispensed_qty,
+                   drug_box.ddds_per_box,
+                   dispensation.regular_price,
+                   dispensation.copayment,
+                   dispensation.med_specialty,
+                   med_specialty_group.name AS spec_group,
+                   med_specialty_group.spec_major,
+                   municipality.name AS municipality,
+                   municipality.district,
+                   municipality.nuts3_id AS nuts3,
+                   nuts3.nuts2_id AS nuts2,
+                   nuts2.nuts1,
+                   dispensation.gender,
+                   dispensation.age_group
+            FROM bpsi_dispensationinfo
+                 AS dispensation
+            JOIN bpsi_drugbox 
+                 AS drug_box
+                 ON dispensation.box_id = drug_box.id
+            JOIN (SELECT name, drug_subtype_id
+                  FROM bpsi_drug
+                  ORDER BY name)
+                  AS drug
+                  ON drug_box.drug_id = drug.name
+            JOIN bpsi_drugsubtype
+                 AS drug_subtype
+                 ON drug.drug_subtype_id = drug_subtype.name
+            JOIN bpsi_location 
+                 AS location
+                 ON dispensation.location_id = location.id
+            JOIN bpsi_municipality
+                 AS municipality
+                 ON location.municipality_id = municipality.id
+            JOIN bpsi_nuts3
+                 AS nuts3
+                 ON municipality.nuts3_id = nuts3.name
+            JOIN bpsi_nuts2
+                 AS nuts2
+                 ON nuts3.nuts2_id = nuts2.name
+            JOIN bpsi_medicalspecialty 
+                 AS med_specialty 
+                 ON dispensation.med_specialty = med_specialty.name
+            JOIN bpsi_medicalspecialtygroup
+                 AS med_specialty_group
+                 ON med_specialty.spec_group_id = med_specialty_group.name
+        """),
+        migrations.RunSQL("""
+             CREATE INDEX bpsi_full_dispensation_metrics_data_view_id_idx
+             ON bpsi_full_dispensation_metrics_data_view USING hash (id)
+        """),
+        migrations.RunSQL("""
+            CREATE INDEX bpsi_full_dispensation_metrics_data_view_dispensation_id_idx
+            ON bpsi_full_dispensation_metrics_data_view USING hash (dispensation_id)
         """)
     ]

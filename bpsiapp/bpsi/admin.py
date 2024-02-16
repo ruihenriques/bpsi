@@ -37,3 +37,5 @@ admin.site.register(TotalPolypharmacyUsersView)
 admin.site.register(AggregatedPrescriptionsByUserView)
 
 admin.site.register(PopulationDemographicsView)
+
+admin.site.register(FullDispensationMetrics)

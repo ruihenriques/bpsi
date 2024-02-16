@@ -207,3 +207,31 @@ class PopulationDemographicsView(models.Model):
     class Meta:
         managed = False
         db_table = "bpsi_population_demographics_view"
+        
+class FullDispensationMetrics(models.Model):
+    
+    dispensation_id = models.CharField(max_length=48) # prescription_id + counter for repeated dispensations
+    user_id = models.CharField(max_length=35)
+    year = models.PositiveSmallIntegerField()
+    week = models.PositiveSmallIntegerField()
+    drug_name = models.CharField(max_length=40)
+    drug_subtype = models.CharField(max_length=25)
+    drug_type = models.CharField(max_length=25)
+    dispensed_qty = models.PositiveSmallIntegerField()
+    ddds_per_box = models.DecimalField(max_digits=6, decimal_places=3)
+    regular_price = models.DecimalField(max_digits=7, decimal_places=2, null=True)
+    copayment = models.DecimalField(max_digits=7, decimal_places=2, null=True)
+    med_specialty = models.CharField(max_length=45)
+    spec_group = models.CharField(max_length=30)
+    spec_major = models.CharField(max_length=30)
+    municipality = models.CharField(max_length=30)
+    district = models.CharField(max_length=20)
+    nuts3 = models.CharField(max_length=30)
+    nuts2 = models.CharField(max_length=30)
+    nuts1 = models.CharField(max_length=30)
+    age_group = models.CharField(max_length=7)
+    gender = models.CharField(max_length=1)
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_full_dispensation_metrics_data_view"

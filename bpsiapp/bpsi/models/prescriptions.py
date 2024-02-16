@@ -20,3 +20,20 @@ class PrescriptionDrugBox(models.Model):
 
     class Meta:
         ordering = ("prescription_id", "box_id")
+
+class DispensationInfo(models.Model):
+    dispensation_id = models.CharField(max_length=48) # prescription_id + counter for repeated dispensations
+    week = models.PositiveSmallIntegerField()
+    year = models.PositiveSmallIntegerField()
+    user_id = models.CharField(max_length=35)
+    age_group = models.CharField(max_length=7)
+    gender = models.CharField(max_length=1)
+    location_id = models.CharField(max_length=35)
+    med_specialty = models.CharField(max_length=45)
+    box_id = models.PositiveSmallIntegerField()
+    dispensed_qty = models.PositiveSmallIntegerField()
+    regular_price = models.DecimalField(max_digits=7, decimal_places=2, null=True)
+    copayment = models.DecimalField(max_digits=7, decimal_places=2, null=True)
+
+    class Meta:
+        ordering = ("prescription_id", "box_id")

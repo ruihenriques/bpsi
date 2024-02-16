@@ -1,4 +1,3 @@
-
 import requests
 
 def convert_to_iterable(value):

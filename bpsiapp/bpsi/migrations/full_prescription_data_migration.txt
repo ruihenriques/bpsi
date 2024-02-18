@@ -17,8 +17,8 @@ class Migration(migrations.Migration):
                    prescription.year,
                    prescription.week,
                    drug.name AS drug_name,
+                   drug.drug_subtype,
                    drug.drug_type,
-                   drug.drug_subtype AS drug_subtype,
                    prescription_drug_box.prescribed_qty,
                    prescription_drug_box.dispensed_qty,
                    drug_box.ddds_per_box,
@@ -81,8 +81,8 @@ class Migration(migrations.Migration):
                    dispensation.year,
                    dispensation.week,
                    drug.name AS drug_name,
-                   drug_subtype.name AS drug_subtype,
-                   drug_subtype.drug_type,
+                   drug.drug_subtype,
+                   drug.drug_type,
                    dispensation.dispensed_qty,
                    drug_box.ddds_per_box,
                    dispensation.regular_price,
@@ -102,14 +102,11 @@ class Migration(migrations.Migration):
             JOIN bpsi_drugbox 
                  AS drug_box
                  ON dispensation.box_id = drug_box.id
-            JOIN (SELECT name, drug_subtype_id
+            JOIN (SELECT name, drug_subtype, drug_type
                   FROM bpsi_drug
                   ORDER BY name)
                   AS drug
                   ON drug_box.drug_id = drug.name
-            JOIN bpsi_drugsubtype
-                 AS drug_subtype
-                 ON drug.drug_subtype_id = drug_subtype.name
             JOIN bpsi_location 
                  AS location
                  ON dispensation.location_id = location.id
@@ -128,6 +125,7 @@ class Migration(migrations.Migration):
             JOIN bpsi_medicalspecialtygroup
                  AS med_specialty_group
                  ON med_specialty.spec_group_id = med_specialty_group.name
+            ORDER BY user_id, year, week, drug_name
         """),
         migrations.RunSQL("""
              CREATE INDEX bpsi_full_dispensation_metrics_data_view_id_idx

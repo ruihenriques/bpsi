@@ -192,7 +192,7 @@ def insert_prescriptions(presc_info_file, presc_drug_boxes_file, disp_info_file)
         print("\tInserting prescribed drug boxes...")
         cursor.copy_from(open(presc_drug_boxes_file, "r", encoding="utf-8"), "bpsi_prescriptiondrugbox", sep="|", null="", columns=("prescription_id", "box_id", "prescribed_qty", "dispensed_qty", "regular_price", "copayment"))
         print("\tInserting dispensations...")
-        cursor.copy_from(open(disp_info_file, "r", encoding="utf-8"), "bpsi_dispensationinfo", sep="|", null="", columns=("prescription_id", "week", "year", "user_id", "age_group", "gender", "location_id", "med_specialty", "box_id", "dispensed_qty", "regular_price", "copayment"))
+        cursor.copy_from(open(disp_info_file, "r", encoding="utf-8"), "bpsi_dispensationinfo", sep="|", null="", columns=("dispensation_id", "week", "year", "user_id", "age_group", "gender", "location_id", "med_specialty", "box_id", "dispensed_qty", "regular_price", "copayment"))
         
 def get_missing_drugs_and_boxes(min_year, max_year):
     

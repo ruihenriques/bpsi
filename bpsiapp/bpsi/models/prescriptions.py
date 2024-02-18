@@ -36,4 +36,4 @@ class DispensationInfo(models.Model):
     copayment = models.DecimalField(max_digits=7, decimal_places=2, null=True)
 
     class Meta:
-        ordering = ("prescription_id", "box_id")
+        ordering = ("dispensation_id", "box_id")

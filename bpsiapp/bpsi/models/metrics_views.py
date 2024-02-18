@@ -185,13 +185,13 @@ class TotalPolypharmacyUsersView(models.Model):
         managed = False
         db_table = "bpsi_total_polypharmacy_users_view"
         
-class AggregatedPrescriptionsByUserView(models.Model):
+class AggregatedDispensationsByUserView(models.Model):
     user_id = models.CharField(max_length=35, primary_key=True)
-    prescriptions = ArrayField(models.CharField())
+    dispensations = ArrayField(models.CharField())
     
     class Meta:
         managed = False
-        db_table = "bpsi_aggregated_prescriptions_by_user_view"
+        db_table = "bpsi_aggregated_dispensations_by_user_view"
     
 class PopulationDemographicsView(models.Model):
     year = models.PositiveSmallIntegerField()

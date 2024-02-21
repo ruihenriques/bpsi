@@ -33,7 +33,7 @@ admin.site.register(SameClassPolypharmacyUsersView)
 admin.site.register(MultiClassPolypharmacyUsersView)
 admin.site.register(TotalPolypharmacyUsersView)
 
-admin.site.register(AggregatedDispensationsByUserView)
+admin.site.register(BasicAggregatedDispensationsByUserView)
 
 admin.site.register(PopulationDemographicsView)
 

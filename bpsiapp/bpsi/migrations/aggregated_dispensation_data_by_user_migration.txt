@@ -10,12 +10,11 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_aggregated_dispensations_by_user_view AS
+            CREATE MATERIALIZED VIEW bpsi_basic_aggregated_dispensations_by_user_view AS
             SELECT user_id,
                    ARRAY_AGG('[' || year || ', ' ||
                              week || ', ' ||
                              '"' || drug_name || '", ' ||
-                             '"' || drug_type || '", ' ||
                              dispensed_qty || ']') AS dispensations
             FROM bpsi_full_dispensation_metrics_data_view
             GROUP BY user_id

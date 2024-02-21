@@ -2,9 +2,10 @@ import numpy as np
 import operator
 from functools import reduce
 from utils import request_data
+from multiprocessing import Pool
 
 root_url = "http://localhost:8000/bpsi"
-limit = 10**5
+limit = 5 * 10**5
 
 def year_and_week_to_week(year, week):
     return (year - 2020) * 53 + week
@@ -12,51 +13,71 @@ def year_and_week_to_week(year, week):
 def week_to_year_and_week(week):
     return 2020 + (week - 1) // 53, (week - 1) % 53 + 1
 
-def get_estimated_periods_of_exposure(quantile=0.75):
+def process_user_dispensations(pair, epe):
+    person = pair["user_id"]
+    disps_info = pair["dispensations"]
     
-    # Drug -> Person -> [diffs[], current week]
-    diffs = {}
+    for disp in disps_info:
+        year, week, drug, quantity = eval(disp)
+        week = year_and_week_to_week(year, week)
+        
+        if drug not in epe:
+            epe[drug] = {}
+            
+        if person not in epe[drug]:
+            epe[drug][person] = [[], week, quantity]
+        elif epe[drug][person][1] == week:
+            epe[drug][person][2] += quantity
+        else:
+            epe[drug][person][0].append((week - epe[drug][person][1]) / epe[drug][person][2])
+            epe[drug][person][1] = week
+            epe[drug][person][2] = quantity
 
+def calculate_estimated_period_of_exposure(args):
+    drug_epe, drug, quantile = args
+    if len(drug_epe) == 1:
+        result = list(drug_epe.values())[0][0][0]
+    else:
+        result = list(reduce(operator.add, [x[0] for x in drug_epe.values()]))
+        if len(result) > 0:
+            result = np.quantile(result, quantile)
+        else:
+            result = 0
+    return drug, quantile, result
+
+def add_estimated_periods_of_exposure(quantile):
+        
+    # Drug -> Person -> [epe[], current week]
+    epe = {}
     count = 0
+    
     while True:
         print(f"Fetching from {count + 1} to {count + limit}")
         disps = request_data(root_url + "/dispensations", json={"offset": count, "limit": limit})
+        
         for pair in disps:
-            person = pair["user_id"]
-            disps_info = pair["dispensations"]
+            process_user_dispensations(pair, epe)
             
-            for disp in disps_info:
-                year, week, drug, _, quantity = eval(disp)
-                week = year_and_week_to_week(year, week)
-                
-                if drug not in diffs:
-                    diffs[drug] = {}
-                    
-                if person not in diffs[drug]:
-                    diffs[drug][person] = [[], week, quantity]
-                elif diffs[drug][person][1] == week:
-                    diffs[drug][person][2] += quantity
-                else:
-                    diffs[drug][person][0].append((week - diffs[drug][person][1]) / diffs[drug][person][2])
-                    diffs[drug][person][1] = week
-                    diffs[drug][person][2] = quantity
-
         if len(disps) < limit:
             break
+        
         count += limit
+        
+    print("Fetched")
+    with Pool() as pool:
+        periods = pool.map(calculate_estimated_period_of_exposure, [(epe[drug], drug, quantile) for drug in epe])
+    
+    request_data(root_url + "/epe/add", json={"periods": periods})
 
-    for drug in diffs:
-        if len(diffs[drug]) == 1:
-            diffs[drug] = list(diffs[drug].values())[0][0][0]
-        else:
-            lst = list(reduce(operator.add, [x[0] for x in diffs[drug].values()]))
-            if len(lst) > 0:
-                diffs[drug] = np.quantile(lst, quantile)
-            else:
-                diffs[drug] = 0
-            
-    # Save this in the database to avoid repeated calculations
-    return diffs
+def get_estimated_periods_of_exposure(quantile):
+    periods = request_data(root_url + "/epe/get", json={"quantile": quantile})
+    result = {}
+    
+    for period in periods:
+        drug = period.pop("drug")
+        result[drug] = period
+    
+    return result
 
 def add_drug_overlap(occurence, week, drug):
     occurence[0] = week
@@ -73,11 +94,12 @@ def add_if_polypharmacy(person, cur_occurence, all_occurences):
     else:
         all_occurences[person].append(cur_occurence)
 
-def get_polypharmacy_info(disps, min_week_overlap=8):
+def get_polypharmacy_info(disps, quantile=0.75, min_week_overlap=8):
     
-    diffs = {} # TODO: Call database for known overlaps
-    if diffs == {}:
-        diffs = get_estimated_periods_of_exposure(disps)
+    epe = get_estimated_periods_of_exposure(quantile)
+    if epe == {}:
+        add_estimated_periods_of_exposure(disps, quantile=quantile)
+        epe = get_estimated_periods_of_exposure(quantile)   
         
     occurences_total = {} # Person -> Occurences
     occurences_same_class = {} # Class -> Person -> Occurences
@@ -91,7 +113,7 @@ def get_polypharmacy_info(disps, min_week_overlap=8):
             disps_info = pair["dispensations"]
             
             for i, i_disp in enumerate(disps_info):
-                i_year, i_week, i_drug, i_class, quantity = eval(i_disp)        
+                i_year, i_week, i_drug, i_class, quantity = eval(i_disp) # TODO: Redo this   
                 i_week = year_and_week_to_week(i_year, i_week)
                 occurence_total = [-1, [i_drug]]
                 occurence_same_class = [-1, [i_drug]]
@@ -101,7 +123,7 @@ def get_polypharmacy_info(disps, min_week_overlap=8):
                     j_week = year_and_week_to_week(j_year, j_week)
                     
                     # Assuming each person has their data contiguously saved and ordered chronologically
-                    if j_week - i_week > diffs[i_drug] * quantity + min_week_overlap:
+                    if j_week - i_week > epe[i_drug]["period"] * quantity + min_week_overlap:
                         break
                     
                     if i_drug != j_drug:

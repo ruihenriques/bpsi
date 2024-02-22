@@ -218,6 +218,7 @@ class PopulationDemographicsView(models.Model):
         
 class FullDispensationMetrics(models.Model):
     
+    prescription_id = models.CharField(max_length=45)
     dispensation_id = models.CharField(max_length=48) # prescription_id + counter for repeated dispensations
     user_id = models.CharField(max_length=35)
     year = models.PositiveSmallIntegerField()

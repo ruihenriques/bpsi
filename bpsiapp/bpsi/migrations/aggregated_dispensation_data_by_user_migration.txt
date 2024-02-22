@@ -18,6 +18,29 @@ class Migration(migrations.Migration):
                              dispensed_qty || ']') AS dispensations
             FROM bpsi_full_dispensation_metrics_data_view
             GROUP BY user_id
-            ORDER BY user_id
-        """)
+        """),
+        migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_full_aggregated_dispensations_by_user_view AS
+            SELECT user_id,
+                   ARRAY_AGG('["' || prescription_id || '", ' ||
+                             '"' || dispensation_id || '", ' ||
+                             year || ', ' ||
+                             week || ', ' ||
+                             '"' || drug_name || '", ' ||
+                             '"' || drug_type || '", ' ||
+                             '"' || drug_subtype || '", ' ||
+                             dispensed_qty || ', ' ||
+                             '"' || med_specialty || '", ' ||
+                             '"' || spec_group || '", ' ||
+                             '"' || spec_major || '", ' ||
+                             '"' || municipality || '", ' ||
+                             '"' || district || '", ' ||
+                             '"' || nuts3 || '", ' ||
+                             '"' || nuts2 || '", ' ||
+                             '"' || nuts1 || '", ' ||
+                             '"' || gender || '", ' ||
+                             '"' || age_group || '"]') AS dispensations
+            FROM bpsi_full_dispensation_metrics_data_view
+            GROUP BY user_id
+        """),
     ]

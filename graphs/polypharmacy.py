@@ -13,26 +13,6 @@ def year_and_week_to_week(year, week):
 def week_to_year_and_week(week):
     return 2020 + (week - 1) // 53, (week - 1) % 53 + 1
 
-def process_user_dispensations(pair, epe):
-    person = pair["user_id"]
-    disps_info = pair["dispensations"]
-    
-    for disp in disps_info:
-        year, week, drug, quantity = eval(disp)
-        week = year_and_week_to_week(year, week)
-        
-        if drug not in epe:
-            epe[drug] = {}
-            
-        if person not in epe[drug]:
-            epe[drug][person] = [[], week, quantity]
-        elif epe[drug][person][1] == week:
-            epe[drug][person][2] += quantity
-        else:
-            epe[drug][person][0].append((week - epe[drug][person][1]) / epe[drug][person][2])
-            epe[drug][person][1] = week
-            epe[drug][person][2] = quantity
-
 def calculate_estimated_period_of_exposure(args):
     drug_epe, drug, quantile = args
     if len(drug_epe) == 1:
@@ -56,7 +36,24 @@ def add_estimated_periods_of_exposure(quantile):
         disps = request_data(root_url + "/dispensations", json={"offset": count, "limit": limit})
         
         for pair in disps:
-            process_user_dispensations(pair, epe)
+            person = pair["user_id"]
+            disps_info = pair["dispensations"]
+            
+            for disp in disps_info:
+                year, week, drug, quantity = eval(disp)
+                week = year_and_week_to_week(year, week)
+                
+                if drug not in epe:
+                    epe[drug] = {}
+                    
+                if person not in epe[drug]:
+                    epe[drug][person] = [[], week, quantity]
+                elif epe[drug][person][1] == week:
+                    epe[drug][person][2] += quantity
+                else:
+                    epe[drug][person][0].append((week - epe[drug][person][1]) / epe[drug][person][2])
+                    epe[drug][person][1] = week
+                    epe[drug][person][2] = quantity
             
         if len(disps) < limit:
             break
@@ -79,9 +76,11 @@ def get_estimated_periods_of_exposure(quantile):
     
     return result
 
-def add_drug_overlap(occurence, week, drug):
+def add_drug_overlap(occurence, week, drug, disp_id, presc_id):
     occurence[0] = week
-    occurence[1].append(drug)
+    occurence[1].add(drug)
+    occurence[2].add(disp_id)
+    occurence[3].add(presc_id)
 
 def add_if_polypharmacy(person, cur_occurence, all_occurences):
     
@@ -103,6 +102,7 @@ def get_polypharmacy_info(disps, quantile=0.75, min_week_overlap=8):
         
     occurences_total = {} # Person -> Occurences
     occurences_same_class = {} # Class -> Person -> Occurences
+    occurences_class_count = {} # Class -> Person -> Occurences (classes only)
     
     count = 0
     while True:
@@ -113,32 +113,61 @@ def get_polypharmacy_info(disps, quantile=0.75, min_week_overlap=8):
             disps_info = pair["dispensations"]
             
             for i, i_disp in enumerate(disps_info):
-                i_year, i_week, i_drug, i_class, quantity = eval(i_disp) # TODO: Redo this   
+                i_presc_id, i_disp_id, i_year, i_week, i_drug, i_class, i_subclass, i_quantity, \
+                    i_med_spec, i_spec_group, i_spec_major, \
+                    i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, \
+                    i_gender, i_age_group = eval(i_disp)
+                    
+                # TODO: Do something with subclasses (though we don't have a value for all of them...)
+                    
                 i_week = year_and_week_to_week(i_year, i_week)
-                occurence_total = [-1, [i_drug]]
-                occurence_same_class = [-1, [i_drug]]
+                
+                # Using the first dispensation's data for the statistic data 
+                occurence_total = [-1, {i_drug}, {i_disp_id}, {i_presc_id},
+                                   i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, 
+                                   i_gender, i_age_group]
+                occurence_same_class = [-1, {i_drug}, {i_disp_id}, {i_presc_id},
+                                        i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, 
+                                        i_gender, i_age_group]
+                occurence_class_count = [-1, {i_class}, {i_disp_id}, {i_presc_id},
+                                         i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, 
+                                         i_gender, i_age_group]
+                
+                i_max_week = i_week + epe[i_drug]["period"] * i_quantity
 
                 for j_disp in disps_info[i+1:]:
-                    j_year, j_week, j_drug, j_class, _ = eval(j_disp)
+                    j_presc_id, j_disp_id, j_year, j_week, j_drug, j_class, j_subclass, j_quantity, \
+                        j_med_spec, j_spec_group, j_spec_major, _, _, _, _, _, _, _ = eval(j_disp)
                     j_week = year_and_week_to_week(j_year, j_week)
                     
                     # Assuming each person has their data contiguously saved and ordered chronologically
-                    if j_week - i_week > epe[i_drug]["period"] * quantity + min_week_overlap:
-                        break
+                    
+                    if i_max_week - j_week < min_week_overlap:
+                        break # The gap will never be enough for polypharmacy
+                    
+                    j_max_week = j_week + epe[j_drug]["period"] * j_quantity
+                    max_week = min(i_max_week, j_max_week)
+                    
+                    if max_week - j_week < min_week_overlap:
+                        continue
                     
                     if i_drug != j_drug:
-                        add_drug_overlap(occurence_total, j_week, j_drug)
+                        add_drug_overlap(occurence_total, j_week, j_drug, j_disp_id, j_presc_id)
                         
                         if i_class == j_class:
-                            add_drug_overlap(occurence_same_class, j_week, j_drug)
+                            add_drug_overlap(occurence_same_class, j_week, j_drug, j_disp_id, j_presc_id)
+                        else:
+                            add_drug_overlap(occurence_class_count, j_week, j_class, j_disp_id, j_presc_id)
             
             add_if_polypharmacy(person, occurence_total, occurences_total)
+            add_if_polypharmacy(person, occurence_class_count, occurences_class_count)
+            if i_class not in occurence_same_class:
+                occurences_same_class[i_class] = {}
             add_if_polypharmacy(person, occurence_same_class, occurences_same_class[i_class])
             
         if len(disps) < limit:
             break
         count += limit
                 
-        
 if __name__ == "__main__":
     print(get_estimated_periods_of_exposure())

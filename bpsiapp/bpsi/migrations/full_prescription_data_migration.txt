@@ -76,6 +76,7 @@ class Migration(migrations.Migration):
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_full_dispensation_metrics_data_view AS
             SELECT dispensation.id,
+                   dispensation.prescription_id,
                    dispensation.dispensation_id,
                    dispensation.user_id,
                    dispensation.year,
@@ -133,6 +134,6 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             CREATE INDEX bpsi_full_dispensation_metrics_data_view_dispensation_id_idx
-            ON bpsi_full_dispensation_metrics_data_view USING hash (dispensation_id)
+            ON bpsi_full_dispensation_metrics_data_view USING hash (prescription_id)
         """)
     ]

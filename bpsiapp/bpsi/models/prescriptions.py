@@ -22,6 +22,7 @@ class PrescriptionDrugBox(models.Model):
         ordering = ("prescription_id", "box_id")
 
 class DispensationInfo(models.Model):
+    prescription_id = models.CharField(max_length=45)
     dispensation_id = models.CharField(max_length=48) # prescription_id + counter for repeated dispensations
     week = models.PositiveSmallIntegerField()
     year = models.PositiveSmallIntegerField()
@@ -36,7 +37,7 @@ class DispensationInfo(models.Model):
     copayment = models.DecimalField(max_digits=7, decimal_places=2, null=True)
 
     class Meta:
-        ordering = ("dispensation_id", "box_id")
+        ordering = ("prescription_id", "dispensation_id")
         
 class DrugEstimatedPeriodOfExposure(models.Model):
     drug = models.CharField(max_length=40, primary_key=True)

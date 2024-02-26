@@ -25,9 +25,9 @@ python manage.py migrate
 python manage.py populate
 
 # Create views
-cd bpsi/migrations
+cd bpsi/migrations/stage1
 for file in *.txt; do
-    cp -- "$file" "${file%.txt}.py"
+    cp -- "$file" "../${file%.txt}.py"
 done
 
 cd ../..

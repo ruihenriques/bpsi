@@ -12,7 +12,6 @@ possible_multi_class_polypharmacy_users_variables = {"year", "gender", "max_coun
 possible_total_polypharmacy_users_variables = {"year", "gender", "max_count_prescribed_drugs"}
 possible_polypharmacy_users_metrics = {"user_count"}
 
-
 def get_same_class_polypharmacy_info(request):
     """Returns a list of dictionaries containing polypharmacy-related information.
     Possible variables: [year, drug_type, district, 

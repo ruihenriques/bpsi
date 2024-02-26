@@ -5,7 +5,6 @@ from .utils import request_has_body
 import json
 
 def get_dispensations(request):
-    dispensations = BasicAggregatedDispensationsByUserView.objects.all().order_by("user_id")
     
     if not request_has_body(request):
         return JsonResponse(list(dispensations), safe=False)
@@ -14,6 +13,8 @@ def get_dispensations(request):
         data = json.loads(request.body)
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
+    
+    dispensations = BasicAggregatedDispensationsByUserView.objects.all().order_by("user_id")
     
     if "offset" in data:
         dispensations = dispensations[data["offset"]:]
@@ -25,8 +26,6 @@ def get_dispensations(request):
 
 def add_estimated_periods_of_exposure(request):
     
-    drugs = {info[0]: info[1:] for info in Drug.objects.all().values_list("name", "drug_type", "drug_subtype")}
-    
     if not request_has_body(request):
         return JsonResponse({"error": "Invalid JSON"}, status=400)
     
@@ -35,9 +34,13 @@ def add_estimated_periods_of_exposure(request):
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
     
-    period_objects = []
-    for info in data["periods"]:
-        period_objects.append(DrugEstimatedPeriodOfExposure(drug=info[0], drug_type=drugs[info[0]][0], drug_subtype=drugs[info[0]][1], quantile=info[1], period=info[2]))
+    if "periods" not in data:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+    
+    drugs = {info[0]: info[1:] for info in Drug.objects.all().values_list("name", "drug_type", "drug_subtype")}
+    
+    period_objects = [DrugEstimatedPeriodOfExposure(drug=info[0], drug_type=drugs[info[0]][0], drug_subtype=drugs[info[0]][1], quantile=info[1], period=info[2])
+                      for info in data["periods"]]
     
     DrugEstimatedPeriodOfExposure.objects.bulk_create(period_objects)
     

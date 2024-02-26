@@ -14,7 +14,9 @@ def week_to_year_and_week(week):
     return 2020 + (week - 1) // 53, (week - 1) % 53 + 1
 
 def calculate_estimated_period_of_exposure(args):
+    
     drug_epe, drug, quantile = args
+    
     if len(drug_epe) == 1:
         result = list(drug_epe.values())[0][0][0]
     else:
@@ -23,20 +25,22 @@ def calculate_estimated_period_of_exposure(args):
             result = np.quantile(result, quantile)
         else:
             result = 0
+            
     return drug, quantile, result
 
 def add_estimated_periods_of_exposure(quantile):
         
-    # Drug -> Person -> [epe[], current week]
+    # Drug -> User -> [epe[], current week]
     epe = {}
     count = 0
     
     while True:
+        
         print(f"Fetching from {count + 1} to {count + limit}")
         disps = request_data(root_url + "/dispensations", json={"offset": count, "limit": limit})
         
         for pair in disps:
-            person = pair["user_id"]
+            user_id = pair["user_id"]
             disps_info = pair["dispensations"]
             
             for disp in disps_info:
@@ -46,14 +50,14 @@ def add_estimated_periods_of_exposure(quantile):
                 if drug not in epe:
                     epe[drug] = {}
                     
-                if person not in epe[drug]:
-                    epe[drug][person] = [[], week, quantity]
-                elif epe[drug][person][1] == week:
-                    epe[drug][person][2] += quantity
+                if user_id not in epe[drug]:
+                    epe[drug][user_id] = [[], week, quantity]
+                elif epe[drug][user_id][1] == week:
+                    epe[drug][user_id][2] += quantity
                 else:
-                    epe[drug][person][0].append((week - epe[drug][person][1]) / epe[drug][person][2])
-                    epe[drug][person][1] = week
-                    epe[drug][person][2] = quantity
+                    epe[drug][user_id][0].append((week - epe[drug][user_id][1]) / epe[drug][user_id][2])
+                    epe[drug][user_id][1] = week
+                    epe[drug][user_id][2] = quantity
             
         if len(disps) < limit:
             break
@@ -76,22 +80,20 @@ def get_estimated_periods_of_exposure(quantile):
     
     return result
 
-def add_drug_overlap(occurence, week, drug, disp_id, presc_id):
+def add_drug_overlap(occurence, week, event):
     occurence[0] = week
-    occurence[1].add(drug)
-    occurence[2].add(disp_id)
-    occurence[3].add(presc_id)
+    occurence[1].append(event)
 
-def add_if_polypharmacy(person, cur_occurence, all_occurences):
+def add_if_polypharmacy(user_id, cur_occurence, all_occurences):
     
     # Check if there was polypharmacy and, in that case, if this occurence is not part of the last one
-    if cur_occurence[0] == -1 or person in all_occurences and all_occurences[person][-1][0] == cur_occurence[0]:
+    if cur_occurence[0] == -1 or user_id in all_occurences and all_occurences[user_id][-1][0] == cur_occurence[0]:
         return
         
-    if person not in all_occurences:
-        all_occurences[person] = [cur_occurence]
+    if user_id not in all_occurences:
+        all_occurences[user_id] = [cur_occurence[1:]]
     else:
-        all_occurences[person].append(cur_occurence)
+        all_occurences[user_id].append(cur_occurence[1:])
 
 def get_polypharmacy_info(disps, quantile=0.75, min_week_overlap=8):
     
@@ -100,47 +102,62 @@ def get_polypharmacy_info(disps, quantile=0.75, min_week_overlap=8):
         add_estimated_periods_of_exposure(disps, quantile=quantile)
         epe = get_estimated_periods_of_exposure(quantile)   
         
-    occurences_total = {} # Person -> Occurences
-    occurences_same_class = {} # Class -> Person -> Occurences
-    occurences_class_count = {} # Class -> Person -> Occurences (classes only)
+    occurences_total = {} # User -> Occurences
+    occurences_same_class = {} # Class -> User -> Occurences
+    occurences_class_count = {} # Class -> User -> Occurences (classes only)
     
     count = 0
+    
     while True:
+        
         print(f"Fetching from {count + 1} to {count + limit}")
         disps = request_data(root_url + "/dispensations", json={"offset": count, "limit": limit})
+        
         for pair in disps:
-            person = pair["user_id"]
+            user_id = pair["user_id"]
             disps_info = pair["dispensations"]
             
             for i, i_disp in enumerate(disps_info):
+                
                 i_presc_id, i_disp_id, i_year, i_week, i_drug, i_class, i_subclass, i_quantity, \
                     i_med_spec, i_spec_group, i_spec_major, \
                     i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, \
                     i_gender, i_age_group = eval(i_disp)
                     
                 # TODO: Do something with subclasses (though we don't have a value for all of them...)
+                # Potential TODO: Maybe add info related to DDD and costs for additional metrics?
                     
                 i_week = year_and_week_to_week(i_year, i_week)
                 
                 # Using the first dispensation's data for the statistic data 
-                occurence_total = [-1, {i_drug}, {i_disp_id}, {i_presc_id},
+                occurence_total = [-1, [(i_drug, i_presc_id, i_disp_id, 
+                                   i_med_spec, i_spec_group, i_spec_major)],
                                    i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, 
-                                   i_gender, i_age_group]
-                occurence_same_class = [-1, {i_drug}, {i_disp_id}, {i_presc_id},
-                                        i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, 
-                                        i_gender, i_age_group]
-                occurence_class_count = [-1, {i_class}, {i_disp_id}, {i_presc_id},
-                                         i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, 
-                                         i_gender, i_age_group]
+                                   user_id, i_age_group, i_gender]
                 
+                occurence_same_class = [-1, [(i_drug, i_presc_id, i_disp_id, 
+                                        i_med_spec, i_spec_group, i_spec_major)],
+                                        i_class,
+                                        i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, 
+                                        user_id, i_age_group, i_gender]
+                
+                occurence_class_count = [-1, [(i_class, i_presc_id, i_disp_id, 
+                                         i_med_spec, i_spec_group, i_spec_major)],
+                                         i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, 
+                                         user_id, i_age_group, i_gender]
+                
+                # Approximation of last week of consumption of the dispensed boxes
+                # TODO: Maybe repeat the process in the EPE calculation and aggregate
+                # dispensations in the same week of the same drug?
                 i_max_week = i_week + epe[i_drug]["period"] * i_quantity
 
                 for j_disp in disps_info[i+1:]:
+                    
                     j_presc_id, j_disp_id, j_year, j_week, j_drug, j_class, j_subclass, j_quantity, \
                         j_med_spec, j_spec_group, j_spec_major, _, _, _, _, _, _, _ = eval(j_disp)
                     j_week = year_and_week_to_week(j_year, j_week)
                     
-                    # Assuming each person has their data contiguously saved and ordered chronologically
+                    # Assuming each user_id has their data contiguously saved and ordered chronologically
                     
                     if i_max_week - j_week < min_week_overlap:
                         break # The gap will never be enough for polypharmacy
@@ -152,22 +169,26 @@ def get_polypharmacy_info(disps, quantile=0.75, min_week_overlap=8):
                         continue
                     
                     if i_drug != j_drug:
-                        add_drug_overlap(occurence_total, j_week, j_drug, j_disp_id, j_presc_id)
+                        add_drug_overlap(occurence_total, j_week, (j_drug, j_presc_id, j_disp_id, j_med_spec, j_spec_group, j_spec_major))
                         
                         if i_class == j_class:
-                            add_drug_overlap(occurence_same_class, j_week, j_drug, j_disp_id, j_presc_id)
+                            add_drug_overlap(occurence_same_class, j_week, (j_drug, j_presc_id, j_disp_id, j_med_spec, j_spec_group, j_spec_major))
                         else:
-                            add_drug_overlap(occurence_class_count, j_week, j_class, j_disp_id, j_presc_id)
+                            add_drug_overlap(occurence_class_count, j_week, (j_class, j_presc_id, j_disp_id, j_med_spec, j_spec_group, j_spec_major))
             
-            add_if_polypharmacy(person, occurence_total, occurences_total)
-            add_if_polypharmacy(person, occurence_class_count, occurences_class_count)
+            add_if_polypharmacy(user_id, occurence_total, occurences_total)
+            add_if_polypharmacy(user_id, occurence_class_count, occurences_class_count)
             if i_class not in occurence_same_class:
                 occurences_same_class[i_class] = {}
-            add_if_polypharmacy(person, occurence_same_class, occurences_same_class[i_class])
+            add_if_polypharmacy(user_id, occurence_same_class, occurences_same_class[i_class])
             
         if len(disps) < limit:
             break
         count += limit
+    
+    request_data(root_url + "/time-polypharmacy/total/add", json={"data": occurences_total})
+    request_data(root_url + "/time-polypharmacy/same-class/add", json={"data": occurences_same_class})
+    request_data(root_url + "/time-polypharmacy/multi-class/add", json={"data": occurences_class_count})
                 
 if __name__ == "__main__":
     print(get_estimated_periods_of_exposure())

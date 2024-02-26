@@ -34,7 +34,7 @@ class PrescriptionMetricsView(models.Model):
     
     class Meta:
         managed = False
-        db_table = "bpsi_prescriptionmetrics_view"
+        db_table = "bpsi_prescription_metrics_view"
 
 class PrescriptionUsersByDrugTypeView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
@@ -244,3 +244,55 @@ class FullDispensationMetrics(models.Model):
     class Meta:
         managed = False
         db_table = "bpsi_full_dispensation_metrics_data_view"
+        
+class TimeTotalPolypharmacyView(models.Model):
+    gender = models.CharField(max_length=1) 
+    age_group = models.CharField(max_length=7)
+    municipality = models.CharField(max_length=30)
+    district = models.CharField(max_length=20)
+    nuts3 = models.CharField(max_length=30)
+    nuts2 = models.CharField(max_length=30)
+    nuts1 = models.CharField(max_length=30)
+    dispensed_drugs = ArrayField(models.CharField(max_length=40))
+    med_specialties = ArrayField(models.CharField(max_length=45))
+    spec_groups = ArrayField(models.CharField(max_length=30))
+    spec_majors = ArrayField(models.CharField(max_length=30))
+    event_count = models.PositiveSmallIntegerField()
+    
+    class Meta:
+        db_table = "bpsi_time_total_polypharmacy_view"
+        
+class TimeSameClassPolypharmacyView(models.Model):
+    gender = models.CharField(max_length=1) 
+    age_group = models.CharField(max_length=7)
+    municipality = models.CharField(max_length=30)
+    district = models.CharField(max_length=20)
+    nuts3 = models.CharField(max_length=30)
+    nuts2 = models.CharField(max_length=30)
+    nuts1 = models.CharField(max_length=30)
+    drug_type = models.CharField(max_length=25)
+    dispensed_drugs = ArrayField(models.CharField(max_length=40))
+    med_specialties = ArrayField(models.CharField(max_length=45))
+    spec_groups = ArrayField(models.CharField(max_length=30))
+    spec_majors = ArrayField(models.CharField(max_length=30))
+    event_count = models.PositiveSmallIntegerField()
+    
+    class Meta:
+        db_table = "bpsi_time_same_class_polypharmacy_view"
+        
+class TimeMultiClassPolypharmacyView(models.Model):
+    gender = models.CharField(max_length=1) 
+    age_group = models.CharField(max_length=7)
+    municipality = models.CharField(max_length=30)
+    district = models.CharField(max_length=20)
+    nuts3 = models.CharField(max_length=30)
+    nuts2 = models.CharField(max_length=30)
+    nuts1 = models.CharField(max_length=30)
+    dispensed_drug_types = ArrayField(models.CharField(max_length=25))
+    med_specialties = ArrayField(models.CharField(max_length=45))
+    spec_groups = ArrayField(models.CharField(max_length=30))
+    spec_majors = ArrayField(models.CharField(max_length=30))
+    event_count = models.PositiveSmallIntegerField()
+    
+    class Meta:
+        db_table = "bpsi_time_multi_class_polypharmacy_view"

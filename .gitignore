@@ -56,8 +56,8 @@ data/
 .env
 # extra stuff
 stuff/
-bpsiapp/bpsi/migrations/*
-!bpsiapp/bpsi/migrations/*.txt
+bpsiapp/bpsi/migrations/*.py
+bpsiapp/bpsi/migrations/__init__.py
 new_drugs.txt
 sandbox/
 results/

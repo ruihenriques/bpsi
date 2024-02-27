@@ -5,3 +5,4 @@ from .prescriptions import *
 from .locations import *
 from .contacts import *
 from .metrics_views import *
+from .time_polypharmacy import *

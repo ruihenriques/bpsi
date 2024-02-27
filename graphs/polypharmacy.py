@@ -37,7 +37,7 @@ def add_estimated_periods_of_exposure(quantile):
     while True:
         
         print(f"Fetching from {count + 1} to {count + limit}")
-        disps = request_data(root_url + "/dispensations", json={"offset": count, "limit": limit})
+        disps = request_data(root_url + "/dispensations/basic", json={"offset": count, "limit": limit})
         
         for pair in disps:
             user_id = pair["user_id"]
@@ -81,10 +81,14 @@ def get_estimated_periods_of_exposure(quantile):
     return result
 
 def add_drug_overlap(occurence, week, event):
+    print("HELLO")
     occurence[0] = week
     occurence[1].append(event)
 
 def add_if_polypharmacy(user_id, cur_occurence, all_occurences):
+    
+    if cur_occurence[0] != -1:
+        print("EEEEE", cur_occurence[0])
     
     # Check if there was polypharmacy and, in that case, if this occurence is not part of the last one
     if cur_occurence[0] == -1 or user_id in all_occurences and all_occurences[user_id][-1][0] == cur_occurence[0]:
@@ -95,11 +99,11 @@ def add_if_polypharmacy(user_id, cur_occurence, all_occurences):
     else:
         all_occurences[user_id].append(cur_occurence[1:])
 
-def get_polypharmacy_info(disps, quantile=0.75, min_week_overlap=8):
+def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
     
     epe = get_estimated_periods_of_exposure(quantile)
     if epe == {}:
-        add_estimated_periods_of_exposure(disps, quantile=quantile)
+        add_estimated_periods_of_exposure(quantile=quantile)
         epe = get_estimated_periods_of_exposure(quantile)   
         
     occurences_total = {} # User -> Occurences
@@ -111,11 +115,14 @@ def get_polypharmacy_info(disps, quantile=0.75, min_week_overlap=8):
     while True:
         
         print(f"Fetching from {count + 1} to {count + limit}")
-        disps = request_data(root_url + "/dispensations", json={"offset": count, "limit": limit})
+        disps = request_data(root_url + "/dispensations/full", json={"offset": count, "limit": limit})
         
         for pair in disps:
             user_id = pair["user_id"]
             disps_info = pair["dispensations"]
+            
+            if len(disps_info) == 1:
+                continue
             
             for i, i_disp in enumerate(disps_info):
                 
@@ -133,18 +140,17 @@ def get_polypharmacy_info(disps, quantile=0.75, min_week_overlap=8):
                 occurence_total = [-1, [(i_drug, i_presc_id, i_disp_id, 
                                    i_med_spec, i_spec_group, i_spec_major)],
                                    i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, 
-                                   user_id, i_age_group, i_gender]
+                                   i_age_group, i_gender]
                 
                 occurence_same_class = [-1, [(i_drug, i_presc_id, i_disp_id, 
                                         i_med_spec, i_spec_group, i_spec_major)],
-                                        i_class,
                                         i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, 
-                                        user_id, i_age_group, i_gender]
+                                        i_age_group, i_gender]
                 
                 occurence_class_count = [-1, [(i_class, i_presc_id, i_disp_id, 
                                          i_med_spec, i_spec_group, i_spec_major)],
                                          i_mun, i_district, i_nuts3, i_nuts2, i_nuts1, 
-                                         user_id, i_age_group, i_gender]
+                                         i_age_group, i_gender]
                 
                 # Approximation of last week of consumption of the dispensed boxes
                 # TODO: Maybe repeat the process in the EPE calculation and aggregate
@@ -169,26 +175,33 @@ def get_polypharmacy_info(disps, quantile=0.75, min_week_overlap=8):
                         continue
                     
                     if i_drug != j_drug:
+                        print("BEFORE OVERLAP", occurence_total)
                         add_drug_overlap(occurence_total, j_week, (j_drug, j_presc_id, j_disp_id, j_med_spec, j_spec_group, j_spec_major))
+                        print("AFTER OVERLAP", occurence_total)
                         
                         if i_class == j_class:
                             add_drug_overlap(occurence_same_class, j_week, (j_drug, j_presc_id, j_disp_id, j_med_spec, j_spec_group, j_spec_major))
                         else:
                             add_drug_overlap(occurence_class_count, j_week, (j_class, j_presc_id, j_disp_id, j_med_spec, j_spec_group, j_spec_major))
             
-            add_if_polypharmacy(user_id, occurence_total, occurences_total)
-            add_if_polypharmacy(user_id, occurence_class_count, occurences_class_count)
-            if i_class not in occurence_same_class:
-                occurences_same_class[i_class] = {}
-            add_if_polypharmacy(user_id, occurence_same_class, occurences_same_class[i_class])
-            
-        if len(disps) < limit:
-            break
-        count += limit
-    
+                add_if_polypharmacy(user_id, occurence_total, occurences_total)
+                add_if_polypharmacy(user_id, occurence_class_count, occurences_class_count)
+                if i_class not in occurences_same_class:
+                    occurences_same_class[i_class] = {}
+                add_if_polypharmacy(user_id, occurence_same_class, occurences_same_class[i_class])
+        
+        break 
+        #if len(disps) < limit:
+            #break
+        #count += limit
+        
+    print("Fetched")
+    print(occurences_total)
+    print(occurences_same_class)
+    print(occurences_class_count)
     request_data(root_url + "/time-polypharmacy/total/add", json={"data": occurences_total})
     request_data(root_url + "/time-polypharmacy/same-class/add", json={"data": occurences_same_class})
     request_data(root_url + "/time-polypharmacy/multi-class/add", json={"data": occurences_class_count})
                 
 if __name__ == "__main__":
-    print(get_estimated_periods_of_exposure())
+    get_polypharmacy_info()

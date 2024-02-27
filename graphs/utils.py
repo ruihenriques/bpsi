@@ -10,7 +10,10 @@ def million_formatter(x, pos):
 
 def request_data(url, json=None):
     r = requests.get(url, json=json)
-    json = r.json()
+    try:
+        json = r.json()
+    except Exception:
+        print(r)
     if r.status_code != 200:
         raise Exception(f"Error {r.status_code}: {json['error']}")
     return json

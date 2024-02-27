@@ -1,10 +1,10 @@
-from bpsi.models import BasicAggregatedDispensationsByUserView, DrugEstimatedPeriodOfExposure, Drug
+from bpsi.models import BasicAggregatedDispensationsByUserView, FullAggregatedDispensationsByUserView, DrugEstimatedPeriodOfExposure, Drug
 from django.http import JsonResponse, HttpResponse
 from django.db.models import Q
 from .utils import request_has_body
 import json
 
-def get_dispensations(request):
+def get_dispensations_basic(request):
     
     if not request_has_body(request):
         return JsonResponse(list(dispensations), safe=False)
@@ -15,6 +15,26 @@ def get_dispensations(request):
         return JsonResponse({"error": "Invalid JSON"}, status=400)
     
     dispensations = BasicAggregatedDispensationsByUserView.objects.all().order_by("user_id")
+    
+    if "offset" in data:
+        dispensations = dispensations[data["offset"]:]
+        
+    if "limit" in data:
+        dispensations = dispensations[:data["limit"]]
+        
+    return JsonResponse(list(dispensations.values()), safe=False)
+
+def get_dispensations_full(request):
+    
+    if not request_has_body(request):
+        return JsonResponse(list(dispensations), safe=False)
+    
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "Invalid JSON"}, status=400)
+    
+    dispensations = FullAggregatedDispensationsByUserView.objects.all().order_by("user_id")
     
     if "offset" in data:
         dispensations = dispensations[data["offset"]:]

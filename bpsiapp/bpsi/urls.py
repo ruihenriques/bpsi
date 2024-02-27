@@ -3,7 +3,8 @@ from .views import prescriptions, polypharmacy, time_polypharmacy, demographics,
 
 urlpatterns = [
     path("prescriptions", prescriptions.get_prescriptions_info),
-    path("dispensations", dispensations.get_dispensations),
+    path("dispensations/basic", dispensations.get_dispensations_basic),
+    path("dispensations/full", dispensations.get_dispensations_full),
     path("epe/add", dispensations.add_estimated_periods_of_exposure),
     path("epe/get", dispensations.get_estimated_periods_of_exposure),
     

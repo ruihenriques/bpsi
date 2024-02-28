@@ -18,8 +18,8 @@ class Migration(migrations.Migration):
                    gender, age_group,
                    ARRAY_AGG(DISTINCT drug_name) AS prescribed_drugs,
                    CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_prescribed_drugs,
-                   ARRAY_AGG(DISTINCT drug_type) AS prescribed_drug_types,
-                   CARDINALITY(ARRAY_AGG(DISTINCT drug_type)) AS count_prescribed_drug_types,
+                   ARRAY_AGG(DISTINCT drug_class) AS prescribed_drug_classes,
+                   CARDINALITY(ARRAY_AGG(DISTINCT drug_class)) AS count_prescribed_drug_classes,
                    SUM(prescribed_qty * ddds_per_box) AS sum_prescribed_ddds,
                    SUM(dispensed_qty * ddds_per_box) AS sum_dispensed_ddds,
                    SUM(regular_price) AS sum_regular_price,
@@ -32,8 +32,8 @@ class Migration(migrations.Migration):
         """),
 
         migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_drug_type_polypharmacy_view AS
-            SELECT prescription_id, user_id, year, drug_type,
+            CREATE MATERIALIZED VIEW bpsi_drug_class_polypharmacy_view AS
+            SELECT prescription_id, user_id, year, drug_class,
                    municipality, district, nuts3, nuts2, nuts1,
                    med_specialty, spec_group, spec_major,
                    gender, age_group,
@@ -44,7 +44,7 @@ class Migration(migrations.Migration):
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment
             FROM bpsi_full_prescription_metrics_data_view
-            GROUP BY prescription_id, user_id, year, drug_type,
+            GROUP BY prescription_id, user_id, year, drug_class,
                      municipality, district, nuts3, nuts2, nuts1,
                      med_specialty, spec_group, spec_major,
                      gender, age_group

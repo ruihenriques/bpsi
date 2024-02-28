@@ -2,24 +2,24 @@ from .utils import get_table_content
 from bpsi.models import SameClassPolypharmacyView, MultiClassPolypharmacyView, TotalPolypharmacyView, \
     SameClassPolypharmacyUsersView, MultiClassPolypharmacyUsersView, TotalPolypharmacyUsersView
 
-possible_same_class_polypharmacy_variables = {"year", "drug_type", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender", "prescribed_drugs", "count_prescribed_drugs"}
-possible_multi_class_polypharmacy_variables = {"year", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender", "prescribed_drug_types", "prescribed_drugs", "count_prescribed_drug_types"}
+possible_same_class_polypharmacy_variables = {"year", "drug_class", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender", "prescribed_drugs", "count_prescribed_drugs"}
+possible_multi_class_polypharmacy_variables = {"year", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender", "prescribed_drug_classes", "prescribed_drugs", "count_prescribed_drug_classes"}
 possible_total_polypharmacy_variables = {"year", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender", "prescribed_drugs", "count_prescribed_drugs"}
 possible_polypharmacy_metrics = {"count_presc_details"}
 
-possible_same_class_polypharmacy_users_variables = {"year", "gender", "drug_type", "max_count_prescribed_drugs"}
-possible_multi_class_polypharmacy_users_variables = {"year", "gender", "max_count_prescribed_drug_types"}
+possible_same_class_polypharmacy_users_variables = {"year", "gender", "drug_class", "max_count_prescribed_drugs"}
+possible_multi_class_polypharmacy_users_variables = {"year", "gender", "max_count_prescribed_drug_classes"}
 possible_total_polypharmacy_users_variables = {"year", "gender", "max_count_prescribed_drugs"}
 possible_polypharmacy_users_metrics = {"user_count"}
 
 def get_same_class_polypharmacy_info(request):
     """Returns a list of dictionaries containing polypharmacy-related information.
-    Possible variables: [year, drug_type, district, 
+    Possible variables: [year, drug_class, district, 
                          municipality (only when combined with district),
                          nuts3, nuts2, nuts1,
                          med_specialty, spec_group, spec_major,
                          age_group, gender, 
-                         prescribed_drug_types, prescribed_drugs, count_prescribed_drug_types]
+                         prescribed_drug_classes, prescribed_drugs, count_prescribed_drug_classes]
     Possible metrics: [count_presc_details]"""
     
     return get_table_content(request,
@@ -35,7 +35,7 @@ def get_multi_class_polypharmacy_info(request):
                          nuts3, nuts2, nuts1,
                          med_specialty, spec_group, spec_major,
                          age_group, gender, 
-                         prescribed_drug_types, prescribed_drugs, count_prescribed_drug_types]
+                         prescribed_drug_classes, prescribed_drugs, count_prescribed_drug_classes]
     Possible metrics: [count_presc_details]"""
     
     return get_table_content(request,
@@ -62,7 +62,7 @@ def get_total_polypharmacy_info(request):
     
 def get_same_class_polypharmacy_users(request):
     """
-    Possible variables: [year, gender, drug_type, max_count_prescribed_drugs]
+    Possible variables: [year, gender, drug_class, max_count_prescribed_drugs]
     Possible metrics: [user_count]"""
                        
     return get_table_content(request,
@@ -72,7 +72,7 @@ def get_same_class_polypharmacy_users(request):
 
 def get_multi_class_polypharmacy_users(request):
     """
-    Possible variables: [year, gender, drug_type, max_count_prescribed_drug_types]
+    Possible variables: [year, gender, drug_class, max_count_prescribed_drug_classes]
     Possible metrics: [user_count]"""
     
     return get_table_content(request,

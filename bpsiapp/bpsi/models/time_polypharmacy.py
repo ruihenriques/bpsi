@@ -23,7 +23,7 @@ class TimeTotalPolypharmacyEvent(models.Model):
 class TimeSameClassPolypharmacyEvent(models.Model):
     event_id = models.PositiveSmallIntegerField()
     drug = models.CharField(max_length=40)
-    drug_type = models.CharField(max_length=45)
+    drug_class = models.CharField(max_length=45)
     prescription_id = models.CharField(max_length=45)
     dispensation_id = models.CharField(max_length=48) # prescription_id + counter for repeated dispensations
     med_specialty = models.CharField(max_length=45)
@@ -43,7 +43,7 @@ class TimeSameClassPolypharmacyEvent(models.Model):
     
 class TimeMultiClassPolypharmacyEvent(models.Model):
     event_id = models.PositiveSmallIntegerField()
-    drug_type = models.CharField(max_length=45)
+    drug_class = models.CharField(max_length=45)
     prescription_id = models.CharField(max_length=45)
     dispensation_id = models.CharField(max_length=48) # prescription_id + counter for repeated dispensations
     med_specialty = models.CharField(max_length=45)

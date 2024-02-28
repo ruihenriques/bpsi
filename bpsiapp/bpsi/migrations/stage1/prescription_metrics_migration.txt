@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_prescription_metrics_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id,
-                   year, drug_name, drug_subtype, drug_type,
+                   year, drug_name, drug_subclass, drug_class,
                    municipality, district, nuts3, nuts2, nuts1,
                    med_specialty, spec_group, spec_major,
                    gender, age_group,
@@ -24,7 +24,7 @@ class Migration(migrations.Migration):
                    SUM(copayment) AS sum_copayment,
                    COUNT(*) AS prescription_count
             FROM bpsi_full_prescription_metrics_data_view
-            GROUP BY year, drug_name, drug_subtype, drug_type,
+            GROUP BY year, drug_name, drug_subclass, drug_class,
                      municipality, district, nuts3, nuts2, nuts1,
                      med_specialty, spec_group, spec_major,
                      gender, age_group

@@ -4,13 +4,13 @@ from django.contrib.postgres.fields import ArrayField
 class PrescriptionMetricsView(models.Model):
     """This view generates an overview of the prescribed and dispensed drugs
     in the database, which can be used to collect metrics regarding drug
-    prescription and dispensation by year, drug type, district, age group, gender, etc."""
+    prescription and dispensation by year, drug class, district, age group, gender, etc."""
     
     id = models.CharField(max_length=35, primary_key=True)
     year = models.SmallIntegerField()
     drug_name = models.CharField(max_length=40)
-    drug_subtype = models.CharField(max_length=25)
-    drug_type = models.CharField(max_length=25)
+    drug_subclass = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     nuts3 = models.CharField(max_length=30)
@@ -36,10 +36,10 @@ class PrescriptionMetricsView(models.Model):
         managed = False
         db_table = "bpsi_prescription_metrics_view"
 
-class PrescriptionUsersByDrugTypeView(models.Model):
+class PrescriptionUsersByDrugClassView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
-    drug_type = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
     gender = models.CharField(max_length=1)
     user_count = models.PositiveIntegerField()
     
@@ -48,12 +48,12 @@ class PrescriptionUsersByDrugTypeView(models.Model):
     
     class Meta:
         managed = False
-        db_table = "bpsi_users_drugtype_view"
+        db_table = "bpsi_users_drugclass_view"
              
 class PrescriptionUsersByDrugNameView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
-    drug_type = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
     drug_name = models.CharField(max_length=40)
     gender = models.CharField(max_length=1)
     user_count = models.PositiveIntegerField()
@@ -69,7 +69,7 @@ class SameClassPolypharmacyView(models.Model):
     
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
-    drug_type = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     nuts3 = models.CharField(max_length=30)
@@ -105,7 +105,7 @@ class MultiClassPolypharmacyView(models.Model):
     spec_major = models.CharField(max_length=30)
     gender = models.CharField(max_length=1)
     age_group = models.CharField(max_length=7)
-    prescribed_drug_types = ArrayField(models.CharField(max_length=25))
+    prescribed_drug_classes = ArrayField(models.CharField(max_length=25))
     prescribed_drugs = ArrayField(models.CharField(max_length=35))
     count_prescribed_drugs = models.PositiveIntegerField()
     count_presc_details = models.PositiveIntegerField()
@@ -145,7 +145,7 @@ class TotalPolypharmacyView(models.Model):
 class SameClassPolypharmacyUsersView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
-    drug_type = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
     gender = models.CharField(max_length=1)
     max_count_prescribed_drugs = models.PositiveSmallIntegerField()
     user_count = models.PositiveIntegerField()
@@ -161,7 +161,7 @@ class MultiClassPolypharmacyUsersView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
     gender = models.CharField(max_length=1)
-    max_count_prescribed_drug_types = models.PositiveSmallIntegerField()
+    max_count_prescribed_drug_classes = models.PositiveSmallIntegerField()
     user_count = models.PositiveIntegerField()
     
     def save(self, *args, **kwargs):
@@ -175,7 +175,7 @@ class TotalPolypharmacyUsersView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
     gender = models.CharField(max_length=1)
-    max_count_prescribed_drug_types = models.PositiveSmallIntegerField()
+    max_count_prescribed_drug_classes = models.PositiveSmallIntegerField()
     user_count = models.PositiveIntegerField()
     
     def save(self, *args, **kwargs):
@@ -224,8 +224,8 @@ class FullDispensationMetrics(models.Model):
     year = models.PositiveSmallIntegerField()
     week = models.PositiveSmallIntegerField()
     drug_name = models.CharField(max_length=40)
-    drug_subtype = models.CharField(max_length=25)
-    drug_type = models.CharField(max_length=25)
+    drug_subclass = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
     dispensed_qty = models.PositiveSmallIntegerField()
     ddds_per_box = models.DecimalField(max_digits=6, decimal_places=3)
     regular_price = models.DecimalField(max_digits=7, decimal_places=2, null=True)
@@ -270,7 +270,7 @@ class TimeSameClassPolypharmacyView(models.Model):
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
-    drug_type = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
     dispensed_drugs = ArrayField(models.CharField(max_length=40))
     med_specialties = ArrayField(models.CharField(max_length=45))
     spec_groups = ArrayField(models.CharField(max_length=30))
@@ -288,7 +288,7 @@ class TimeMultiClassPolypharmacyView(models.Model):
     nuts3 = models.CharField(max_length=30)
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
-    dispensed_drug_types = ArrayField(models.CharField(max_length=25))
+    dispensed_drug_classes = ArrayField(models.CharField(max_length=25))
     med_specialties = ArrayField(models.CharField(max_length=45))
     spec_groups = ArrayField(models.CharField(max_length=30))
     spec_majors = ArrayField(models.CharField(max_length=30))

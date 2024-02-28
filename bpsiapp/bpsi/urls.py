@@ -16,7 +16,7 @@ urlpatterns = [
     path("time-polypharmacy/multi-class/add", time_polypharmacy.add_time_multi_class_polypharmacy_events),
     path("time-polypharmacy/total/add", time_polypharmacy.add_time_total_polypharmacy_events),
     
-    path("users/prescriptions/by-drug-type", prescriptions.get_prescription_users_by_drug_type),
+    path("users/prescriptions/by-drug-class", prescriptions.get_prescription_users_by_drug_class),
     path("users/prescriptions/by-drug-name", prescriptions.get_prescription_users_by_drug_name),
     
     path("users/polypharmacy/same-class", polypharmacy.get_same_class_polypharmacy_users),

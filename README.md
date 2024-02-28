@@ -52,9 +52,9 @@ python manage.py runserver
     python prescriptions.py
     ```
     - Available metrics
-        - By year, age group, gender and drug name/type **only**
+        - By year, age group, gender and drug name/class **only**
             - Number of patients
-        - By year, drug name, drug type, district, municipality (only when combined with district), NUTS III, NUTS II, NUTS I, age group and gender
+        - By year, drug name, drug class, district, municipality (only when combined with district), NUTS III, NUTS II, NUTS I, age group and gender
             - Prescribed/Dispensed boxes
             - Prescribed/Dispensed DDDs
             - MSRP/Government copayment

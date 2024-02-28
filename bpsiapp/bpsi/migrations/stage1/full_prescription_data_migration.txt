@@ -17,8 +17,8 @@ class Migration(migrations.Migration):
                    prescription.year,
                    prescription.week,
                    drug.name AS drug_name,
-                   drug.drug_subtype,
-                   drug.drug_type,
+                   drug.drug_subclass,
+                   drug.drug_class,
                    prescription_drug_box.prescribed_qty,
                    prescription_drug_box.dispensed_qty,
                    drug_box.ddds_per_box,
@@ -42,7 +42,7 @@ class Migration(migrations.Migration):
             JOIN bpsi_drugbox 
                  AS drug_box
                  ON prescription_drug_box.box_id = drug_box.id
-            JOIN (SELECT name, drug_subtype, drug_type
+            JOIN (SELECT name, drug_subclass, drug_class
                   FROM bpsi_drug)
                   AS drug
                   ON drug_box.drug_id = drug.name
@@ -82,8 +82,8 @@ class Migration(migrations.Migration):
                    dispensation.year,
                    dispensation.week,
                    drug.name AS drug_name,
-                   drug.drug_subtype,
-                   drug.drug_type,
+                   drug.drug_subclass,
+                   drug.drug_class,
                    dispensation.dispensed_qty,
                    drug_box.ddds_per_box,
                    dispensation.regular_price,
@@ -103,7 +103,7 @@ class Migration(migrations.Migration):
             JOIN bpsi_drugbox 
                  AS drug_box
                  ON dispensation.box_id = drug_box.id
-            JOIN (SELECT name, drug_subtype, drug_type
+            JOIN (SELECT name, drug_subclass, drug_class
                   FROM bpsi_drug
                   ORDER BY name)
                   AS drug

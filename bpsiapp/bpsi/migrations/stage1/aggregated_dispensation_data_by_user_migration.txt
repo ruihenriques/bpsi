@@ -27,8 +27,8 @@ class Migration(migrations.Migration):
                              year || ', ' ||
                              week || ', ' ||
                              '"' || drug_name || '", ' ||
-                             '"' || drug_type || '", ' ||
-                             '"' || drug_subtype || '", ' ||
+                             '"' || drug_class || '", ' ||
+                             '"' || drug_subclass || '", ' ||
                              dispensed_qty || ', ' ||
                              '"' || med_specialty || '", ' ||
                              '"' || spec_group || '", ' ||

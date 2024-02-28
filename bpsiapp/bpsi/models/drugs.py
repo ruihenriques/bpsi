@@ -3,8 +3,8 @@ from django.db import models
 class Drug(models.Model):
     name = models.CharField(max_length=40, primary_key=True)
     atc_code = models.CharField(max_length=7, unique=True)
-    drug_type = models.CharField(max_length=45)
-    drug_subtype = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=45)
+    drug_subclass = models.CharField(max_length=25)
     notes = models.TextField(null=True)
     ddd = models.CharField(max_length=20)
 

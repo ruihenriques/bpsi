@@ -14,7 +14,7 @@ variable_map_en = {"gender": "Gender",
                    "nuts3": "NUTS III",
                    "district": "District",
                    "municipality": "Municipality",
-                   "drug_type": "Drug Class",
+                   "drug_class": "Drug Class",
                    "drug_name": "Drug",
                    "year": "Year",
                    "med_specialty": "Medical Specialty",
@@ -30,7 +30,7 @@ variable_map_pt = {"gender": "Género",
                    "nuts3": "NUTS III",
                    "district": "Distrito",
                    "municipality": "Município",
-                   "drug_type": "Tipo de Medicamento",
+                   "drug_class": "Tipo de Medicamento",
                    "drug_name": "Medicamento",
                    "year": "Ano",
                    "med_specialty": "Especialidade Médica",
@@ -76,7 +76,7 @@ drug_class_map_en = {"Antidepressivo": "Antidepressant",
                      "Ansiolítico": "Anxiolytic",
                      "Benzodiazepina": "Benzodiazepine"}
 
-drug_type_map = {"EN": drug_class_map_en,
+drug_class_map = {"EN": drug_class_map_en,
                  "PT": {}}
 
 drug_map_en = {"Amissulprida": "Amisulpride",
@@ -211,7 +211,7 @@ label_map = {"med_specialty": spec_map,
              "med_specialty_group": spec_group_map,
              "med_specialty_major": spec_major_map,
              "drug_name": drug_map,
-             "drug_type": drug_type_map}
+             "drug_class": drug_class_map}
 
 language_map = {"PT": "Português", "EN": "English"}
 

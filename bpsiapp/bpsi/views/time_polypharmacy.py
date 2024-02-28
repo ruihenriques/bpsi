@@ -60,7 +60,7 @@ def add_time_same_class_polypharmacy_events(request):
                     (drug, presc_id, disp_id, med_spec, spec_group, spec_major) = disp
                     events.append(TimeSameClassPolypharmacyEvent(event_id=event_id, drug=drug, prescription_id=presc_id,
                                                                 dispensation_id=disp_id, med_specialty=med_spec,
-                                                                spec_group=spec_group, spec_major=spec_major, drug_type=drug_class,
+                                                                spec_group=spec_group, spec_major=spec_major, drug_class=drug_class,
                                                                 municipality=municipality, district=district,
                                                                 nuts3=nuts3, nuts2=nuts2, nuts1=nuts1,
                                                                 user_id=user_id, age_group=age_group, gender=gender))
@@ -91,7 +91,7 @@ def add_time_multi_class_polypharmacy_events(request):
             disps, municipality, district, nuts3, nuts2, nuts1, age_group, gender = event
             for disp in disps:
                 (drug_class, presc_id, disp_id, med_spec, spec_group, spec_major) = disp
-                events.append(TimeMultiClassPolypharmacyEvent(event_id=event_id, drug_type=drug_class, prescription_id=presc_id,
+                events.append(TimeMultiClassPolypharmacyEvent(event_id=event_id, drug_class=drug_class, prescription_id=presc_id,
                                                               dispensation_id=disp_id, med_specialty=med_spec,
                                                               spec_group=spec_group, spec_major=spec_major,
                                                               municipality=municipality, district=district,

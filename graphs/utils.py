@@ -1,7 +1,7 @@
 import requests
 
 def convert_to_iterable(value):
-    if type(value) in [list, tuple]:
+    if class(value) in [list, tuple]:
         return value
     return [value]
 

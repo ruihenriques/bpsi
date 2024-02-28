@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_same_class_polypharmacy_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year) AS id, 
-                   year, drug_type,
+                   year, drug_class,
                    municipality, district, nuts3, nuts2, nuts1,
                    med_specialty, spec_group, spec_major,
                    gender, age_group,
@@ -24,8 +24,8 @@ class Migration(migrations.Migration):
                    SUM(sum_regular_price) AS sum_regular_price,
                    SUM(sum_copayment) AS sum_copayment,
                    COUNT(*) AS count_presc_details
-            FROM bpsi_drug_type_polypharmacy_view
-            GROUP BY year, drug_type,
+            FROM bpsi_drug_class_polypharmacy_view
+            GROUP BY year, drug_class,
                      municipality, district, nuts3, nuts2, nuts1,
                      med_specialty, spec_group, spec_major,
                      gender, age_group, prescribed_drugs, count_prescribed_drugs
@@ -38,8 +38,8 @@ class Migration(migrations.Migration):
                    municipality, district, nuts3, nuts2, nuts1,
                    med_specialty, spec_group, spec_major,
                    gender, age_group,
-                   prescribed_drug_types, prescribed_drugs,
-                   count_prescribed_drug_types,
+                   prescribed_drug_classes, prescribed_drugs,
+                   count_prescribed_drug_classes,
                    SUM(sum_prescribed_ddds) AS sum_prescribed_ddds,
                    SUM(sum_dispensed_ddds) AS sum_dispensed_ddds,
                    SUM(sum_regular_price) AS sum_regular_price,
@@ -49,7 +49,7 @@ class Migration(migrations.Migration):
             GROUP BY year,
                      municipality, district, nuts3, nuts2, nuts1,
                      med_specialty, spec_group, spec_major,
-                     gender, age_group, prescribed_drugs, prescribed_drug_types, count_prescribed_drug_types
+                     gender, age_group, prescribed_drugs, prescribed_drug_classes, count_prescribed_drug_classes
         """),
 
         migrations.RunSQL("""

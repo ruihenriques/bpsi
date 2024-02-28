@@ -12,39 +12,39 @@ class Migration(migrations.Migration):
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_same_class_polypharmacy_users_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year, gender_alt) AS id,
-                   year, drug_type, gender_alt AS gender, max_count_prescribed_drugs,
+                   year, drug_class, gender_alt AS gender, max_count_prescribed_drugs,
                    COUNT(*) AS user_count
-            FROM (SELECT user_id, year, drug_type, MAX(count_prescribed_drugs) as max_count_prescribed_drugs,
+            FROM (SELECT user_id, year, drug_class, MAX(count_prescribed_drugs) as max_count_prescribed_drugs,
                          gender AS gender_alt
-                  FROM bpsi_drug_type_polypharmacy_view
-                  GROUP BY user_id, year, drug_type, gender
+                  FROM bpsi_drug_class_polypharmacy_view
+                  GROUP BY user_id, year, drug_class, gender
                   HAVING COUNT(DISTINCT gender) = 1
                   UNION ALL
-                  SELECT user_id, year, drug_type, MAX(count_prescribed_drugs) as max_count_prescribed_drugs,
+                  SELECT user_id, year, drug_class, MAX(count_prescribed_drugs) as max_count_prescribed_drugs,
                          'I' AS gender_alt
-                  FROM bpsi_drug_type_polypharmacy_view
-                  GROUP BY user_id, year, drug_type
+                  FROM bpsi_drug_class_polypharmacy_view
+                  GROUP BY user_id, year, drug_class
                   HAVING COUNT(DISTINCT gender) > 1) AS alt
-            GROUP BY year, drug_type, gender, max_count_prescribed_drugs;
+            GROUP BY year, drug_class, gender, max_count_prescribed_drugs;
         """),
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_multi_class_polypharmacy_users_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year, gender_alt) AS id,
-                   year, gender_alt AS gender, max_count_prescribed_drug_types,
+                   year, gender_alt AS gender, max_count_prescribed_drug_classes,
                    COUNT(*) AS user_count
-            FROM (SELECT user_id, year, MAX(count_prescribed_drug_types) as max_count_prescribed_drug_types,
+            FROM (SELECT user_id, year, MAX(count_prescribed_drug_classes) as max_count_prescribed_drug_classes,
                          gender AS gender_alt
                   FROM bpsi_drug_polypharmacy_view
                   GROUP BY user_id, year, gender
                   HAVING COUNT(DISTINCT gender) = 1
                   UNION ALL
-                  SELECT user_id, year, MAX(count_prescribed_drug_types) as max_count_prescribed_drug_types,
+                  SELECT user_id, year, MAX(count_prescribed_drug_classes) as max_count_prescribed_drug_classes,
                          'I' AS gender_alt
                   FROM bpsi_drug_polypharmacy_view
                   GROUP BY user_id, year
                   HAVING COUNT(DISTINCT gender) > 1) AS alt
-            GROUP BY year, gender, max_count_prescribed_drug_types;
+            GROUP BY year, gender, max_count_prescribed_drug_classes;
         """),
 
         migrations.RunSQL("""

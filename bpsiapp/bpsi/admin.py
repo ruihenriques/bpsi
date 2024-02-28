@@ -22,7 +22,7 @@ admin.site.register(EmergencyContact)
 admin.site.register(HospitalisationContact)
 
 admin.site.register(PrescriptionMetricsView)
-admin.site.register(PrescriptionUsersByDrugTypeView)
+admin.site.register(PrescriptionUsersByDrugClassView)
 admin.site.register(PrescriptionUsersByDrugNameView)
 
 admin.site.register(SameClassPolypharmacyView)

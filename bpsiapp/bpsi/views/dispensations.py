@@ -57,9 +57,9 @@ def add_estimated_periods_of_exposure(request):
     if "periods" not in data:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
     
-    drugs = {info[0]: info[1:] for info in Drug.objects.all().values_list("name", "drug_type", "drug_subtype")}
+    drugs = {info[0]: info[1:] for info in Drug.objects.all().values_list("name", "drug_class", "drug_subclass")}
     
-    period_objects = [DrugEstimatedPeriodOfExposure(drug=info[0], drug_type=drugs[info[0]][0], drug_subtype=drugs[info[0]][1], quantile=info[1], period=info[2])
+    period_objects = [DrugEstimatedPeriodOfExposure(drug=info[0], drug_class=drugs[info[0]][0], drug_subclass=drugs[info[0]][1], quantile=info[1], period=info[2])
                       for info in data["periods"]]
     
     DrugEstimatedPeriodOfExposure.objects.bulk_create(period_objects)
@@ -79,6 +79,6 @@ def get_estimated_periods_of_exposure(request):
     if "quantile" not in data:
         return JsonResponse({"error": "Quantile missing from data"}, status=400)
         
-    epe = DrugEstimatedPeriodOfExposure.objects.all().filter(Q(quantile=data["quantile"])).values("drug", "drug_type", "drug_subtype", "period")
+    epe = DrugEstimatedPeriodOfExposure.objects.all().filter(Q(quantile=data["quantile"])).values("drug", "drug_class", "drug_subclass", "period")
     
     return JsonResponse(list(epe), safe=False)

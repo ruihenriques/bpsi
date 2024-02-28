@@ -46,7 +46,7 @@ class BPSIData(ABC):
 
         if self.ascending is not None:
             #json["order_by"] = [(metric, self.ascending) for metric in metrics]
-            json["order_by"] = [("drug_type", self.ascending) for variable in variables]
+            json["order_by"] = [("drug_class", self.ascending) for variable in variables]
             
         print(json)
         return self.request_data(json=json)
@@ -133,13 +133,13 @@ class UsersInfoByDrugName(BPSIData):
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
         
-class UsersInfoByDrugType(BPSIData):
+class UsersInfoByDrugClass(BPSIData):
     
     def __init__(self, variable,
                  language="EN", filters=None, divide_by=None, 
                  rel_freq_bars=False, ascending=None):
         
-        super().__init__("user_count", variable, "/users/prescriptions/by-drug-type",
+        super().__init__("user_count", variable, "/users/prescriptions/by-drug-class",
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
      

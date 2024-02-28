@@ -11,7 +11,7 @@ def build_query(columns, tables, group_by=None, order_by=None):
         columns: Iterable of columns to return
         tables: Iterable of tuples with tables to lookup.
             The first entry must contain only the table name.
-            Each of the remaining tuples must contain the join type,
+            Each of the remaining tuples must contain the join class,
             the table name, and optionally the join condition.
         group_by: Iterable of columns to group by. Defaults to None.
         order_by: Iterable of columns that set table ordering. Defaults to None.
@@ -21,7 +21,7 @@ def build_query(columns, tables, group_by=None, order_by=None):
     assert len(tables) > 0 and len(tables[0]) == 1
     query += "FROM " + tables[0] + "\n"
     for table in tables:
-        query += " ".join(table[:1]) # Add join type and table name
+        query += " ".join(table[:1]) # Add join class and table name
         if len(table) == 3:
             query += " ON " + table[2] # Add join condition
         query += "\n"
@@ -64,7 +64,7 @@ def get_table_content(request, table, possible_variables, possible_metrics, addi
             filter_name = filter
             if not filter.endswith("__in"):
                 filter_name += "__in"
-            if type(data["filters"][filter]) not in [list, tuple]:
+            if class(data["filters"][filter]) not in [list, tuple]:
                 data["filters"][filter] = [data["filters"][filter]]
             objects = objects.filter(**{filter_name: data["filters"][filter]})
             

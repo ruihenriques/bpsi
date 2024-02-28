@@ -16,19 +16,19 @@ def process_drug_boxes(drug_boxes, drugs, file):
         if drug not in drugs:
             drugs[drug] = [atc_code, ddd]
 
-def process_drug_types(drugs, file):
+def process_drug_classes(drugs, file):
     reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter=",")
     next(reader)
     for row in reader:
-        drug, type, subtype, note = row
-        type, subtype = type.title(), subtype.title()
-        drugs[drug] = [type, subtype, note] + drugs[drug]
+        drug, class, subclass, note = row
+        class, subclass = class.title(), subclass.title()
+        drugs[drug] = [class, subclass, note] + drugs[drug]
 
 def insert_data(drug_boxes, drugs):
     drug_objects = []
     with transaction.atomic():
         for drug, info in drugs.items():
-            drug_objects.append(Drug(name=drug, atc_code=info[3], drug_type=info[0], drug_subtype=info[1], notes=info[2], ddd=info[4]))
+            drug_objects.append(Drug(name=drug, atc_code=info[3], drug_class=info[0], drug_subclass=info[1], notes=info[2], ddd=info[4]))
         Drug.objects.bulk_create(drug_objects)
         DrugBox.objects.bulk_create(drug_boxes.values())
             
@@ -36,5 +36,5 @@ def populate_drugs():
     print("Processing drugs...")
     drug_boxes, drugs = {}, {}
     process_drug_boxes(drug_boxes, drugs, path + "ddds.txt")
-    process_drug_types(drugs, path + "drug_class.txt")
+    process_drug_classes(drugs, path + "drug_class.txt")
     insert_data(drug_boxes, drugs)

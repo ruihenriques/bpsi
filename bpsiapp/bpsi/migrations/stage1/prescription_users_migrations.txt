@@ -11,36 +11,36 @@ class Migration(migrations.Migration):
     operations = [
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_users_drugname_view AS
-            SELECT ROW_NUMBER() OVER (ORDER BY year, drug_name, drug_subtype, drug_type, gender_alt) AS id,
-                   year, drug_name, drug_subtype, drug_type, gender_alt AS gender,
+            SELECT ROW_NUMBER() OVER (ORDER BY year, drug_name, drug_subclass, drug_class, gender_alt) AS id,
+                   year, drug_name, drug_subclass, drug_class, gender_alt AS gender,
                    COUNT(*) AS user_count
-            FROM (SELECT year, user_id, drug_name, drug_subtype, drug_type,
+            FROM (SELECT year, user_id, drug_name, drug_subclass, drug_class,
                          gender AS gender_alt
                   FROM bpsi_full_prescription_metrics_data_view
-                  GROUP BY year, user_id, drug_name, drug_subtype, drug_type, gender
+                  GROUP BY year, user_id, drug_name, drug_subclass, drug_class, gender
                   HAVING COUNT(DISTINCT gender) = 1
                   UNION ALL
-                  SELECT year, user_id, drug_name, drug_subtype, drug_type,
+                  SELECT year, user_id, drug_name, drug_subclass, drug_class,
                          'I' AS gender_alt
                   FROM bpsi_full_prescription_metrics_data_view
-                  GROUP BY year, user_id, drug_name, drug_subtype, drug_type
+                  GROUP BY year, user_id, drug_name, drug_subclass, drug_class
                   HAVING COUNT(DISTINCT gender) > 1) AS alt
-            GROUP BY year, drug_name, drug_subtype, drug_type, gender;
+            GROUP BY year, drug_name, drug_subclass, drug_class, gender;
         """),
         migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_users_drugtype_view AS
-            SELECT ROW_NUMBER() OVER (ORDER BY year, drug_type, gender_alt) AS id,
-                   year, drug_type, gender_alt AS gender,
+            CREATE MATERIALIZED VIEW bpsi_users_drugclass_view AS
+            SELECT ROW_NUMBER() OVER (ORDER BY year, drug_class, gender_alt) AS id,
+                   year, drug_class, gender_alt AS gender,
                    COUNT(*) AS user_count
-            FROM (SELECT year, user_id, drug_type, gender AS gender_alt
+            FROM (SELECT year, user_id, drug_class, gender AS gender_alt
                   FROM bpsi_full_prescription_metrics_data_view
-                  GROUP BY year, user_id, drug_type, gender
+                  GROUP BY year, user_id, drug_class, gender
                   HAVING COUNT(DISTINCT gender) = 1
                   UNION ALL
-                  SELECT year, user_id, drug_type, 'I' AS gender_alt
+                  SELECT year, user_id, drug_class, 'I' AS gender_alt
                   FROM bpsi_full_prescription_metrics_data_view
-                  GROUP BY year, user_id, drug_type
+                  GROUP BY year, user_id, drug_class
                   HAVING COUNT(DISTINCT gender) > 1) AS alt
-            GROUP BY year, drug_type, gender;
+            GROUP BY year, drug_class, gender;
         """)
     ]

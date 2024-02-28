@@ -38,7 +38,7 @@ def choose_metric(language):
     
 def choose_variable(language, metric, variable_map_copy):
     if metric == "user_count":
-        keep_variables(variable_map_copy, ["year", "drug_name", "drug_type", "gender"])
+        keep_variables(variable_map_copy, ["year", "drug_name", "drug_class", "gender"])
     elif metric != "count_presc_details":
         variable_map_copy.pop("presc_details")
     return choose_option(message_map[language]["variable"], {k: v for k, v in variable_map_copy.items() if k != None}, language)

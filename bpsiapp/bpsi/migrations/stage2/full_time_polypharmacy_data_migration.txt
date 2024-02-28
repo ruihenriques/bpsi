@@ -15,6 +15,7 @@ class Migration(migrations.Migration):
             SELECT event_id, user_id, gender, age_group,
                    municipality, district, nuts3, nuts2, nuts1,
                    ARRAY_AGG(drug ORDER BY drug) AS dispensed_drugs,
+                   CARDINALITY(ARRAY_AGG(drug ORDER BY drug)) AS dispensed_drugs,
                    ARRAY_AGG(DISTINCT med_specialty ORDER BY med_specialty) AS med_specialties,
                    ARRAY_AGG(DISTINCT spec_group ORDER BY spec_group) AS spec_groups,
                    ARRAY_AGG(DISTINCT spec_major ORDER BY spec_major) AS spec_majors
@@ -29,6 +30,7 @@ class Migration(migrations.Migration):
                    municipality, district, nuts3, nuts2, nuts1,
                    drug_class,
                    ARRAY_AGG(drug ORDER BY drug) AS dispensed_drugs,
+                   CARDINALITY(ARRAY_AGG(drug ORDER BY drug)) AS dispensed_drugs,
                    ARRAY_AGG(DISTINCT med_specialty ORDER BY med_specialty) AS med_specialties,
                    ARRAY_AGG(DISTINCT spec_group ORDER BY spec_group) AS spec_groups,
                    ARRAY_AGG(DISTINCT spec_major ORDER BY spec_major) AS spec_majors
@@ -43,6 +45,7 @@ class Migration(migrations.Migration):
             SELECT event_id, user_id, gender, age_group,
                    municipality, district, nuts3, nuts2, nuts1,
                    ARRAY_AGG(drug_class ORDER BY drug_class) AS dispensed_drug_classes,
+                   CARDINALITY(ARRAY_AGG(drug_class ORDER BY drug_class)) AS count_dispensed_drug_classes,
                    ARRAY_AGG(DISTINCT med_specialty ORDER BY med_specialty) AS med_specialties,
                    ARRAY_AGG(DISTINCT spec_group ORDER BY spec_group) AS spec_groups,
                    ARRAY_AGG(DISTINCT spec_major ORDER BY spec_major) AS spec_majors

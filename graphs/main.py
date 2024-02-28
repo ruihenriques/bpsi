@@ -7,7 +7,7 @@ drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina"]
 non_minor_age_groups = ["18-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"]
 
 def get_prescription_plot(metric, variable, min_year, max_year, normalise_by=None, divide_by=None, bar_format="{:.3f}", total=False):
-    drug_class_filters = [{"drug_class": class, "age_group": non_minor_age_groups} for class in drug_classes]
+    drug_class_filters = [{"drug_class": class_, "age_group": non_minor_age_groups} for class_ in drug_classes]
     year_filters = [{"year": list(range(min_year, max_year+1))}]
     filters = list({**x, **y} for x in drug_class_filters for y in year_filters)
     
@@ -31,6 +31,8 @@ def get_prescription_plot(metric, variable, min_year, max_year, normalise_by=Non
             pop_data = pop_info.get_dataframe(pop_info.get_data())
             
         if normalise_by:
+            # TODO: Reshape the dataframes properly to preserve the original metrics after the normalisation
+            
             # Get population distribution by district
             sum_pop_data_by_district = pop_data.groupby(level=[0, 1], axis=0).sum()
             frac_pop_data_by_district = pop_data.div(sum_pop_data_by_district)
@@ -66,7 +68,7 @@ def get_users_plot(variable, divide_by=None):
         filters = [{"drug_class": drug_classes}]
     else:
         class_ = UsersInfoByDrugName
-        filters = [{"drug_class": class} for class in drug_classes]
+        filters = [{"drug_class": class_} for class_ in drug_classes]
     for filter in filters:
         info = class_(variable, divide_by=divide_by, filters=filter)
         data = info.get_dataframe(info.get_data())

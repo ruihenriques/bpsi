@@ -1,7 +1,13 @@
-from bpsi.models import TimeTotalPolypharmacyEvent, TimeSameClassPolypharmacyEvent, TimeMultiClassPolypharmacyEvent
+from bpsi.models import TimeTotalPolypharmacyEvent, TimeSameClassPolypharmacyEvent, TimeMultiClassPolypharmacyEvent, \
+    TimeSameClassPolypharmacyUsersView, TimeMultiClassPolypharmacyUsersView, TimeTotalPolypharmacyUsersView
 from django.http import JsonResponse, HttpResponse
-from .utils import request_has_body
+from .utils import request_has_body, get_table_content
 import json
+
+possible_time_same_class_polypharmacy_users_variables = {"year", "drug_class", "max_count_dispensed_drugs"}
+possible_time_multi_class_polypharmacy_users_variables = {"year", "max_count_dispensed_drug_classes"}
+possible_time_total_polypharmacy_users_variables = {"year", "max_count_dispensed_drugs"}
+possible_time_polypharmacy_users_metrics = {"user_count"}
 
 def add_time_total_polypharmacy_events(request):
     
@@ -102,3 +108,33 @@ def add_time_multi_class_polypharmacy_events(request):
     TimeMultiClassPolypharmacyEvent.objects.bulk_create(events)
     
     return HttpResponse()
+
+def get_time_same_class_polypharmacy_users(request):
+    """
+    Possible variables: [year, gender, drug_class, max_count_dispensed_drugs]
+    Possible metrics: [user_count]"""
+                       
+    return get_table_content(request,
+                             TimeSameClassPolypharmacyUsersView,
+                             possible_time_same_class_polypharmacy_users_variables,
+                             possible_time_polypharmacy_users_metrics)
+
+def get_time_multi_class_polypharmacy_users(request):
+    """
+    Possible variables: [year, gender, drug_class, max_count_dispensed_drug_classes]
+    Possible metrics: [user_count]"""
+    
+    return get_table_content(request,
+                             TimeMultiClassPolypharmacyUsersView,
+                             possible_time_multi_class_polypharmacy_users_variables,
+                             possible_time_polypharmacy_users_metrics)
+    
+def get_time_total_polypharmacy_users(request):
+    """
+    Possible variables: [year, gender, max_count_dispensed_drugs]
+    Possible metrics: [user_count]"""
+                       
+    return get_table_content(request,
+                             TimeTotalPolypharmacyUsersView,
+                             possible_time_total_polypharmacy_users_variables,
+                             possible_time_polypharmacy_users_metrics)

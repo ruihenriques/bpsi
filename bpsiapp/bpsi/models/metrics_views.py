@@ -296,3 +296,43 @@ class TimeMultiClassPolypharmacyView(models.Model):
     
     class Meta:
         db_table = "bpsi_time_multi_class_polypharmacy_view"
+        
+class TimeSameClassPolypharmacyUsersView(models.Model):
+    id = models.CharField(max_length=35, primary_key=True)
+    drug_class = models.CharField(max_length=25)
+    gender = models.CharField(max_length=1)
+    max_count_dispensed_drugs = models.PositiveSmallIntegerField()
+    user_count = models.PositiveIntegerField()
+    
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_time_same_class_polypharmacy_users_view"
+        
+class TimeMultiClassPolypharmacyUsersView(models.Model):
+    id = models.CharField(max_length=35, primary_key=True)
+    gender = models.CharField(max_length=1)
+    max_count_dispensed_drug_classes = models.PositiveSmallIntegerField()
+    user_count = models.PositiveIntegerField()
+    
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_time_multi_class_polypharmacy_users_view"
+        
+class TimeTotalPolypharmacyUsersView(models.Model):
+    id = models.CharField(max_length=35, primary_key=True)
+    gender = models.CharField(max_length=1)
+    max_count_dispensed_drug_classes = models.PositiveSmallIntegerField()
+    user_count = models.PositiveIntegerField()
+    
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
+    class Meta:
+        managed = False
+        db_table = "bpsi_time_total_polypharmacy_users_view"

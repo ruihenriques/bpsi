@@ -14,38 +14,42 @@ class Migration(migrations.Migration):
             CREATE MATERIALIZED VIEW bpsi_time_total_polypharmacy_view AS
             SELECT gender, age_group,
                    municipality, district, nuts3, nuts2, nuts1,
-                   dispensed_drugs, med_specialties, spec_groups, spec_majors,
+                   dispensed_drugs, count_dispensed_drugs,
+                   med_specialties, spec_groups, spec_majors,
                    COUNT(event_id) AS event_count
             FROM bpsi_time_total_polypharmacy_events_view
             GROUP BY gender, age_group,
                      municipality, district, nuts3, nuts2, nuts1,
-                     dispensed_drugs, med_specialties, spec_groups, spec_majors
+                     dispensed_drugs, count_dispensed_drugs,
+                     med_specialties, spec_groups, spec_majors
         """),
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_time_same_class_polypharmacy_view AS
             SELECT gender, age_group,
                    municipality, district, nuts3, nuts2, nuts1,
-                   drug_class,
-                   dispensed_drugs, med_specialties, spec_groups, spec_majors,
+                   drug_class, dispensed_drugs, count_dispensed_drugs,
+                   med_specialties, spec_groups, spec_majors,
                    COUNT(event_id) AS event_count
             FROM bpsi_time_same_class_polypharmacy_events_view
             GROUP BY gender, age_group,
                      municipality, district, nuts3, nuts2, nuts1,
-                     drug_class,
-                     dispensed_drugs, med_specialties, spec_groups, spec_majors
+                     drug_class, dispensed_drugs, count_dispensed_drugs,
+                     med_specialties, spec_groups, spec_majors
         """),
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_time_multi_class_polypharmacy_view AS
             SELECT gender, age_group,
                    municipality, district, nuts3, nuts2, nuts1,
-                   dispensed_drug_classes, med_specialties, spec_groups, spec_majors,
+                   dispensed_drug_classes, count_dispensed_drug_classes, 
+                   med_specialties, spec_groups, spec_majors,
                    COUNT(event_id) AS event_count
             FROM bpsi_time_multi_class_polypharmacy_events_view
             GROUP BY gender, age_group,
                      municipality, district, nuts3, nuts2, nuts1,
-                     dispensed_drug_classes, med_specialties, spec_groups, spec_majors
+                     dispensed_drug_classes, count_dispensed_drug_classes, 
+                     med_specialties, spec_groups, spec_majors
         """)
         
     ]

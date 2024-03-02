@@ -16,12 +16,20 @@ urlpatterns = [
     path("time-polypharmacy/multi-class/add", time_polypharmacy.add_time_multi_class_polypharmacy_events),
     path("time-polypharmacy/total/add", time_polypharmacy.add_time_total_polypharmacy_events),
     
+    path("time-polypharmacy/same-class", time_polypharmacy.get_time_same_class_polypharmacy_info),
+    path("time-polypharmacy/multi-class", time_polypharmacy.get_time_multi_class_polypharmacy_info),
+    path("time-polypharmacy/total", time_polypharmacy.get_time_total_polypharmacy_info),
+    
     path("users/prescriptions/by-drug-class", prescriptions.get_prescription_users_by_drug_class),
     path("users/prescriptions/by-drug-name", prescriptions.get_prescription_users_by_drug_name),
     
     path("users/polypharmacy/same-class", polypharmacy.get_same_class_polypharmacy_users),
     path("users/polypharmacy/multi-class", polypharmacy.get_multi_class_polypharmacy_users),
     path("users/polypharmacy/total", polypharmacy.get_total_polypharmacy_users),
+    
+    path("users/time-polypharmacy/same-class", time_polypharmacy.get_time_same_class_polypharmacy_users),
+    path("users/time-polypharmacy/multi-class", time_polypharmacy.get_time_multi_class_polypharmacy_users),
+    path("users/time-polypharmacy/total", time_polypharmacy.get_time_total_polypharmacy_users),
     
     path("demographics", demographics.get_demographics_info)
 ]

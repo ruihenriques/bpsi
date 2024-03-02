@@ -31,13 +31,13 @@ def get_prescription_plot(metric, variable, min_year, max_year, normalise_by=Non
             pop_data = pop_info.get_dataframe(pop_info.get_data())
             
         if normalise_by:
-            # TODO: Reshape the dataframes properly to preserve the original metrics after the normalisation
             
             # Get population distribution by district
             sum_pop_data_by_district = pop_data.groupby(level=[0, 1], axis=0).sum()
             frac_pop_data_by_district = pop_data.div(sum_pop_data_by_district)
             
             # Get population distribution at the national level
+            # TODO: Change level attribute to names instead of ints
             sum_pop_data = pop_data.groupby(level=0, axis=0).sum()
             sum_pop_data_national_by_age_group = pop_data.groupby(level=[0, 2], axis=0).sum()
             frac_pop_data_national_by_age_group = sum_pop_data_national_by_age_group.div(sum_pop_data)
@@ -46,6 +46,7 @@ def get_prescription_plot(metric, variable, min_year, max_year, normalise_by=Non
             normalisation_ratio = frac_pop_data_by_district.div(frac_pop_data_national_by_age_group) \
                                                            .fillna(1)
                                                            
+            # TODO: Reshape the dataframes properly to preserve the original metrics after the normalisation
             data = data.mul(normalisation_ratio).groupby(level=variable).sum()
             
         if is_metric_dids:

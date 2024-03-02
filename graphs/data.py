@@ -203,6 +203,66 @@ class TotalPolypharmacyUsersInfo(BPSIData):
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
         
+class TimeSameClassPolypharmacyInfo(BPSIData):
+
+    def __init__(self, variable,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__("event_count", variable, "/time-polypharmacy/same-class",
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+      
+class TimeMultiClassPolypharmacyInfo(BPSIData):
+
+    def __init__(self, variable,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__("event_count", variable, "/time-polypharmacy/multi-class",
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+        
+class TimeTotalPolypharmacyInfo(BPSIData):
+
+    def __init__(self, variable,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__("event_count", variable, "/time-polypharmacy/total",
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+        
+class TimeSameClassPolypharmacyUsersInfo(BPSIData):
+
+    def __init__(self, variable,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__("user_count", variable, "/users/time-polypharmacy/same-class",
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+      
+class TimeMultiClassPolypharmacyUsersInfo(BPSIData):
+
+    def __init__(self, variable,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__("user_count", variable, "/users/time-polypharmacy/multi-class",
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+        
+class TimeTotalPolypharmacyUsersInfo(BPSIData):
+
+    def __init__(self, variable,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__("user_count", variable, "/users/time-polypharmacy/total",
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+        
 class PopulationDemographicsInfo(BPSIData):
     
     def __init__(self, variable,

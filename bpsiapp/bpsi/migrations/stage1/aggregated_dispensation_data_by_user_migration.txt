@@ -27,17 +27,10 @@ class Migration(migrations.Migration):
                              year || ', ' ||
                              week || ', ' ||
                              '"' || drug_name || '", ' ||
-                             '"' || drug_class || '", ' ||
-                             '"' || drug_subclass || '", ' ||
                              dispensed_qty || ', ' ||
                              '"' || med_specialty || '", ' ||
-                             '"' || spec_group || '", ' ||
-                             '"' || spec_major || '", ' ||
                              '"' || municipality || '", ' ||
                              '"' || district || '", ' ||
-                             '"' || nuts3 || '", ' ||
-                             '"' || nuts2 || '", ' ||
-                             '"' || nuts1 || '", ' ||
                              '"' || age_group || '", ' ||
                              '"' || gender || '"]') AS dispensations
             FROM bpsi_full_dispensation_metrics_data_view

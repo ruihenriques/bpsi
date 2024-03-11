@@ -6,15 +6,15 @@ import json
 
 def get_dispensations_basic(request):
     
+    dispensations = BasicAggregatedDispensationsByUserView.objects.all().order_by("user_id")
+    
     if not request_has_body(request):
-        return JsonResponse(list(dispensations), safe=False)
+        return JsonResponse(list(dispensations.values()), safe=False)
     
     try:
         data = json.loads(request.body)
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
-    
-    dispensations = BasicAggregatedDispensationsByUserView.objects.all().order_by("user_id")
     
     if "offset" in data:
         dispensations = dispensations[data["offset"]:]
@@ -26,15 +26,15 @@ def get_dispensations_basic(request):
 
 def get_dispensations_full(request):
     
+    dispensations = FullAggregatedDispensationsByUserView.objects.all().order_by("user_id")
+    
     if not request_has_body(request):
-        return JsonResponse(list(dispensations), safe=False)
+        return JsonResponse(list(dispensations.values()), safe=False)
     
     try:
         data = json.loads(request.body)
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
-    
-    dispensations = FullAggregatedDispensationsByUserView.objects.all().order_by("user_id")
     
     if "offset" in data:
         dispensations = dispensations[data["offset"]:]

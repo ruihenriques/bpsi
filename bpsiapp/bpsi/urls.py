@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import prescriptions, polypharmacy, time_polypharmacy, demographics, dispensations
+from .views import prescriptions, polypharmacy, time_polypharmacy, demographics, dispensations, base_data
 
 urlpatterns = [
     path("prescriptions", prescriptions.get_prescriptions_info),
@@ -31,5 +31,10 @@ urlpatterns = [
     path("users/time-polypharmacy/multi-class", time_polypharmacy.get_time_multi_class_polypharmacy_users),
     path("users/time-polypharmacy/total", time_polypharmacy.get_time_total_polypharmacy_users),
     
-    path("demographics", demographics.get_demographics_info)
+    path("demographics", demographics.get_demographics_info),
+    
+    path("drugs", base_data.get_drugs),
+    path("med-specialties", base_data.get_medical_specialties),
+    path("municipalities", base_data.get_municipalities),
+    
 ]

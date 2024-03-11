@@ -25,8 +25,8 @@ class Migration(migrations.Migration):
                    prescription_drug_box.regular_price,
                    prescription_drug_box.copayment,
                    prescription.med_specialty,
-                   med_specialty_group.name AS spec_group,
-                   med_specialty_group.spec_major,
+                   med_specialty.spec_group,
+                   med_specialty.spec_major,
                    municipality.name AS municipality,
                    municipality.district,
                    municipality.nuts3_id AS nuts3,
@@ -61,9 +61,6 @@ class Migration(migrations.Migration):
             JOIN bpsi_medicalspecialty 
                  AS med_specialty 
                  ON prescription.med_specialty = med_specialty.name
-            JOIN bpsi_medicalspecialtygroup
-                 AS med_specialty_group
-                 ON med_specialty.spec_group_id = med_specialty_group.name
         """),
         migrations.RunSQL("""
              CREATE INDEX bpsi_full_prescription_metrics_data_view_id_idx
@@ -89,8 +86,8 @@ class Migration(migrations.Migration):
                    dispensation.regular_price,
                    dispensation.copayment,
                    dispensation.med_specialty,
-                   med_specialty_group.name AS spec_group,
-                   med_specialty_group.spec_major,
+                   med_specialty.spec_group,
+                   med_specialty.spec_major,
                    municipality.name AS municipality,
                    municipality.district,
                    municipality.nuts3_id AS nuts3,
@@ -123,9 +120,6 @@ class Migration(migrations.Migration):
             JOIN bpsi_medicalspecialty 
                  AS med_specialty 
                  ON dispensation.med_specialty = med_specialty.name
-            JOIN bpsi_medicalspecialtygroup
-                 AS med_specialty_group
-                 ON med_specialty.spec_group_id = med_specialty_group.name
             ORDER BY user_id, year, week, drug_name
         """),
         migrations.RunSQL("""

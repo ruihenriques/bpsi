@@ -22,13 +22,13 @@ def get_prescription_plot(metric, variable, min_year, max_year, normalise_by=Non
             info = PrescriptionInfoConsumptionRatio(df_vars, filters=filter, divide_by=divide_by)
         else:
             info = PrescriptionInfo(metric, df_vars, filters=filter, divide_by=divide_by)
-        data = info.get_dataframe(info.get_data())
+        data = info.get_dataframe()
         
         is_metric_dids = metric in ["sum_dispensed_dids", "sum_prescribed_dids"]
         
         if normalise_by or is_metric_dids:
             pop_info = PopulationDemographicsInfo(df_vars, filters=year_filters[0], divide_by=divide_by)
-            pop_data = pop_info.get_dataframe(pop_info.get_data())
+            pop_data = pop_info.get_dataframe()
             
         if normalise_by:
             
@@ -72,7 +72,7 @@ def get_users_plot(variable, divide_by=None):
         filters = [{"drug_class": class_} for class_ in drug_classes]
     for filter in filters:
         info = class_(variable, divide_by=divide_by, filters=filter)
-        data = info.get_dataframe(info.get_data())
+        data = info.get_dataframe()
         plot_filter = filter if len(filters) > 1 else None
         plot = BarPlot("user_count", variable, filters=plot_filter)
         path = "../results/" + "user_count" + "_" + variable

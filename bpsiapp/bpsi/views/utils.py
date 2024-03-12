@@ -64,7 +64,7 @@ def get_table_content(request, table, possible_variables, possible_metrics, addi
             filter_name = filter
             if not filter.endswith("__in"):
                 filter_name += "__in"
-            if class(data["filters"][filter]) not in [list, tuple]:
+            if type(data["filters"][filter]) not in [list, tuple]:
                 data["filters"][filter] = [data["filters"][filter]]
             objects = objects.filter(**{filter_name: data["filters"][filter]})
             

@@ -14,7 +14,7 @@ class Migration(migrations.Migration):
             SELECT user_id,
                    ARRAY_AGG('[' || year || ', ' ||
                              week || ', ' ||
-                             '"' || drug_name || '", ' ||
+                             '"' || box_id || '", ' ||
                              dispensed_qty || ']') AS dispensations
             FROM bpsi_full_dispensation_metrics_data_view
             GROUP BY user_id
@@ -26,6 +26,7 @@ class Migration(migrations.Migration):
                              '"' || dispensation_id || '", ' ||
                              year || ', ' ||
                              week || ', ' ||
+                             box_id || ', ' ||
                              '"' || drug_name || '", ' ||
                              dispensed_qty || ', ' ||
                              '"' || med_specialty || '", ' ||

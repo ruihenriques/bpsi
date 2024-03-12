@@ -48,13 +48,14 @@ class BPSIData(ABC):
             #json["order_by"] = [(metric, self.ascending) for metric in metrics]
             json["order_by"] = [("drug_class", self.ascending) for variable in variables]
             
-        print(json)
         return self.request_data(json=json)
     
     def customise_df(self, df):
         return df
     
-    def get_dataframe(self, data):
+    def get_dataframe(self):
+        
+        data = self.get_data()
         
         df = pd.DataFrame.from_records(data)
 

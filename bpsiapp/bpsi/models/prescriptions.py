@@ -40,8 +40,6 @@ class DispensationInfo(models.Model):
         ordering = ("prescription_id", "dispensation_id")
         
 class DrugEstimatedPeriodOfExposure(models.Model):
-    drug = models.CharField(max_length=40, primary_key=True)
-    drug_class = models.CharField(max_length=45)
-    drug_subclass = models.CharField(max_length=25)
+    box_id = models.PositiveSmallIntegerField(primary_key=True)
     quantile = models.DecimalField(max_digits=3, decimal_places=2)
     period = models.FloatField()

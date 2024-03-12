@@ -78,6 +78,7 @@ class Migration(migrations.Migration):
                    dispensation.user_id,
                    dispensation.year,
                    dispensation.week,
+                   dispensation.box_id,
                    drug.name AS drug_name,
                    drug.drug_subclass,
                    drug.drug_class,

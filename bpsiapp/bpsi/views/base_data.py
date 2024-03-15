@@ -15,6 +15,4 @@ def get_medical_specialties(request):
 
 def get_municipalities(request):
     
-    municipalities = {tuple(info[:2]): info[2:] for info in Municipality.objects.values('name', 'district', 'nuts3__name', 'nuts3__nuts2__name', 'nuts3__nuts2__nuts1')}
-    
-    return JsonResponse(municipalities, safe=False)
+    return JsonResponse({"data": list(Municipality.objects.all().values_list("name", "district", "nuts3__name", "nuts3__nuts2__name", "nuts3__nuts2__nuts1"))}, safe=False)

@@ -3,7 +3,7 @@ from bpsi.models import MedicalSpecialty
 
 path = "/home/funky/tese/data/Dominio/"
 
-def process_specialities(file, specialties):
+def process_specialities(file):
     reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter=",")
     next(reader)
     specialties = []

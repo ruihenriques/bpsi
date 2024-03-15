@@ -110,7 +110,7 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                             municipality = "Lagoa"
                         elif municipality == "Calheta (Açores)":
                             municipality = "Calheta"
-                            
+                    
                     locations.append(Location(id=location_id, municipality_id=municipalities_key_dict[(municipality, district)]))
                     
                 if csv_written:

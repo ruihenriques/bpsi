@@ -165,8 +165,7 @@ def process_demographics(file, year, municipalities_pop, municipalities_key_dict
                 ))
     
     return municipalities_pop
-            
-                
+               
 def insert_municipalities(municipalities, nuts3, nuts2):
     Nuts3.objects.bulk_create(nuts3.values())
     Nuts2.objects.bulk_create(nuts2.values())

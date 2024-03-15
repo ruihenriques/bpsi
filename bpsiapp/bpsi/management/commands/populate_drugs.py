@@ -20,9 +20,9 @@ def process_drug_classes(drugs, file):
     reader = csv.reader(open(file, "r", encoding="utf-8"), delimiter=",")
     next(reader)
     for row in reader:
-        drug, class, subclass, note = row
-        class, subclass = class.title(), subclass.title()
-        drugs[drug] = [class, subclass, note] + drugs[drug]
+        drug, drug_class, drug_subclass, note = row
+        drug_class, drug_subclass = drug_class.title(), drug_subclass.title()
+        drugs[drug] = [drug_class, drug_subclass, note] + drugs[drug]
 
 def insert_data(drug_boxes, drugs):
     drug_objects = []

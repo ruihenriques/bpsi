@@ -87,7 +87,7 @@ def process_nuts(file):
         count += 1
         municipalities[f"-1 ({district})"] = Municipality(id=count, name="-1", district=district, nuts3_id="-1")
     
-    insert_municipalities(municipalities, all_nuts3, all_nuts2)
+    #insert_municipalities(municipalities, all_nuts3, all_nuts2)
     return municipalities
 
 def process_demographics(file, year, municipalities_pop, municipalities_key_dict):
@@ -181,5 +181,5 @@ def populate_demographics(min_year, max_year):
             if year == 2023:
                 break # No data from 2023 onwards
             municipalities_pop = process_demographics(path, year, municipalities_pop, municipalities_key_dict)
-        MunicipalityPopulation.objects.bulk_create(municipalities_pop)
+        #MunicipalityPopulation.objects.bulk_create(municipalities_pop)
         return municipalities, municipalities_key_dict

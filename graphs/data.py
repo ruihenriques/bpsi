@@ -64,13 +64,12 @@ class BPSIData(ABC):
             df.columns = df.columns.droplevel()
         else:
             df = df.set_index(self.variables)
-        
+            
         df = self.customise_df(df)
         
         try:
             df.rename(index=label_map[self.variables][self.language], inplace=True)
         except Exception as e:
-            print(e)
             pass
         
         if self.rel_freq_bars:
@@ -273,3 +272,25 @@ class PopulationDemographicsInfo(BPSIData):
         super().__init__("population", variable, "/demographics",
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
+    
+    def customise_df(self, df):
+        if self.divide_by == "year":
+            df = df.stack("year").to_frame()
+            df.columns = ["population"]
+        return df
+    
+    #def get_dataframe(self):
+    #    
+    #    print(self.variables)
+    #    data = self.get_data()
+    #    
+    #    df = pd.DataFrame.from_records(data)
+    #    
+    #    variables = self.variables
+    #    if self.divide_by == "year":
+    #        variables += convert_to_iterable(self.divide_by)
+    #    
+    #    df = df.set_index(variables)
+    #    
+    #    print(df)
+    #    return df

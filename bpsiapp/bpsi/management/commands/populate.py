@@ -7,11 +7,11 @@ from .populate_contacts import *
 
 class Command(BaseCommand):
     def handle(self, *args, **options):
-        min_year = 2020
-        max_year = 2022
+        min_year = 2019
+        max_year = 2019
         municipalities, municipalities_key_dict = populate_demographics(min_year, max_year)
-        populate_med_specialties()
-        populate_drugs()
+        #populate_med_specialties()
+        #populate_drugs()
         #get_missing_drugs_and_boxes(min_year, max_year)
         locations_dict = set()
         #municipalities_key_dict = {}

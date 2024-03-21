@@ -131,15 +131,15 @@ class BarPlot(Plot):
                 # Get the current segment label (a string); corresponds to column / legend
                 label = eval(c.get_label())
                 # Create custom labels with percent
-                labels = df_rel[label].round(2).asclass(str) + "%"
+                labels = df_rel[label].round(2).astype(str) + "%"
                 # Add the annotation
-                axes.bar_label(c, labels=labels, label_class="center", 
+                axes.bar_label(c, labels=labels, label_type="center", 
                             rotation=0, 
                             fontsize=9)
         
         if self.total:
             # annotate the top of the bar with the full count
-            axes.bar_label(axes.containers[-1], label_class="edge",
+            axes.bar_label(axes.containers[-1], label_type="edge",
                         rotation=0, fontsize=9, fmt=self.bar_format)
         
         self.plot_or_save(plt, img_path=img_path)

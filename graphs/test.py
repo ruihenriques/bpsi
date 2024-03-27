@@ -1,5 +1,71 @@
+import numpy as np
+import operator
+from functools import reduce
 from utils import request_data
+from multiprocessing import Pool
+import matplotlib.pyplot as plt
+from scipy.stats import kurtosis
 
 root_url = "http://localhost:8000/bpsi"
-periods = [('Escitalopram', 0.75, 10.5), ('Mexazolam', 0.75, 12.0), ('Midazolam', 0.75, 4.5), ('Bromazepam', 0.75, 9.5), ('Fluoxetina', 0.75, 10.5), ('Alprazolam', 0.75, 9.5), ('Zolpidem', 0.75, 5.0), ('Quetiapina', 0.75, 7.0), ('Diazepam', 0.75, 10.0), ('Sertralina', 0.75, 10.333333333333334), ('Pregabalina', 0.75, 7.666666666666667), ('Lorazepam', 0.75, 8.0), ('Olanzapina', 0.75, 5.0), ('Clomipramina', 0.75, 9.0), ('Risperidona', 0.75, 8.333333333333334), ('Trazodona', 0.75, 12.5), ('Ácido valpróico', 0.75, 5.75), ('Mirtazapina', 0.75, 9.0), ('Paroxetina', 0.75, 11.0), ('Venlafaxina', 0.75, 5.75), ('Amissulprida', 0.75, 10.0), ('Clorodiazepóxido + Brometo de clidínio', 0.75, 14.0), ('Flurazepam', 0.75, 4.5), ('Melperona', 0.75, 9.0), ('Clorpromazina', 0.75, 7.5), ('Haloperidol', 0.75, 6.0), ('Zuclopentixol', 0.75, 3.8), ('Clobazam', 0.75, 6.75), ('Lamotrigina', 0.75, 7.0), ('Oxazepam', 0.75, 5.0), ('Amitriptilina', 0.75, 10.0), ('Loprazolam', 0.75, 4.0), ('Ciamemazina', 0.75, 9.25), ('Citalopram', 0.75, 10.0), ('Dosulepina', 0.75, 10.666666666666666), ('Cloxazolam', 0.75, 11.0), ('Duloxetina', 0.75, 5.333333333333333), ('Clorazepato dipotássico', 0.75, 10.0), ('Brotizolam', 0.75, 4.0), ('Paliperidona', 0.75, 6.0), ('Estazolam', 0.75, 5.0), ('Temazepam', 0.75, 3.5), ('Lítio', 0.75, 10.5), ('Fluvoxamina', 0.75, 10.0), ('Vortioxetina', 0.75, 5.333333333333333), ('Sulpirida', 0.75, 9.0), ('Mianserina', 0.75, 34.0), ('Maprotilina', 0.75, 10.333333333333334), ('Clozapina', 0.75, 7.5), ('Triazolam', 0.75, 5.0), ('Cetazolam', 0.75, 10.5), ('Tiaprida', 0.75, 7.0), ('Aripiprazol', 0.75, 5.5), ('Zotepina', 0.75, 9.0), ('Prazepam', 0.75, 8.0), ('Trimipramina', 0.75, 12.0), ('Reboxetina', 0.75, 11.0), ('Cariprazina', 0.75, 4.666666666666667), ('Pimozida', 0.75, 10.5), ('Moclobemida', 0.75, 9.0), ('Nortriptilina', 0.75, 9.0), ('Levomepromazina', 0.75, 8.0), ('Imipramina', 0.75, 8.666666666666666), ('Milnaciprano', 0.75, 7.0), ('Pirlindol', 0.75, 9.0), ('Ziprasidona', 0.75, 7.0), ('Flupentixol', 0.75, 8.0)]
-request_data(root_url + "/epe/add", json={"periods": periods})
+limit = 5 * 10**5
+
+def year_and_week_to_week(year, week):
+    return (year - 2020) * 53 + week
+
+def calculate_estimated_period_of_exposure(drug_box_epe, drug_box):
+    #print("Calculating EPE for drug box", drug_box)
+    
+    result = np.array(reduce(operator.add, [x[0] for x in drug_box_epe.values()]), ndmin=1)
+    if len(result) == 0:
+        print(drug_box, "has no EPE values")
+        return
+    plt.hist(result, np.arange(0, max(result) + 1, 1))
+    plt.title(drug_box + " - Kurtosis: " + str(kurtosis(result)))
+    #plt.show()
+    plt.savefig("../box_dists/" + drug_box, bbox_inches="tight")
+    plt.clf()
+
+def add_estimated_periods_of_exposure():
+        
+    # Drug -> User -> [epe[], current week, last quantity]
+    epe = {}
+    count = 0
+    
+    while True:
+        
+        print(f"Fetching from {count + 1} to {count + limit}")
+        disps = request_data(root_url + "/dispensations/basic", json={"offset": count, "limit": limit})
+        
+        for pair in disps:
+            user_id = pair["user_id"]
+            disps_info = pair["dispensations"]
+            
+            for disp in disps_info:
+                year, week, drug_box, quantity = eval(disp)
+                week = year_and_week_to_week(year, week)
+                
+                if drug_box not in epe:
+                    epe[drug_box] = {}
+                    
+                if user_id not in epe[drug_box]:
+                    epe[drug_box][user_id] = [[], week, quantity]
+                elif epe[drug_box][user_id][1] == week:
+                    epe[drug_box][user_id][2] += quantity
+                else:
+                    period = (week - epe[drug_box][user_id][1]) / epe[drug_box][user_id][2]
+                    if period > 26:
+                        continue # Ignore dispensations with a gap longer than 26 weeks (half a year)
+                    epe[drug_box][user_id][0].append(period)
+                    epe[drug_box][user_id][1] = week
+                    epe[drug_box][user_id][2] = quantity
+            
+        if len(disps) < limit:
+            break
+        
+        count += limit
+        
+    print("Fetched")
+    for drug_box in epe:
+        calculate_estimated_period_of_exposure(epe[drug_box], drug_box)
+        
+add_estimated_periods_of_exposure()

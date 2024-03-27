@@ -67,9 +67,8 @@ def add_estimated_periods_of_exposure(quantile):
                     epe[drug_box][user_id][2] += quantity
                 else:
                     period = (week - epe[drug_box][user_id][1]) / epe[drug_box][user_id][2]
-                    if period > 26:
-                        continue # Ignore dispensations with a gap longer than 26 weeks (half a year)
-                    epe[drug_box][user_id][0].append(period)
+                    if period <= 26: # Ignore dispensations with a gap longer than 26 weeks (half a year)
+                        epe[drug_box][user_id][0].append(period)
                     epe[drug_box][user_id][1] = week
                     epe[drug_box][user_id][2] = quantity
             

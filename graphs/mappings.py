@@ -118,7 +118,10 @@ drug_map_en = {"Amissulprida": "Amisulpride",
                "Clorazepato dipotássico": "Chlorazepate dipotassium",
                "Clorodiazepóxido": "Chlordiazepoxide",
                "Clorodiazepóxido + Brometo de clidínio": "Chlordiazepoxide/Clidinium bromide",
-               "Zuclopentixol": "Zuclopenthixol"}
+               "Zuclopentixol": "Zuclopenthixol",
+               "Cetazolam": "Ketazolam",
+               "Pregabalina": "Pregabalin",
+               "Clozapina": "Clozapine"}
 
 drug_map = {"EN": drug_map_en,
             "PT": {}}

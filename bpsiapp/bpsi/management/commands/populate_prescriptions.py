@@ -116,6 +116,10 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                 if csv_written:
                     continue
                 
+                # TODO: REMOVE THIS FOR FINAL RESULTS!!!!!!!!!!!!!
+                #if district != "Lisboa":
+                #    continue
+                
                 # The rest of this code block is only relevant when the CSV files haven't been created yet
                     
                 med_specialty = check_med_specialty_name(med_specialty)

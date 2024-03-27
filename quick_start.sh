@@ -30,5 +30,5 @@ for file in *.txt; do
     cp -- "$file" "../${file%.txt}.py"
 done
 
-cd ../..
+cd ../../..
 python manage.py migrate

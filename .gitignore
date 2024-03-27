@@ -61,3 +61,4 @@ bpsiapp/bpsi/migrations/__init__.py
 new_drugs.txt
 sandbox/
 results/
+box_dists/

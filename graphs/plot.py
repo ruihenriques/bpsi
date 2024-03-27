@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 import matplotlib.pyplot as plt
+from scipy.stats import linregress, t
 from mappings import *
 
 class Plot(ABC):
@@ -190,3 +191,26 @@ class PiePlot(Plot):
         # Equal aspect ratio ensures that pie is drawn as a circle
         ax.axis("equal")  
         self.plot_or_save(plt)
+        
+class Regressor():
+    
+    def __init__(self, x, y):
+        # y = ax + b
+        self.x, self.y = x, y
+        self.reg = linregress(x, y, alternative="two-sided")
+        
+    def get_slope(self):
+        return self.reg.slope
+
+    def get_intercept(self):
+        return self.reg.intercept
+        
+    def get_slope_p_value(self):
+        return self.reg.pvalue
+        
+    def get_slope_confidence_interval(self, fraction):
+        side = abs(t.ppf((1 - fraction) / 2, len(self.x) - 2)) * self.reg.stderr
+        return [self.get_slope() - side, self.get_slope() + side]
+    
+    def get_r_squared(self):
+        return self.reg.rvalue ** 2

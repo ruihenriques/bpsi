@@ -7,7 +7,7 @@ from .populate_contacts import *
 
 class Command(BaseCommand):
     def handle(self, *args, **options):
-        min_year = 2016
+        min_year = 2019
         max_year = 2022
         municipalities, municipalities_key_dict = populate_demographics(min_year, max_year)
         populate_med_specialties()

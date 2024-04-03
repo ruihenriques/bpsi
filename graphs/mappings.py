@@ -74,10 +74,14 @@ metric_map = {"EN": metric_map_en,
 drug_class_map_en = {"Antidepressivo": "Antidepressant",
                      "Antipsicótico": "Antipsychotic",
                      "Ansiolítico": "Anxiolytic",
-                     "Benzodiazepina": "Benzodiazepine"}
+                     "Sedativo/Hipnótico": "Sedative/Hypnotic",
+                     "Estabilizador De Humor": "Mood Stabiliser",
+                     "Benzodiazepina": "Benzodiazepine",
+                     "Lítio": "Lithium",
+                     "Zolpidem": "Zolpidem"}
 
 drug_class_map = {"EN": drug_class_map_en,
-                 "PT": {}}
+                  "PT": {"Estabilizador De Humor": "Estabilizador de Humor"}}
 
 drug_map_en = {"Amissulprida": "Amisulpride",
                "Aripiprazol": "Aripiprazole",
@@ -121,7 +125,12 @@ drug_map_en = {"Amissulprida": "Amisulpride",
                "Zuclopentixol": "Zuclopenthixol",
                "Cetazolam": "Ketazolam",
                "Pregabalina": "Pregabalin",
-               "Clozapina": "Clozapine"}
+               "Clozapina": "Clozapine",
+               "Lítio": "Lithium",
+               "Pirlindol": "Pirlindole",
+               "Cariprazina": "Cariprazine",
+               "Ácido valproico": "Valproic acid",
+               "Lamotrigina": "Lamotrigine"}
 
 drug_map = {"EN": drug_map_en,
             "PT": {}}

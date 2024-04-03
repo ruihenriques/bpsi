@@ -3,6 +3,8 @@ import matplotlib.pyplot as plt
 from scipy.stats import linregress, t
 from mappings import *
 
+fontsize = 14
+
 class Plot(ABC):
     
     def __init__(self, language, metric, variable, rel_freq,
@@ -40,7 +42,8 @@ class Plot(ABC):
         if self.filters:
             title += " ({})".format(", ".join(label_map[key][self.language][str(self.filters[key])]
                                               for key in self.filters
-                                              if key in label_map))
+                                              if key in label_map
+                                              and str(self.filters[key]) in label_map[key][self.language]))
         
         return title
     
@@ -88,6 +91,7 @@ class BarPlot(Plot):
     def plot_graph(self, df, img_path=None):
         
         plt.rcParams["figure.figsize"] = (15, 6)
+        plt.rcParams["font.size"] = fontsize
         
         labels = df.columns.tolist()
         
@@ -136,12 +140,12 @@ class BarPlot(Plot):
                 # Add the annotation
                 axes.bar_label(c, labels=labels, label_type="center", 
                             rotation=0, 
-                            fontsize=9)
+                            fontsize=fontsize)
         
         if self.total:
             # annotate the top of the bar with the full count
             axes.bar_label(axes.containers[-1], label_type="edge",
-                        rotation=0, fontsize=9, fmt=self.bar_format)
+                        rotation=0, fontsize=fontsize, fmt=self.bar_format)
         
         self.plot_or_save(plt, img_path=img_path)
 
@@ -198,19 +202,21 @@ class Regressor():
         # y = ax + b
         self.x, self.y = x, y
         self.reg = linregress(x, y, alternative="two-sided")
+        self.n_decimals = 4
         
     def get_slope(self):
-        return self.reg.slope
+        return round(self.reg.slope, self.n_decimals)
 
     def get_intercept(self):
-        return self.reg.intercept
+        return round(self.reg.intercept, self.n_decimals)
         
     def get_slope_p_value(self):
-        return self.reg.pvalue
+        return round(self.reg.pvalue, self.n_decimals)
         
     def get_slope_confidence_interval(self, fraction):
         side = abs(t.ppf((1 - fraction) / 2, len(self.x) - 2)) * self.reg.stderr
-        return [self.get_slope() - side, self.get_slope() + side]
+        return [round(self.get_slope() - side, self.n_decimals),
+                round(self.get_slope() + side, self.n_decimals)]
     
     def get_r_squared(self):
-        return self.reg.rvalue ** 2
+        return round(self.reg.rvalue ** 2, self.n_decimals)

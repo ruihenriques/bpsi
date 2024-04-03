@@ -93,9 +93,11 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                 
                 if drug == "Cloropromazina":
                     drug = "Clorpromazina"
+                elif drug == "Ácido valpróico":
+                    drug = "Ácido valproico"
                 
                 if drug not in drug_dict:
-                    continue # Irrelevant drug
+                    print("Missing drug:", drug)
                 
                 if location_id not in locations_dict:
                     # Location not checked yet
@@ -222,6 +224,8 @@ def get_missing_drugs_and_boxes(min_year, max_year):
                     
                 if drug == "Cloropromazina":
                     drug = "Clorpromazina"
+                elif drug == "Ácido valpróico":
+                    drug = "Ácido vaproico"
                     
                 if drug not in drug_dict:
                     missing_drugs[drug] = True

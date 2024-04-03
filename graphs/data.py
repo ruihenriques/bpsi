@@ -278,19 +278,3 @@ class PopulationDemographicsInfo(BPSIData):
             df = df.stack("year").to_frame()
             df.columns = ["population"]
         return df
-    
-    #def get_dataframe(self):
-    #    
-    #    print(self.variables)
-    #    data = self.get_data()
-    #    
-    #    df = pd.DataFrame.from_records(data)
-    #    
-    #    variables = self.variables
-    #    if self.divide_by == "year":
-    #        variables += convert_to_iterable(self.divide_by)
-    #    
-    #    df = df.set_index(variables)
-    #    
-    #    print(df)
-    #    return df

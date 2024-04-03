@@ -2,7 +2,7 @@ from data import PrescriptionInfo, PrescriptionInfoConsumptionRatio, PopulationD
 from plot import BarPlot, Regressor
 from calendar import isleap
 from mappings import gender_plot_colours
-import pandas
+from utils import convert_to_iterable
                 
 drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina", "Zolpidem", "Estabilizador De Humor", "Lítio"]
 non_minor_age_groups = ["18-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"]
@@ -12,6 +12,7 @@ def get_prescription_plot(metric, variable, min_year, max_year, normalise_by=Non
     year_filters = [{"year": list(range(min_year, max_year+1))}]
     age_group_filters = [{"age_group": non_minor_age_groups}]
     filters = list({**x, **y, **z} for x in drug_class_filters for y in year_filters for z in age_group_filters)
+    divide_by = convert_to_iterable(divide_by)
     
     for filter in filters:
         
@@ -29,37 +30,30 @@ def get_prescription_plot(metric, variable, min_year, max_year, normalise_by=Non
         is_metric_dids = metric in ["sum_dispensed_dids", "sum_prescribed_dids"]
         
         if normalise_by or is_metric_dids:
-            pop_info = PopulationDemographicsInfo(df_vars, filters=year_filters[0], divide_by=divide_by)
+            pop_info = PopulationDemographicsInfo(normalise_by, filters=year_filters[0], divide_by=divide_by)
             pop_data = pop_info.get_dataframe()
             
         if normalise_by:
             # Get population distribution by district
             # For each district, divide each age group's population by its total
-            pop_data_by_district = pop_data.groupby(level=["district", "year"], axis=0).sum()
+            pop_data_by_district = pop_data.groupby(level=["district", "year"] + divide_by, axis=0).sum()
             frac_pop_data_by_district_and_age_group = pop_data.div(pop_data_by_district)
-            
+
             # Get population distribution at the national level
             # For each age group, divide its population by the total population
-            national_pop_data = pop_data_by_district.groupby(level=["year"], axis=0).sum()
-            national_pop_data_by_age_group = pop_data.groupby(level=["age_group", "year"], axis=0).sum()
+            national_pop_data = pop_data_by_district.groupby(level=["year"] + divide_by, axis=0).sum()
+            national_pop_data_by_age_group = pop_data.groupby(level=["age_group", "year"] + divide_by, axis=0).sum()
             frac_national_pop_data_by_age_group = national_pop_data_by_age_group.div(national_pop_data)
-            
+
             # This way, we can divide the national ratio by each district's age group ratio
             # Values with unknown districts are not normalised (ratio = 1)
             normalisation_ratio = frac_national_pop_data_by_age_group \
                                     .div(frac_pop_data_by_district_and_age_group) \
                                     .fillna(1)
-             
-            if divide_by is None:
-                normalisation_ratio.columns = [metric]
-            elif divide_by in normalisation_ratio.index.names:
-                new_index_names = normalisation_ratio.index.names.copy()
-                new_index_names.remove(divide_by)
-                normalisation_ratio = normalisation_ratio.reset_index() \
-                                        .pivot_table(index=new_index_names, columns=divide_by)
-                normalisation_ratio.columns = normalisation_ratio.columns.droplevel()
             
-            data_total = data.mul(normalisation_ratio).groupby(level=variable).sum()
+            normalisation_ratio.columns = data.columns
+            
+            data_total = data.mul(normalisation_ratio).groupby(level=variable + divide_by).sum()
             if regression:
                 data = data.mul(normalisation_ratio).groupby(level=["age_group", "year"]).sum().unstack("age_group")
             else:
@@ -129,17 +123,17 @@ def get_users_plot(variable, divide_by=None):
 
 if __name__ == "__main__":
     get_prescription_plot("sum_prescribed_dids", "year", 2019, 2022, normalise_by=["district", "age_group"], divide_by="gender", regression=True)
-    get_prescription_plot("sum_prescribed_dids", "year", 2019, 2022, normalise_by=["district", "age_group"], divide_by="gender", total=True)
-    get_prescription_plot("sum_dispensed_dids", "year", 2019, 2022, normalise_by=["district", "age_group"], divide_by="gender", regression=True)
-    get_prescription_plot("sum_dispensed_dids", "year", 2019, 2022, normalise_by=["district", "age_group"], divide_by="gender", total=True)
+    #get_prescription_plot("sum_prescribed_dids", "year", 2019, 2022, normalise_by=["district", "age_group"], divide_by="gender", total=True)
+    #get_prescription_plot("sum_dispensed_dids", "year", 2019, 2022, normalise_by=["district", "age_group"], divide_by="gender", regression=True)
+    #get_prescription_plot("sum_dispensed_dids", "year", 2019, 2022, normalise_by=["district", "age_group"], divide_by="gender", total=True)
     ##for year in range(2019, 2023):
     ##    get_prescription_plot("sum_prescribed_dids", "age_group", year, year, normalise_by=["district", "age_group"], total=True)
     ##    get_prescription_plot("sum_dispensed_dids", "age_group", year, year, normalise_by=["district", "age_group"], total=True)
     ##get_prescription_plot("sum_prescribed_dids", "med_specialty", 2019, 2022, normalise_by=["district", "age_group"], divide_by="year")
     ##get_prescription_plot("sum_dispensed_dids", "med_specialty", 2019, 2022, normalise_by=["district", "age_group"], divide_by="year")
-    get_prescription_plot("prescription_count", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
-    get_prescription_plot("consumption_ratio", "year", 2019, 2022, total=True)
-    get_prescription_plot("sum_regular_price", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True)
-    get_prescription_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True)
-    get_users_plot("drug_class", "year")
-    get_users_plot("drug_name", "year")
+    #get_prescription_plot("prescription_count", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
+    #get_prescription_plot("consumption_ratio", "year", 2019, 2022, total=True)
+    #get_prescription_plot("sum_regular_price", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True)
+    #get_prescription_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True)
+    #get_users_plot("drug_class", "year")
+    #get_users_plot("drug_name", "year")

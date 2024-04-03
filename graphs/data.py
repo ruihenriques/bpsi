@@ -30,7 +30,7 @@ class BPSIData(ABC):
     def get_request_metrics(self):
         return convert_to_iterable(self.metric)
     
-    def get_data(self):
+    def get_dataframe(self):
         
         variables = self.get_request_variables()
         if self.divide_by is not None:
@@ -48,16 +48,14 @@ class BPSIData(ABC):
             #json["order_by"] = [(metric, self.ascending) for metric in metrics]
             json["order_by"] = [("drug_class", self.ascending) for variable in variables]
             
-        return self.request_data(json=json)
+        data = self.request_data(json=json)
+        
+        return pd.DataFrame.from_records(data)
     
     def customise_df(self, df):
         return df
     
-    def get_dataframe(self):
-        
-        data = self.get_data()
-        
-        df = pd.DataFrame.from_records(data)
+    def reshape_dataframe(self):
 
         if self.divide_by:
             df = df.pivot(index=self.variables, columns=self.divide_by)

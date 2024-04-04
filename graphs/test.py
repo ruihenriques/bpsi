@@ -32,6 +32,5 @@ normalisation_ratio = frac_national_pop_data_by_age_group \
                         .fillna(1)
 
 normalisation_ratio.columns = data.columns
-                        
-print(normalisation_ratio)
-print(data * normalisation_ratio)
+data = data.mul(normalisation_ratio).groupby(level=["age_group", "year"] + divide_by).sum()
+print(data)

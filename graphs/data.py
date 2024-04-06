@@ -59,9 +59,11 @@ class BPSIData(ABC):
     def reshape_dataframe(self, df, regression=False):
         
         variables, divide_by = convert_to_iterable(self.variables), convert_to_iterable(self.divide_by)
+        
         if regression:
             variables.append("age_group")
         df = df.groupby(level=variables + divide_by).sum().reset_index()
+        
         if self.divide_by:
             df = df.pivot(index=variables, columns=divide_by)
             df.columns = df.columns.droplevel()

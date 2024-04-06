@@ -10,13 +10,14 @@ class BPSIData(ABC):
 
     def __init__(self, metric, variables, endpoint, 
                  language="EN", filters=None, divide_by=None,
-                 rel_freq_bars=False, ascending=None):
+                 extra_variables=None, rel_freq_bars=False, ascending=None):
         
         self.metric = metric
         self.variables = variables
         self.language = language
         self.filters = filters
         self.divide_by = divide_by
+        self.extra_variables = extra_variables
         self.rel_freq_bars = rel_freq_bars
         self.ascending = ascending
         self.url = self.root_url + endpoint
@@ -30,9 +31,9 @@ class BPSIData(ABC):
     def get_request_metrics(self):
         return convert_to_iterable(self.metric)
     
-    def get_data(self):
+    def get_dataframe(self):
         
-        variables = self.get_request_variables()
+        variables = list(set(self.get_request_variables() + convert_to_iterable(self.extra_variables)))
         if self.divide_by is not None:
             variables = convert_to_iterable(self.divide_by) + variables
         metrics = convert_to_iterable(self.get_request_metrics())
@@ -48,23 +49,27 @@ class BPSIData(ABC):
             #json["order_by"] = [(metric, self.ascending) for metric in metrics]
             json["order_by"] = [("drug_class", self.ascending) for variable in variables]
             
-        return self.request_data(json=json)
+        data = self.request_data(json=json)
+        
+        return pd.DataFrame.from_records(data)
     
     def customise_df(self, df):
         return df
     
-    def get_dataframe(self):
+    def reshape_dataframe(self, df, regression=False):
         
-        data = self.get_data()
+        variables, divide_by = convert_to_iterable(self.variables), convert_to_iterable(self.divide_by)
         
-        df = pd.DataFrame.from_records(data)
-
+        if regression:
+            variables.append("age_group")
+        df = df.groupby(level=variables + divide_by).sum().reset_index()
+        
         if self.divide_by:
-            df = df.pivot(index=self.variables, columns=self.divide_by)
+            df = df.pivot(index=variables, columns=divide_by)
             df.columns = df.columns.droplevel()
         else:
             df = df.set_index(self.variables)
-            
+        
         df = self.customise_df(df)
         
         try:
@@ -87,10 +92,11 @@ class PrescriptionInfo(BPSIData):
     
     def __init__(self, metric, variable,
                  language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
+                 extra_variables=None, rel_freq_bars=False, ascending=None):
         
         super().__init__(metric, variable, "/prescriptions",
                          language=language, filters=filters, divide_by=divide_by, 
+                         extra_variables=extra_variables,
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
         
     def get_request_metrics(self):
@@ -108,10 +114,11 @@ class PrescriptionInfoConsumptionRatio(PrescriptionInfo):
         
     def __init__(self, variable,
                  language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
+                 extra_variables=None, rel_freq_bars=False, ascending=None):
         
         super().__init__("consumption_ratio", variable,
                          language=language, filters=filters, divide_by=divide_by, 
+                         extra_variables=extra_variables,
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
         
     def get_request_metrics(self):

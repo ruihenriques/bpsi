@@ -3,6 +3,8 @@ import requests
 def convert_to_iterable(value):
     if type(value) in [list, tuple]:
         return value
+    if value is None:
+        return []
     return [value]
 
 def million_formatter(x, pos):

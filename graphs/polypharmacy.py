@@ -25,19 +25,19 @@ def week_to_year_and_week(week):
     return 2020 + (week - 1) // 53, (week - 1) % 53 + 1
 
 def calculate_estimated_period_of_exposure(args):
-    drug_box_epe, drug_box, quantile = args
-    print("Calculating EPE for drug box", drug_box)
+    drug_epe, drug, quantile = args
+    print("Calculating EPE for drug box", drug)
     
-    if len(drug_box_epe) == 1:
-        result = list(drug_box_epe.values())[0][0][0]
+    if len(drug_epe) == 1:
+        result = list(drug_epe.values())[0][0][0]
     else:
-        result = list(reduce(operator.add, [x[0] for x in drug_box_epe.values()]))
+        result = list(reduce(operator.add, [x[0] for x in drug_epe.values()]))
         if len(result) > 0:
             result = round(np.quantile(result, quantile))
         else:
             result = 0
             
-    return drug_box, quantile, result
+    return drug, quantile, result
 
 def add_estimated_periods_of_exposure(quantile):
         
@@ -55,22 +55,22 @@ def add_estimated_periods_of_exposure(quantile):
             disps_info = pair["dispensations"]
             
             for disp in disps_info:
-                year, week, drug_box, quantity = eval(disp)
+                year, week, drug, quantity = eval(disp)
                 week = year_and_week_to_week(year, week)
                 
-                if drug_box not in epe:
-                    epe[drug_box] = {}
+                if drug not in epe:
+                    epe[drug] = {}
                     
-                if user_id not in epe[drug_box]:
-                    epe[drug_box][user_id] = [[], week, quantity]
-                elif epe[drug_box][user_id][1] == week:
-                    epe[drug_box][user_id][2] += quantity
+                if user_id not in epe[drug]:
+                    epe[drug][user_id] = [[], week, quantity]
+                elif epe[drug][user_id][1] == week:
+                    epe[drug][user_id][2] += quantity
                 else:
-                    period = (week - epe[drug_box][user_id][1]) / epe[drug_box][user_id][2]
+                    period = (week - epe[drug][user_id][1]) / epe[drug][user_id][2]
                     if period <= 26: # Ignore dispensations with a gap longer than 26 weeks (half a year)
-                        epe[drug_box][user_id][0].append(period)
-                    epe[drug_box][user_id][1] = week
-                    epe[drug_box][user_id][2] = quantity
+                        epe[drug][user_id][0].append(period)
+                    epe[drug][user_id][1] = week
+                    epe[drug][user_id][2] = quantity
             
         if len(disps) < limit:
             break
@@ -79,7 +79,7 @@ def add_estimated_periods_of_exposure(quantile):
         
     print("Fetched")
     with Pool() as pool:
-        periods = pool.map(calculate_estimated_period_of_exposure, [(epe[drug_box], drug_box, quantile) for drug_box in epe])
+        periods = pool.map(calculate_estimated_period_of_exposure, [(epe[drug], drug, quantile) for drug in epe])
     
     request_data(root_url + "/epe/add", json={"periods": periods})
 
@@ -194,7 +194,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
             for disp in disps_info:
                 
                 # TODO: Get demographic values from queries
-                presc_id, disp_id, year, week, drug_box, drug, quantity, \
+                presc_id, disp_id, year, week, drug, quantity, \
                     med_spec, municipality, district, gender, age_group = eval(disp)
                     
                 # Potential TODO: Maybe add info related to DDD and costs for additional metrics?
@@ -202,7 +202,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
                 week = year_and_week_to_week(year, week)
                 
                 # Approximation of last week of consumption of the dispensed boxes
-                delta_week = int(epe[drug_box]["period"]) * quantity
+                delta_week = epe[drug]["period"] * quantity
                 max_week = week + delta_week - 1
                 
                 if drug in drug_max_week and week <= drug_max_week[drug]:

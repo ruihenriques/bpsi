@@ -9,13 +9,13 @@ root_url = "http://localhost:8000/bpsi"
 limit = 5 * 10**5
 
 #test_data = [{"user_id": 1, "dispensations": [
-#    '1, 1, 2020, 1, 477, "Ácido valpróico", 1, "Psiquiatria", "Barreiro", "Setúbal", "M", "60-69"',
-#    '2, 2, 2020, 3, 470, "Ácido valpróico", 2, "Neurologia", "Moita", "Setúbal", "M", "70-79"',
-#    '2, 3, 2020, 9, 473, "Ácido valpróico", 2, "Neurologia", "Moita", "Setúbal", "M", "70-79"',
-#    '3, 4, 2020, 14, 263, "Alprazolam", 2, "Cardiologia", "Setúbal", "Setúbal", "M", "70-79"',
-#    '3, 5, 2020, 17, 135, "Alprazolam", 2, "Cardiologia", "Setúbal", "Setúbal", "M", "70-79"',
-#    '3, 6, 2020, 19, 135, "Alprazolam", 2, "Cardiologia", "Setúbal", "Setúbal", "M", "70-79"',
-#    '4, 7, 2020, 23, 121, "Bromazepam", 2, "Neurologia", "Seixal", "Setúbal", "M", "70-79"',
+#    '1, 1, 2020, 1, 477, "Ácido valpróico", 1, 1.5, 1.23, 0.56, "Psiquiatria", "Barreiro", "Setúbal", "M", "60-69"',
+#    '2, 2, 2020, 3, 470, "Ácido valpróico", 2, 9, 6.46, 3.14, "Neurologia", "Moita", "Setúbal", "M", "70-79"',
+#    '2, 3, 2020, 9, 473, "Ácido valpróico", 2, 9, 7.41, 5.24, "Neurologia", "Moita", "Setúbal", "M", "70-79"',
+#    '3, 4, 2020, 14, 263, "Alprazolam", 2, 3, 12.11, 1.41, "Cardiologia", "Setúbal", "Setúbal", "M", "70-79"',
+#    '3, 5, 2020, 17, 135, "Alprazolam", 2, 3, 7.11, 5.41, "Cardiologia", "Setúbal", "Setúbal", "M", "70-79"',
+#    '3, 6, 2020, 19, 135, "Alprazolam", 2, 3, 2.11, 0.41, "Cardiologia", "Setúbal", "Setúbal", "M", "70-79"',
+#    '4, 7, 2020, 23, 121, "Bromazepam", 2, 3, 9.92, 1.26, "Neurologia", "Seixal", "Setúbal", "M", "70-79"',
 #]}]
 
 def year_and_week_to_week(year, week):
@@ -103,6 +103,9 @@ def add_overlap(overlaps, drug_set, week_disps):
             overlaps[drug_set][2].add(disp[0])
             overlaps[drug_set][3].add(disp[1])
             overlaps[drug_set][4].add(disp[2])
+            overlaps[drug_set][5] += disp[3]
+            overlaps[drug_set][6] += disp[4]
+            overlaps[drug_set][7] += disp[5]
 
 def add_if_polypharmacy(occurences, overlaps, min_week_overlap, municipalities, med_specialties):
     # The remaining combinations are no longer active
@@ -114,11 +117,16 @@ def add_if_polypharmacy(occurences, overlaps, min_week_overlap, municipalities, 
             presc_ids = sorted(list(v[2]))
             disp_ids = sorted(list(v[3]))
             occ_med_specialties = v[4]
+            sum_dispensed_ddds = v[5]
+            regular_price = v[6]
+            copayment = v[7]
             spec_info = [med_specialties[x] for x in occ_med_specialties]
             spec_majors = sorted(list(x[0] for x in spec_info))
             spec_groups = sorted(list(x[1] for x in spec_info))
             occ_med_specialties = sorted(list(occ_med_specialties))
-            occurence = v[1] + [nuts3, nuts2, nuts1, sorted(list(k)), presc_ids, disp_ids, occ_med_specialties, spec_groups, spec_majors]
+            occurence = v[1] + [nuts3, nuts2, nuts1, sorted(list(k)), presc_ids, disp_ids, 
+                                sum_dispensed_ddds, regular_price, copayment,
+                                occ_med_specialties, spec_groups, spec_majors]
             occurences.append(occurence)
 
 def add_overlaps(occurences, drug_set, overlaps, week_disps, first_info, min_week_overlap, municipalities, med_specialties):
@@ -143,8 +151,8 @@ def add_overlaps(occurences, drug_set, overlaps, week_disps, first_info, min_wee
     if drug_set not in new_overlaps:
         
         # week_count, [user_id, gender, age_group, municipality, district]
-        # presc_ids, disp_ids, med_specialties
-        new_overlaps[drug_set] = [1, first_info, set(), set(), set()]
+        # presc_ids, disp_ids, med_specialties, sum_dispensed_ddds, regular_price, copayment
+        new_overlaps[drug_set] = [1, first_info, set(), set(), set(), 0, 0, 0]
         add_overlap(new_overlaps, drug_set, week_disps)
     
     # Process overlaps that have been interrupted
@@ -194,11 +202,10 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
             for disp in disps_info:
                 
                 # TODO: Get demographic values from queries
-                presc_id, disp_id, year, week, drug, quantity, \
+                presc_id, disp_id, year, week, drug, quantity, sum_dispensed_ddds, \
+                    regular_price, copayment, \
                     med_spec, municipality, district, gender, age_group = eval(disp)
-                    
-                # Potential TODO: Maybe add info related to DDD and costs for additional metrics?
-                    
+                                        
                 week = year_and_week_to_week(year, week)
                 
                 # Approximation of last week of consumption of the dispensed boxes
@@ -213,7 +220,8 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
                 
                 mod_disps_info.append([drug, week, max_week,
                                        gender, age_group, municipality, district,
-                                       presc_id, disp_id, med_spec])
+                                       presc_id, disp_id, med_spec,
+                                       sum_dispensed_ddds, regular_price, copayment])
                 
             overall_max_week = max(drug_max_week.values())
 

@@ -82,6 +82,10 @@ class SameClassPolypharmacyView(models.Model):
     age_group = models.CharField(max_length=7)
     prescribed_drugs = ArrayField(models.CharField(max_length=35))
     count_prescribed_drugs = models.PositiveIntegerField()
+    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    regular_price = models.DecimalField(max_digits=7, decimal_places=2)
+    copayment = models.DecimalField(max_digits=7, decimal_places=2)
     count_presc_details = models.PositiveIntegerField()
 
     def save(self, *args, **kwargs):
@@ -108,6 +112,10 @@ class MultiClassPolypharmacyView(models.Model):
     prescribed_drug_classes = ArrayField(models.CharField(max_length=25))
     prescribed_drugs = ArrayField(models.CharField(max_length=35))
     count_prescribed_drugs = models.PositiveIntegerField()
+    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    regular_price = models.DecimalField(max_digits=7, decimal_places=2)
+    copayment = models.DecimalField(max_digits=7, decimal_places=2)
     count_presc_details = models.PositiveIntegerField()
 
     def save(self, *args, **kwargs):
@@ -133,6 +141,10 @@ class TotalPolypharmacyView(models.Model):
     age_group = models.CharField(max_length=7)
     prescribed_drugs = ArrayField(models.CharField(max_length=35))
     count_prescribed_drugs = models.PositiveIntegerField()
+    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    regular_price = models.DecimalField(max_digits=7, decimal_places=2)
+    copayment = models.DecimalField(max_digits=7, decimal_places=2)
     count_presc_details = models.PositiveIntegerField()
 
     def save(self, *args, **kwargs):
@@ -254,6 +266,9 @@ class TimeTotalPolypharmacyView(models.Model):
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
     dispensed_drugs = ArrayField(models.CharField(max_length=40))
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    regular_price = models.DecimalField(max_digits=7, decimal_places=2)
+    copayment = models.DecimalField(max_digits=7, decimal_places=2)
     med_specialties = ArrayField(models.CharField(max_length=45))
     spec_groups = ArrayField(models.CharField(max_length=30))
     spec_majors = ArrayField(models.CharField(max_length=30))
@@ -272,6 +287,9 @@ class TimeSameClassPolypharmacyView(models.Model):
     nuts1 = models.CharField(max_length=30)
     drug_class = models.CharField(max_length=25)
     dispensed_drugs = ArrayField(models.CharField(max_length=40))
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    regular_price = models.DecimalField(max_digits=7, decimal_places=2)
+    copayment = models.DecimalField(max_digits=7, decimal_places=2)
     med_specialties = ArrayField(models.CharField(max_length=45))
     spec_groups = ArrayField(models.CharField(max_length=30))
     spec_majors = ArrayField(models.CharField(max_length=30))
@@ -289,6 +307,9 @@ class TimeMultiClassPolypharmacyView(models.Model):
     nuts2 = models.CharField(max_length=30)
     nuts1 = models.CharField(max_length=30)
     dispensed_drug_classes = ArrayField(models.CharField(max_length=25))
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    regular_price = models.DecimalField(max_digits=7, decimal_places=2)
+    copayment = models.DecimalField(max_digits=7, decimal_places=2)
     med_specialties = ArrayField(models.CharField(max_length=45))
     spec_groups = ArrayField(models.CharField(max_length=30))
     spec_majors = ArrayField(models.CharField(max_length=30))

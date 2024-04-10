@@ -28,6 +28,9 @@ class Migration(migrations.Migration):
                              week || ', ' ||
                              '"' || drug_name || '", ' ||
                              dispensed_qty || ', ' ||
+                             dispensed_qty * ddds_per_box || ', ' ||
+                             regular_price || ', ' ||
+                             copayment || ', ' ||
                              '"' || med_specialty || '", ' ||
                              '"' || municipality || '", ' ||
                              '"' || district || '", ' ||

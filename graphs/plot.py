@@ -65,7 +65,7 @@ class BarPlot(Plot):
                  language="EN", filters=None, divide_by=None, plot_colours=None, 
                  stacked=False, style=None, x_formatter=None, y_formatter=None, 
                  rel_freq=False, rel_freq_labels=False, total=False, 
-                 bar_format="{:.3f}", kind="bar"):
+                 bar_format="{:.3f}", kind="bar", average=None):
         
         super().__init__(language, metric, variable, rel_freq=rel_freq,
                  filters=filters, divide_by=divide_by, plot_colours=plot_colours)
@@ -77,7 +77,7 @@ class BarPlot(Plot):
         self.rel_freq_labels = rel_freq_labels
         self.total = total
         self.bar_format = bar_format
-        
+        self.average = average
         self.kind = kind
         
         if self.kind == "barh": 
@@ -116,9 +116,13 @@ class BarPlot(Plot):
             y_axis.get_major_formatter().set_scientific(False)
             if len(df.index) > 10: # Rotate x-axis labels to make them fit
                 plt.setp(axes.get_xticklabels(), rotation=45, ha="right")
+            if self.average is not None:
+                axes.axhline(self.average, linestyle="--", color="orange")
         else:
             x_axis.get_major_formatter().set_scientific(False)
             axes.invert_yaxis() # Otherwise the order of the bars is reversed
+            if self.average is not None:
+                axes.axvline(self.average, linestyle="--", color="orange")
         
         #if x_formatter:
         #    x_axis.set_major_formatter(x_formatter)

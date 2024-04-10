@@ -31,13 +31,13 @@ def normalise_data(data, pop_data, divide_by, regression, variable):
         data = data.mul(normalisation_ratio).groupby(level=list(set(["age_group", "year"] + divide_by))).sum()
         x = data_total.groupby(level=list(set([variable, "year"]))).sum() \
                         .assign(gender="Total").set_index("gender", append=True) \
-                        .reorder_levels(data_total.index.names)
+                        .reorder_levels(data_total.index.names) # Needed because otherwise Pandas orders randomly
         data_total = pd.concat([data_total, x])
         return data, data_total
  
     return data_total, None
 
-def extrapolate_drug(missing_drug, year_filters, age_group_filters, metric, variable, normalise_by, divide_by, df_vars):
+def extrapolate_drug(data, missing_drug, year_filters, age_group_filters, metric, variable, normalise_by, divide_by, df_vars):
     #Missing drugs
     drug_filters = {"drug_name": missing_drug}
     
@@ -45,7 +45,7 @@ def extrapolate_drug(missing_drug, year_filters, age_group_filters, metric, vari
     if metric == "consumption_ratio":
         extra_info = PrescriptionInfoConsumptionRatio(variable, extra_variables=normalise_by, filters=extra_filters, divide_by=divide_by)
     else:
-        extra_info = PrescriptionInfo(metric, variable, extra_variables=normalise_by, filters=extra_filters, divide_by=divide_by, ascending=ascending)
+        extra_info = PrescriptionInfo(metric, variable, extra_variables=normalise_by, filters=extra_filters, divide_by=divide_by)
     extra_data = extra_info.get_dataframe()
     
     # Set up dataframe to create a column for each combination of values
@@ -78,7 +78,7 @@ def ddds_to_dids(data, pop_data, district=False):
         pop_data = pop_data.groupby(level="year").sum()
     pop_data = pop_data.reset_index(level="year")
     pop_data["population"] *= pop_data["year"].apply(lambda year: 365 + isleap(year))
-    pop_data = pop_data.set_index("year", append=True)
+    pop_data = pop_data.set_index("year", append=district)
     data = data.drop(columns="I", errors="ignore")
     pop_data.columns = data.columns
     data = (data * 1000) / pop_data
@@ -105,11 +105,56 @@ def get_regression(old_df, metric, variable, drug_class_file_name, total=False):
     if total:
         drug_class_file_name += "_total"
     df.to_csv(f"../results/" + metric + "_" + variable + "_" + drug_class_file_name + ".csv")
+         
+def get_dataframe(metric, variable, min_year, max_year,
+                  normalise_by, divide_by, bar_format,
+                  total, regression, ascending,
+                  fix_missing_values, missing_drugs,
+                  full_filter, year_filters, age_group_filters):
+    
+    df_vars = list(set([variable] + normalise_by + divide_by))
+        
+    if metric == "consumption_ratio":
+        info = PrescriptionInfoConsumptionRatio(variable, extra_variables=normalise_by, filters=full_filter, divide_by=divide_by)
+    else:
+        info = PrescriptionInfo(metric, variable, extra_variables=normalise_by, filters=full_filter, divide_by=divide_by, ascending=ascending)
+    
+    data = info.get_dataframe()
+    data = data.set_index(df_vars)
+    
+    if fix_missing_values and min_year <= 2019 <= max_year and full_filter["drug_class"] in missing_drugs:
+        for missing_drug in missing_drugs[full_filter["drug_class"]]:
+            data = extrapolate_drug(data, missing_drug, year_filters, age_group_filters, metric, variable, normalise_by, divide_by, df_vars)
+    
+    is_metric_dids = metric in ["sum_dispensed_dids", "sum_prescribed_dids"]
+    
+    if normalise_by != [] or is_metric_dids:
+        pop_info = PopulationDemographicsInfo(normalise_by, filters=year_filters, divide_by=divide_by)
+        pop_data = pop_info.get_dataframe().set_index(normalise_by + divide_by)
+        
+    data_total = None 
+    
+    if normalise_by != []:
+        data, data_total = normalise_data(data, pop_data, divide_by, regression, variable)
+        
+    if is_metric_dids:
+        data = ddds_to_dids(data, pop_data, district = "dids" in metric and variable == "district")
+        if regression:
+            data_total = ddds_to_dids(data_total, pop_data)
+        
+    data = info.reshape_dataframe(data, regression=regression)
+    
+    return data, data_total
                 
-def get_prescription_plot(metric, variable, min_year, max_year, 
-                          normalise=False, divide_by=None, bar_format="{:.3f}",
-                          total=False, regression=False, ascending=None,
-                          fix_missing_values=False):
+def get_plot(metric, variable, min_year, max_year, 
+             normalise=False, divide_by=None, bar_format="{:.4f}",
+             total=False, regression=False, ascending=None,
+             fix_missing_values=False, average=False):
+    
+    missing_drugs = {"Antipsicótico": ["Clozapina", "Cariprazina"]}
+    
+    if average:
+        assert min_year == max_year and variable == "district"
     
     if min_year == max_year and max_year < 2020:
         drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina"]
@@ -123,49 +168,39 @@ def get_prescription_plot(metric, variable, min_year, max_year,
     filters = list({**x, **year_filters, **age_group_filters} for x in drug_class_filters)
     divide_by = convert_to_iterable(divide_by)
     normalise_by = ["year", "age_group", "district"] if normalise else []
-    missing_drugs = {"Antipsicótico": ["Clozapina", "Cariprazina"]}
     
     for filter in filters:
         
-        df_vars = list(set([variable] + normalise_by + divide_by))
+        data, data_total = get_dataframe(metric, variable, min_year, max_year,
+                                         normalise_by, divide_by, bar_format,
+                                         total, regression, ascending,
+                                         fix_missing_values, missing_drugs,
+                                         filter, year_filters, age_group_filters)
         
-        if metric == "consumption_ratio":
-            info = PrescriptionInfoConsumptionRatio(variable, extra_variables=normalise_by, filters=filter, divide_by=divide_by)
-        else:
-            info = PrescriptionInfo(metric, variable, extra_variables=normalise_by, filters=filter, divide_by=divide_by, ascending=ascending)
-        
-        data = info.get_dataframe()
-        data = data.set_index(df_vars)
-        
-        if fix_missing_values and min_year <= 2019 <= max_year:
-            for missing_drug in missing_drugs[filter["drug_class"]]:
-                data = extrapolate_drug(missing_drug, year_filters, age_group_filters, metric, variable, normalise_by, divide_by, df_vars)
-        
-        is_metric_dids = metric in ["sum_dispensed_dids", "sum_prescribed_dids"]
-        
-        if normalise or is_metric_dids:
-            pop_info = PopulationDemographicsInfo(normalise_by, filters=year_filters, divide_by=divide_by)
-            pop_data = pop_info.get_dataframe().set_index(normalise_by + divide_by)
-            
-        if normalise:
-            data, data_total = normalise_data(data, pop_data, divide_by, regression, variable)
-            
-        if is_metric_dids:
-            data = ddds_to_dids(data, pop_data, district = "dids" in metric and variable == "district")
-            if regression:
-                data_total = ddds_to_dids(data_total, pop_data)
-                
         drug_class_file_name = filter["drug_class"].replace("/", "_")
         if min_year == max_year:
             drug_class_file_name += "_" + str(min_year)
-            
-        data = info.reshape_dataframe(data, regression=regression)
         
         if regression:
             get_regression(data, metric, variable, drug_class_file_name)
             get_regression(data_total, metric, variable, drug_class_file_name, total=True)
         else:
-            plot = BarPlot(metric, variable, filters=filter, stacked=True, plot_colours=gender_plot_colours, total=total, bar_format=bar_format, kind="barh")
+            if average:
+                average_value_df, _ = get_dataframe(metric, "year", min_year, max_year,
+                                                    normalise_by, divide_by, bar_format,
+                                                    total, regression, ascending,
+                                                    fix_missing_values, missing_drugs,
+                                                    filter, year_filters, age_group_filters)
+                
+                # Convert from dataframe to the single value
+                average_value = average_value_df.values.sum()
+                
+            else:
+                average_value = None
+            
+            plot = BarPlot(metric, variable, filters=filter, stacked=True, 
+                           plot_colours=gender_plot_colours, total=total, 
+                           bar_format=bar_format, kind="bar", average=average_value)
             plot.plot_graph(data, img_path="../results/" + metric + "_" + variable + "_" + drug_class_file_name)
         
 def get_users_plot(variable, divide_by=None):
@@ -190,17 +225,17 @@ def get_users_plot(variable, divide_by=None):
 
 
 if __name__ == "__main__":
-    #get_prescription_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", regression=True, fix_missing_values=True)
-    #get_prescription_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", total=True, fix_missing_values=True)
+    #get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", regression=True, fix_missing_values=True)
+    get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", total=True, fix_missing_values=True)
     ##for year in range(2019, 2023):
-    ##    get_prescription_plot("sum_dispensed_dids", "age_group", year, year, divide_by="gender", normalise=True, total=True)
+    ##    get_plot("sum_dispensed_dids", "age_group", year, year, divide_by="gender", normalise=True, total=True)
     ##for year in range(2019, 2023):
-    ##    get_prescription_plot("sum_dispensed_dids", "med_specialty", year, year, divide_by="gender", normalise=True, total=True)
-    #get_prescription_plot("sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
-    #get_prescription_plot("sum_dispensed_dids", "med_specialty", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
-    get_prescription_plot("sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True)
-    #get_prescription_plot("prescription_count", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
-    #get_prescription_plot("sum_regular_price", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
-    #get_prescription_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
+    ##    get_plot("sum_dispensed_dids", "spec_group", year, year, divide_by="gender", normalise=True, total=True)
+    get_plot("sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
+    get_plot("sum_dispensed_dids", "spec_group", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
+    get_plot("sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, average=True)
+    #get_plot("prescription_count", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
+    #get_plot("sum_regular_price", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
+    #get_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
     #get_users_plot("drug_class", "year")
     #get_users_plot("drug_name", "year")

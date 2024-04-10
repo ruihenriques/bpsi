@@ -73,7 +73,7 @@ class BPSIData(ABC):
         df = self.customise_df(df)
         
         try:
-            df.rename(index=label_map[self.variables][self.language], inplace=True)
+            df = df.rename(index=label_map[self.variables][self.language])
         except Exception as e:
             pass
         
@@ -84,7 +84,7 @@ class BPSIData(ABC):
         if self.ascending is None:
             df = df.sort_index()
         else:
-            df.sort_values(by=df.columns[-1], ascending=self.ascending, inplace=True)
+            df = df.sort_values(by=df.columns[0], ascending=self.ascending)
 
         return df   
     

@@ -79,7 +79,7 @@ def ddds_to_dids(data, pop_data, district=False):
     pop_data = pop_data.reset_index(level="year")
     pop_data["population"] *= pop_data["year"].apply(lambda year: 365 + isleap(year))
     pop_data = pop_data.set_index("year", append=district)
-    data = data.drop(columns="I", errors="ignore")
+    #data = data.drop(columns="I", errors="ignore")
     pop_data.columns = data.columns
     data = (data * 1000) / pop_data
     data = data.loc[:, data.any()]
@@ -225,17 +225,14 @@ def get_users_plot(variable, divide_by=None):
 
 
 if __name__ == "__main__":
-    #get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", regression=True, fix_missing_values=True)
-    get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", total=True, fix_missing_values=True)
-    ##for year in range(2019, 2023):
-    ##    get_plot("sum_dispensed_dids", "age_group", year, year, divide_by="gender", normalise=True, total=True)
-    ##for year in range(2019, 2023):
-    ##    get_plot("sum_dispensed_dids", "spec_group", year, year, divide_by="gender", normalise=True, total=True)
-    get_plot("sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
-    get_plot("sum_dispensed_dids", "spec_group", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
-    get_plot("sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, average=True)
+    get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", regression=True, fix_missing_values=True)
+    #get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", total=True, fix_missing_values=True)
     #get_plot("prescription_count", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
     #get_plot("sum_regular_price", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
     #get_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
+    #get_plot("sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
+    #get_plot("sum_dispensed_dids", "spec_group", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
+    #get_plot("sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, average=True, ascending=False)
+    #get_plot("sum_dispensed_dids", "drug_name", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
     #get_users_plot("drug_class", "year")
     #get_users_plot("drug_name", "year")

@@ -117,11 +117,13 @@ class BarPlot(Plot):
             if len(df.index) > 10: # Rotate x-axis labels to make them fit
                 plt.setp(axes.get_xticklabels(), rotation=45, ha="right")
             if self.average is not None:
+                plt.text(17.4, self.average * 1.03, f"National average: {self.average.round(4)}", color="orange", fontweight="demibold", horizontalalignment="right")
                 axes.axhline(self.average, linestyle="--", color="orange")
         else:
             x_axis.get_major_formatter().set_scientific(False)
             axes.invert_yaxis() # Otherwise the order of the bars is reversed
             if self.average is not None:
+                # TODO: Add text
                 axes.axvline(self.average, linestyle="--", color="orange")
         
         #if x_formatter:

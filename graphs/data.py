@@ -84,7 +84,12 @@ class BPSIData(ABC):
         if self.ascending is None:
             df = df.sort_index()
         else:
-            df = df.sort_values(by=df.columns[0], ascending=self.ascending)
+            if len(df.columns) > 1:
+                df["Total"] = df.sum(axis=1)
+                df = df.sort_values(by="Total", ascending=self.ascending)
+                df = df.drop(columns="Total")
+            else:
+                df = df.sort_values(ascending=self.ascending)
 
         return df   
     

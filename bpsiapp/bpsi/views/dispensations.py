@@ -45,7 +45,7 @@ def add_estimated_periods_of_exposure(request):
     if "periods" not in data:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
 
-    period_objects = [DrugEstimatedPeriodOfExposure(box_id=info[0], quantile=info[1], period=info[2])
+    period_objects = [DrugEstimatedPeriodOfExposure(drug=info[0], quantile=info[1], period=info[2])
                       for info in data["periods"]]
     
     DrugEstimatedPeriodOfExposure.objects.bulk_create(period_objects)

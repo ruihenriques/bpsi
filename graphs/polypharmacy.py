@@ -26,16 +26,16 @@ def week_to_year_and_week(week):
 
 def calculate_estimated_period_of_exposure(args):
     drug_epe, drug, quantile = args
-    print("Calculating EPE for drug box", drug)
-    
-    if len(drug_epe) == 1:
-        result = list(drug_epe.values())[0][0][0]
-    else:
+    print("Calculating EPE for", drug)
+        
+    try:
         result = list(reduce(operator.add, [x[0] for x in drug_epe.values()]))
         if len(result) > 0:
             result = round(np.quantile(result, quantile))
         else:
             result = 0
+    except:
+        result = 0
             
     return drug, quantile, result
 
@@ -74,7 +74,7 @@ def add_estimated_periods_of_exposure(quantile):
             
         if len(disps) < limit:
             break
-        
+            
         count += limit
         
     print("Fetched")
@@ -302,4 +302,5 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
     request_data(root_url + "/time-polypharmacy/multi-class/add", json={"data": multi_class_occurrences})
                 
 if __name__ == "__main__":
-    get_polypharmacy_info()
+    add_estimated_periods_of_exposure(0.75)
+    #get_polypharmacy_info()

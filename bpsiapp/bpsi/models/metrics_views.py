@@ -262,13 +262,7 @@ class TimeTotalPolypharmacyView(models.Model):
     age_group = models.CharField(max_length=7)
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
-    nuts3 = models.CharField(max_length=30)
-    nuts2 = models.CharField(max_length=30)
-    nuts1 = models.CharField(max_length=30)
     dispensed_drugs = ArrayField(models.CharField(max_length=40))
-    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
-    regular_price = models.DecimalField(max_digits=7, decimal_places=2)
-    copayment = models.DecimalField(max_digits=7, decimal_places=2)
     med_specialties = ArrayField(models.CharField(max_length=45))
     spec_groups = ArrayField(models.CharField(max_length=30))
     spec_majors = ArrayField(models.CharField(max_length=30))
@@ -282,14 +276,8 @@ class TimeSameClassPolypharmacyView(models.Model):
     age_group = models.CharField(max_length=7)
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
-    nuts3 = models.CharField(max_length=30)
-    nuts2 = models.CharField(max_length=30)
-    nuts1 = models.CharField(max_length=30)
     drug_class = models.CharField(max_length=25)
     dispensed_drugs = ArrayField(models.CharField(max_length=40))
-    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
-    regular_price = models.DecimalField(max_digits=7, decimal_places=2)
-    copayment = models.DecimalField(max_digits=7, decimal_places=2)
     med_specialties = ArrayField(models.CharField(max_length=45))
     spec_groups = ArrayField(models.CharField(max_length=30))
     spec_majors = ArrayField(models.CharField(max_length=30))
@@ -303,13 +291,7 @@ class TimeMultiClassPolypharmacyView(models.Model):
     age_group = models.CharField(max_length=7)
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
-    nuts3 = models.CharField(max_length=30)
-    nuts2 = models.CharField(max_length=30)
-    nuts1 = models.CharField(max_length=30)
     dispensed_drug_classes = ArrayField(models.CharField(max_length=25))
-    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
-    regular_price = models.DecimalField(max_digits=7, decimal_places=2)
-    copayment = models.DecimalField(max_digits=7, decimal_places=2)
     med_specialties = ArrayField(models.CharField(max_length=45))
     spec_groups = ArrayField(models.CharField(max_length=30))
     spec_majors = ArrayField(models.CharField(max_length=30))
@@ -357,3 +339,66 @@ class TimeTotalPolypharmacyUsersView(models.Model):
     class Meta:
         managed = False
         db_table = "bpsi_time_total_polypharmacy_users_view"
+        
+class TimeTotalPolypharmacyDispensationsView(models.Model):
+    drug_name = models.CharField(max_length=40)
+    drug_subclass = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
+    gender = models.CharField(max_length=1) # This might change with time (transgender people)!
+    age_group = models.CharField(max_length=7) # This might change with time!
+    municipality = models.CharField(max_length=30)
+    district = models.CharField(max_length=20)
+    med_specialty = models.CharField(max_length=45)
+    spec_group = models.CharField(max_length=30)
+    spec_major = models.CharField(max_length=30)
+    disp_occurences = models.PositiveSmallIntegerField()
+    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_regular_price = models.DecimalField(max_digits=12, decimal_places=2)
+    sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
+    event_count = models.PositiveSmallIntegerField()
+    
+    class Meta:
+        db_table = "bpsi_time_total_polypharmacy_disps_view"
+        
+class TimeSameClassPolypharmacyDispensationsView(models.Model):
+    drug_name = models.CharField(max_length=40)
+    drug_subclass = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
+    gender = models.CharField(max_length=1) # This might change with time (transgender people)!
+    age_group = models.CharField(max_length=7) # This might change with time!
+    municipality = models.CharField(max_length=30)
+    district = models.CharField(max_length=20)
+    med_specialty = models.CharField(max_length=45)
+    spec_group = models.CharField(max_length=30)
+    spec_major = models.CharField(max_length=30)
+    disp_occurences = models.PositiveSmallIntegerField()
+    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_regular_price = models.DecimalField(max_digits=12, decimal_places=2)
+    sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
+    event_count = models.PositiveSmallIntegerField()
+    
+    class Meta:
+        db_table = "bpsi_time_same_class_polypharmacy_disps_view"
+        
+class TimeMultiClassPolypharmacyDispensationsView(models.Model):
+    drug_name = models.CharField(max_length=40)
+    drug_subclass = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
+    gender = models.CharField(max_length=1) # This might change with time (transgender people)!
+    age_group = models.CharField(max_length=7) # This might change with time!
+    municipality = models.CharField(max_length=30)
+    district = models.CharField(max_length=20)
+    med_specialty = models.CharField(max_length=45)
+    spec_group = models.CharField(max_length=30)
+    spec_major = models.CharField(max_length=30)
+    disp_occurences = models.PositiveSmallIntegerField()
+    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_regular_price = models.DecimalField(max_digits=12, decimal_places=2)
+    sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
+    event_count = models.PositiveSmallIntegerField()
+    
+    class Meta:
+        db_table = "bpsi_time_multi_class_polypharmacy_disps_view"

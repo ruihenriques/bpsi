@@ -13,54 +13,172 @@ class Migration(migrations.Migration):
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_time_total_polypharmacy_view AS
             SELECT gender, age_group,
-                   municipality, district, nuts3, nuts2, nuts1,
+                   municipality, district,
                    dispensed_drugs, 
-                   COUNT(dispensed_drugs) AS count_dispensed_drugs,
-                   SUM(sum_dispensed_ddds) AS sum_dispensed_ddds,
-                   SUM(regular_price) AS sum_regular_price,
-                   SUM(copayment) AS sum_copayment,
-                   med_specialties, spec_groups, spec_majors,
+                   med_specialties, spec_groups, spec_majors
+                   CARDINALITY(dispensed_drugs) AS count_dispensed_drugs,
                    COUNT(*) AS event_count
-            FROM bpsi_time_total_polypharmacy_event
+            FROM (SELECT p.gender, p.age_group,
+                         p.municipality, p.district,
+                         ARRAY_AGG(d.drug_name ORDER BY d.drug_name) AS dispensed_drugs, 
+                         ARRAY_AGG(d.med_specialty ORDER BY d.med_specialty) AS med_specialties, 
+                         ARRAY_AGG(d.spec_group ORDER BY d.spec_group) AS spec_groups, 
+                         ARRAY_AGG(d.spec_major ORDER BY d.spec_major) AS spec_majors
+                  FROM bpsi_time_total_polypharmacy_event AS p
+                  JOIN bpsi_full_dispensation_metrics_data_view AS d
+                  ON p.dispensation_id = d.dispensation_id
+                  GROUP BY p.event_id)
             GROUP BY gender, age_group,
-                     municipality, district, nuts3, nuts2, nuts1,
+                     municipality, district,
                      dispensed_drugs,
                      med_specialties, spec_groups, spec_majors
         """),
 
         migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_time_total_polypharmacy_disps_view AS
+            SELECT drug_name, drug_subclass, drug_class,
+                   gender, age_group,
+                   municipality, district,
+                   med_specialty, spec_group, spec_major,
+                   disp_occurences,
+                   SUM(prescribed_ddds) AS sum_prescribed_ddds,
+                   SUM(dispensed_ddds) AS sum_dispensed_ddds,
+                   SUM(regular_price) AS sum_regular_price,
+                   SUM(copayment) AS sum_copayment
+                   COUNT(*) AS event_count
+            FROM (SELECT *
+                  FROM (SELECT dispensation_id, COUNT(*) AS disp_occurences
+                        FROM bpsi_time_total_polypharmacy_event) AS p
+                  JOIN (SELECT drug_name, drug_subclass, drug_class,
+                               gender, age_group,
+                               municipality, district,
+                               med_specialty, spec_group, spec_major,
+                               prescribed_qty * ddds_per_box AS prescribed_ddds,
+                               dispensed_qty * ddds_per_box AS dispensed_ddds,
+                               regular_price,
+                               copayment
+                        FROM bpsi_full_dispensation_metrics_data_view) AS d
+                  ON p.dispensation_id = d.dispensation_id
+                  GROUP BY p.dispensation_id)
+            GROUP BY drug_name, drug_subclass, drug_class,
+                     gender, age_group,
+                     municipality, district,
+                     med_specialty, spec_group, spec_major,
+                     disp_occurences
+        """),
+
+        migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_time_same_class_polypharmacy_view AS
             SELECT gender, age_group,
-                   municipality, district, nuts3, nuts2, nuts1,
-                   drug_class, dispensed_drugs,
-                   COUNT(dispensed_drugs) AS count_dispensed_drugs,
-                   SUM(sum_dispensed_ddds) AS sum_dispensed_ddds,
-                   SUM(regular_price) AS sum_regular_price,
-                   SUM(copayment) AS sum_copayment,
-                   med_specialties, spec_groups, spec_majors,
+                   municipality, district,
+                   drug_class, dispensed_drugs, 
+                   med_specialties, spec_groups, spec_majors
+                   CARDINALITY(dispensed_drugs) AS count_dispensed_drugs,
                    COUNT(*) AS event_count
-            FROM bpsi_time_same_class_polypharmacy_event
+            FROM (SELECT p.gender, p.age_group,
+                         p.municipality, p.district,
+                         p.drug_class,
+                         ARRAY_AGG(d.drug_name ORDER BY d.drug_name) AS dispensed_drugs, 
+                         ARRAY_AGG(d.med_specialty ORDER BY d.med_specialty) AS med_specialties, 
+                         ARRAY_AGG(d.spec_group ORDER BY d.spec_group) AS spec_groups, 
+                         ARRAY_AGG(d.spec_major ORDER BY d.spec_major) AS spec_majors
+                  FROM bpsi_time_same_class_polypharmacy_event AS p
+                  JOIN bpsi_full_dispensation_metrics_data_view AS d
+                  ON p.dispensation_id = d.dispensation_id
+                  GROUP BY p.event_id)
             GROUP BY gender, age_group,
-                     municipality, district, nuts3, nuts2, nuts1,
+                     municipality, district,
                      drug_class, dispensed_drugs,
                      med_specialties, spec_groups, spec_majors
         """),
 
         migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_time_same_class_polypharmacy_disps_view AS
+            SELECT drug_name, drug_subclass, drug_class,
+                   gender, age_group,
+                   municipality, district,
+                   med_specialty, spec_group, spec_major,
+                   disp_occurences,
+                   SUM(prescribed_ddds) AS sum_prescribed_ddds,
+                   SUM(dispensed_ddds) AS sum_dispensed_ddds,
+                   SUM(regular_price) AS sum_regular_price,
+                   SUM(copayment) AS sum_copayment
+                   COUNT(*) AS event_count
+            FROM (SELECT *
+                  FROM (SELECT dispensation_id, COUNT(*) AS disp_occurences
+                        FROM bpsi_time_same_class_polypharmacy_event) AS p
+                  JOIN (SELECT drug_name, drug_subclass, drug_class,
+                               gender, age_group,
+                               municipality, district,
+                               med_specialty, spec_group, spec_major,
+                               prescribed_qty * ddds_per_box AS prescribed_ddds,
+                               dispensed_qty * ddds_per_box AS dispensed_ddds,
+                               regular_price,
+                               copayment
+                        FROM bpsi_full_dispensation_metrics_data_view) AS d
+                  ON p.dispensation_id = d.dispensation_id
+                  GROUP BY p.dispensation_id)
+            GROUP BY drug_name, drug_subclass, drug_class,
+                     gender, age_group,
+                     municipality, district,
+                     med_specialty, spec_group, spec_major,
+                     disp_occurences
+        """),
+
+        migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_time_multi_class_polypharmacy_view AS
             SELECT gender, age_group,
-                   municipality, district, nuts3, nuts2, nuts1,
+                   municipality, district,
                    dispensed_drug_classes, 
-                   COUNT(dispensed_drug_classes) AS count_dispensed_drug_classes,
-                   SUM(sum_dispensed_ddds) AS sum_dispensed_ddds,
-                   SUM(regular_price) AS sum_regular_price,
-                   SUM(copayment) AS sum_copayment,
-                   med_specialties, spec_groups, spec_majors,
+                   med_specialties, spec_groups, spec_majors
+                   CARDINALITY(dispensed_drug_class) AS count_dispensed_drug_classes,
                    COUNT(*) AS event_count
-            FROM bpsi_time_multi_class_polypharmacy_event
+            FROM (SELECT p.gender, p.age_group,
+                         p.municipality, p.district,
+                         ARRAY_AGG(d.drug_class ORDER BY d.drug_class) AS dispensed_drug_classes, 
+                         ARRAY_AGG(d.med_specialty ORDER BY d.med_specialty) AS med_specialties, 
+                         ARRAY_AGG(d.spec_group ORDER BY d.spec_group) AS spec_groups, 
+                         ARRAY_AGG(d.spec_major ORDER BY d.spec_major) AS spec_majors
+                  FROM bpsi_time_multi_class_polypharmacy_event AS p
+                  JOIN bpsi_full_dispensation_metrics_data_view AS d
+                  ON p.dispensation_id = d.dispensation_id
+                  GROUP BY p.event_id)
             GROUP BY gender, age_group,
-                     municipality, district, nuts3, nuts2, nuts1,
+                     municipality, district,
                      dispensed_drug_classes, 
                      med_specialties, spec_groups, spec_majors
+        """),
+
+        migrations.RunSQL("""
+            CREATE MATERIALIZED VIEW bpsi_time_multi_class_polypharmacy_disps_view AS
+            SELECT drug_name, drug_subclass, drug_class,
+                   gender, age_group,
+                   municipality, district,
+                   med_specialty, spec_group, spec_major,
+                   disp_occurences,
+                   SUM(prescribed_ddds) AS sum_prescribed_ddds,
+                   SUM(dispensed_ddds) AS sum_dispensed_ddds,
+                   SUM(regular_price) AS sum_regular_price,
+                   SUM(copayment) AS sum_copayment
+                   COUNT(*) AS event_count
+            FROM (SELECT *
+                  FROM (SELECT dispensation_id, COUNT(*) AS disp_occurences
+                        FROM bpsi_time_multi_class_polypharmacy_event) AS p
+                  JOIN (SELECT drug_name, drug_subclass, drug_class,
+                               gender, age_group,
+                               municipality, district,
+                               med_specialty, spec_group, spec_major,
+                               prescribed_qty * ddds_per_box AS prescribed_ddds,
+                               dispensed_qty * ddds_per_box AS dispensed_ddds,
+                               regular_price,
+                               copayment
+                        FROM bpsi_full_dispensation_metrics_data_view) AS d
+                  ON p.dispensation_id = d.dispensation_id
+                  GROUP BY p.dispensation_id)
+            GROUP BY drug_name, drug_subclass, drug_class,
+                     gender, age_group,
+                     municipality, district,
+                     med_specialty, spec_group, spec_major,
+                     disp_occurences
         """)
     ]

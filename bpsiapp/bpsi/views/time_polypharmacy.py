@@ -28,7 +28,11 @@ def add_polypharmacy_events(request, table):
     if "data" not in data:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
     
-    events = [table(*event) for user_id in data["data"] for event in data["data"][user_id]]
+    events = []
+    for i, event in enumerate(data["data"]):
+        event, disps = event[:-1], event[-1]
+        for disp_id in disps:
+            events.append(table(i, *event, disp_id))
             
     table.objects.bulk_create(events)
     

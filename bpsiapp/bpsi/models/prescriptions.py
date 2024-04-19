@@ -42,4 +42,4 @@ class DispensationInfo(models.Model):
 class DrugEstimatedPeriodOfExposure(models.Model):
     drug = models.CharField(max_length=40, primary_key=True)
     quantile = models.DecimalField(max_digits=3, decimal_places=2)
-    period = models.FloatField()
+    period = models.PositiveSmallIntegerField()

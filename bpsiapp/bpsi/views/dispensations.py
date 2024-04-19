@@ -65,6 +65,6 @@ def get_estimated_periods_of_exposure(request):
     if "quantile" not in data:
         return JsonResponse({"error": "Quantile missing from data"}, status=400)
         
-    epe = DrugEstimatedPeriodOfExposure.objects.all().filter(Q(quantile=data["quantile"])).values("box_id", "period")
+    epe = DrugEstimatedPeriodOfExposure.objects.all().filter(Q(quantile=data["quantile"])).values("drug", "period")
     
     return JsonResponse(list(epe), safe=False)

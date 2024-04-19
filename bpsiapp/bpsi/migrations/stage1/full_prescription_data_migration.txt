@@ -128,6 +128,30 @@ class Migration(migrations.Migration):
         """),
         migrations.RunSQL("""
             CREATE INDEX bpsi_full_dispensation_metrics_data_view_dispensation_id_idx
-            ON bpsi_full_dispensation_metrics_data_view USING hash (prescription_id)
-        """)
+            ON bpsi_full_dispensation_metrics_data_view USING hash (dispensation_id)
+        """),
+        migrations.RunSQL("""
+            CREATE INDEX bpsi_time_total_polypharmacy_event_dispensation_id_idx
+            ON bpsi_time_total_polypharmacy_event USING hash (dispensation_id)
+        """),
+        migrations.RunSQL("""
+            CREATE INDEX bpsi_time_same_class_polypharmacy_event_dispensation_id_idx
+            ON bpsi_time_same_class_polypharmacy_event USING hash (dispensation_id)
+        """),
+        migrations.RunSQL("""
+            CREATE INDEX bpsi_time_multi_class_polypharmacy_event_dispensation_id_idx
+            ON bpsi_time_multi_class_polypharmacy_event USING hash (dispensation_id)
+        """),
+        migrations.RunSQL("""
+            CREATE INDEX bpsi_time_total_polypharmacy_event_event_id_idx
+            ON bpsi_time_total_polypharmacy_event USING hash (event_id)
+        """),
+        migrations.RunSQL("""
+            CREATE INDEX bpsi_time_same_class_polypharmacy_event_event_id_idx
+            ON bpsi_time_same_class_polypharmacy_event USING hash (event_id)
+        """),
+        migrations.RunSQL("""
+            CREATE INDEX bpsi_time_multi_class_polypharmacy_event_event_id_idx
+            ON bpsi_time_multi_class_polypharmacy_event USING hash (event_id)
+        """),
     ]

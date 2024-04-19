@@ -15,7 +15,7 @@ possible_time_multi_class_polypharmacy_users_variables = {"max_count_dispensed_d
 possible_time_total_polypharmacy_users_variables = {"max_count_dispensed_drugs"}
 possible_time_polypharmacy_users_metrics = {"user_count"}
 
-def add_polypharmacy_events(request, table):
+def add_polypharmacy_events(request, table, param_names):
     
     if not request_has_body(request):
         return JsonResponse({"error": "Invalid JSON"}, status=400)
@@ -29,10 +29,19 @@ def add_polypharmacy_events(request, table):
         return JsonResponse({"error": "Invalid JSON"}, status=400)
     
     events = []
+    
     for i, event in enumerate(data["data"]):
+        
         event, disps = event[:-1], event[-1]
+        params_dict = {"event_id": i}
+        
+        for param_name, event_param in zip(param_names, event, strict=True):
+            params_dict[param_name] = event_param
+            
         for disp_id in disps:
-            events.append(table(i, *event, disp_id))
+            params_dict["dispensation_id"] = disp_id
+            print(params_dict)
+            events.append(table(**params_dict))
             
     table.objects.bulk_create(events)
     
@@ -40,15 +49,18 @@ def add_polypharmacy_events(request, table):
 
 def add_time_total_polypharmacy_events(request):
     
-    return add_polypharmacy_events(request, TimeTotalPolypharmacyEvent)
+    return add_polypharmacy_events(request, TimeTotalPolypharmacyEvent,
+                                   ["user_id", "gender", "age_group", "municipality", "district"])
 
 def add_time_same_class_polypharmacy_events(request):
     
-    return add_polypharmacy_events(request, TimeSameClassPolypharmacyEvent)
+    return add_polypharmacy_events(request, TimeSameClassPolypharmacyEvent,
+                                   ["drug_class", "user_id", "gender", "age_group", "municipality", "district"])
     
 def add_time_multi_class_polypharmacy_events(request):
     
-    return add_polypharmacy_events(request, TimeMultiClassPolypharmacyEvent)
+    return add_polypharmacy_events(request, TimeMultiClassPolypharmacyEvent,
+                                   ["user_id", "gender", "age_group", "municipality", "district"])
 
 def get_time_same_class_polypharmacy_info(request):
     

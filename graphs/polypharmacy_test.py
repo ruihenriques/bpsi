@@ -33,10 +33,6 @@ def get_estimated_periods_of_exposure(quantile):
         
 #########################################################################################################################
         
-def get_subsets(iterable, min_len=1):
-    s = list(iterable)
-    return list(frozenset(x) for x in chain.from_iterable(combinations(s, r) for r in range(min_len, len(s)+1)))
-
 def add_if_polypharmacy(occurences, overlaps, min_week_overlap, drug_class=None):
     for overlap in overlaps.values():
         if overlap[0] >= min_week_overlap:
@@ -49,28 +45,26 @@ def add_overlaps(occurences, drug_set, overlaps, week_disps, first_info, min_wee
     
     new_overlaps = {}
     
-    if len(drug_set) > 0:
+    # There is only an overlap if more than a drug is being consumed at the same time
+    if len(drug_set) >= 2:
         
-        drug_subsets = get_subsets(drug_set, min_len=2)
-        
-        for drug_subset in drug_subsets:
+        for overlap_drug_set in list(overlaps.keys()):
             
-            if drug_subset not in overlaps:
+            if not overlap_drug_set.issubset(drug_set):
                 continue
             
             # Extract the active combinations
             # and add them a week in the overlap period
             # as well as any new information
-            new_overlaps[drug_subset] = overlaps[drug_subset]
-            del overlaps[drug_subset]
+            new_overlaps[overlap_drug_set] = overlaps[overlap_drug_set]
+            del overlaps[overlap_drug_set]
             
-            new_overlaps[drug_subset][0] += 1
+            new_overlaps[overlap_drug_set][0] += 1
             
             # Only add dispensations related to the drugs in the subset
-            for drug, week_disps_by_drug in week_disps.items():
-                if drug in drug_subset:
-                    for disp in week_disps_by_drug:
-                        new_overlaps[drug_subset][-1].add(disp)
+            for drug in overlap_drug_set:
+                for disp in week_disps[drug]:
+                    new_overlaps[overlap_drug_set][-1].add(disp)
                         
         # Add new overlap if it does not exist yet
         if drug_set not in new_overlaps:

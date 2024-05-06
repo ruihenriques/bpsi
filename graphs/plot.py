@@ -40,10 +40,15 @@ class Plot(ABC):
             title += " {} {}".format(and_str, divide_by_str)
             
         if self.filters:
-            title += " ({})".format(", ".join(label_map[key][self.language][str(self.filters[key])]
-                                              for key in self.filters
-                                              if key in label_map
-                                              and str(self.filters[key]) in label_map[key][self.language]))
+            title += " (" + ", ".join(label_map[key][self.language][str(self.filters[key])]
+                                      for key in self.filters
+                                      if key in label_map
+                                      and str(self.filters[key]) in label_map[key][self.language])
+                    
+            if "year" in self.filters and len(self.filters["year"]) == 1:
+                title += ", " + str(self.filters["year"][0])
+            
+            title += ")"
         
         return title
     
@@ -90,7 +95,8 @@ class BarPlot(Plot):
     
     def plot_graph(self, df, img_path=None):
         
-        plt.rcParams["figure.figsize"] = (15, 6)
+        plt.rcParams["figure.figsize"] = (18, 6)
+        #plt.rcParams["figure.figsize"] = (15, 6)
         plt.rcParams["font.size"] = fontsize
         
         labels = df.columns.tolist()

@@ -2,6 +2,7 @@ from bpsi.models import TimeTotalPolypharmacyEvent, TimeSameClassPolypharmacyEve
     TimeSameClassPolypharmacyView, TimeMultiClassPolypharmacyView, TimeTotalPolypharmacyView, \
     TimeSameClassPolypharmacyUsersView, TimeMultiClassPolypharmacyUsersView, TimeTotalPolypharmacyUsersView
 from django.http import JsonResponse, HttpResponse
+from django.db.models import Max
 from .utils import request_has_body, get_table_content
 import json
 
@@ -30,17 +31,22 @@ def add_polypharmacy_events(request, table, param_names):
     
     events = []
     
-    for i, event in enumerate(data["data"]):
+    event_id = table.objects.aggregate(Max("event_id")).get("event_id__max")
+    if event_id is None:
+        event_id = -1
+    
+    for event in data["data"]:
+        
+        event_id += 1
         
         event, disps = event[:-1], event[-1]
-        params_dict = {"event_id": i}
+        params_dict = {"event_id": event_id}
         
         for param_name, event_param in zip(param_names, event, strict=True):
             params_dict[param_name] = event_param
             
         for disp_id in disps:
             params_dict["dispensation_id"] = disp_id
-            print(params_dict)
             events.append(table(**params_dict))
             
     table.objects.bulk_create(events)

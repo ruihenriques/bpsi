@@ -268,7 +268,11 @@ class TimeTotalPolypharmacyView(models.Model):
     spec_majors = ArrayField(models.CharField(max_length=30))
     event_count = models.PositiveSmallIntegerField()
     
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
     class Meta:
+        managed = False
         db_table = "bpsi_time_total_polypharmacy_view"
         
 class TimeSameClassPolypharmacyView(models.Model):
@@ -283,7 +287,11 @@ class TimeSameClassPolypharmacyView(models.Model):
     spec_majors = ArrayField(models.CharField(max_length=30))
     event_count = models.PositiveSmallIntegerField()
     
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
     class Meta:
+        managed = False
         db_table = "bpsi_time_same_class_polypharmacy_view"
         
 class TimeMultiClassPolypharmacyView(models.Model):
@@ -297,7 +305,11 @@ class TimeMultiClassPolypharmacyView(models.Model):
     spec_majors = ArrayField(models.CharField(max_length=30))
     event_count = models.PositiveSmallIntegerField()
     
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
     class Meta:
+        managed = False
         db_table = "bpsi_time_multi_class_polypharmacy_view"
         
 class TimeSameClassPolypharmacyUsersView(models.Model):
@@ -358,7 +370,11 @@ class TimeTotalPolypharmacyDispensationsView(models.Model):
     sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
     event_count = models.PositiveSmallIntegerField()
     
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
     class Meta:
+        managed = False
         db_table = "bpsi_time_total_polypharmacy_disps_view"
         
 class TimeSameClassPolypharmacyDispensationsView(models.Model):
@@ -379,7 +395,11 @@ class TimeSameClassPolypharmacyDispensationsView(models.Model):
     sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
     event_count = models.PositiveSmallIntegerField()
     
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
     class Meta:
+        managed = False
         db_table = "bpsi_time_same_class_polypharmacy_disps_view"
         
 class TimeMultiClassPolypharmacyDispensationsView(models.Model):
@@ -400,5 +420,9 @@ class TimeMultiClassPolypharmacyDispensationsView(models.Model):
     sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
     event_count = models.PositiveSmallIntegerField()
     
+    def save(self, *args, **kwargs):
+        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
+    
     class Meta:
+        managed = False
         db_table = "bpsi_time_multi_class_polypharmacy_disps_view"

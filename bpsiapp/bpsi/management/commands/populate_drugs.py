@@ -21,7 +21,6 @@ def process_drug_classes(drugs, file):
     next(reader)
     for row in reader:
         drug, drug_class, drug_subclass, note = row
-        drug_class, drug_subclass = drug_class.title(), drug_subclass.title()
         drugs[drug] = [drug_class, drug_subclass, note] + drugs[drug]
 
 def insert_data(drug_boxes, drugs):

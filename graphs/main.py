@@ -21,14 +21,25 @@ def normalise_data(data, pop_data, divide_by, regression, variable):
     # This way, we can divide the national ratio by each district's age group ratio
     # Values with unknown districts are not normalised (ratio = 1)
     normalisation_ratio = frac_national_pop_data_by_age_group \
-                            .div(frac_pop_data_by_district_and_age_group) \
-                            .fillna(1)
+                          .div(frac_pop_data_by_district_and_age_group) \
+                          .fillna(1)
+
+    diff_df_levels = list(set(data.index.names) - set(normalisation_ratio.index.names))
+    
+    if len(diff_df_levels) > 0:
+        data = data.unstack(diff_df_levels)
+    
+    normalisation_ratio = normalisation_ratio.reorder_levels(data.index.names)
+    normalisation_ratio = normalisation_ratio[normalisation_ratio.index.isin(data.index)]
+    
+    if len(diff_df_levels) > 0:
+        data = data.stack(diff_df_levels)
     
     normalisation_ratio.columns = data.columns
-    data_total = data.mul(normalisation_ratio).groupby(level=list(set([variable, "year"] + divide_by))).sum()
     
+    data_total = data.mul(normalisation_ratio, fill_value=1).groupby(level=list(set([variable, "year"] + divide_by))).sum()
     if regression:
-        data = data.mul(normalisation_ratio).groupby(level=list(set(["age_group", "year"] + divide_by))).sum()
+        data = data.mul(normalisation_ratio, fill_value=1).groupby(level=list(set(["age_group", "year"] + divide_by))).sum()
         x = data_total.groupby(level=list(set([variable, "year"]))).sum() \
                         .assign(gender="Total").set_index("gender", append=True) \
                         .reorder_levels(data_total.index.names) # Needed because otherwise Pandas orders randomly
@@ -79,7 +90,6 @@ def ddds_to_dids(data, pop_data, district=False):
     pop_data = pop_data.reset_index(level="year")
     pop_data["population"] *= pop_data["year"].apply(lambda year: 365 + isleap(year))
     pop_data = pop_data.set_index("year", append=district)
-    #data = data.drop(columns="I", errors="ignore")
     pop_data.columns = data.columns
     data = (data * 1000) / pop_data
     data = data.loc[:, data.any()]
@@ -111,7 +121,7 @@ def get_dataframe(metric, variable, min_year, max_year,
                   total, regression, ascending,
                   fix_missing_values, missing_drugs,
                   full_filter, year_filters, age_group_filters):
-    
+    print(full_filter)
     df_vars = list(set([variable] + normalise_by + divide_by))
         
     if metric == "consumption_ratio":
@@ -132,11 +142,11 @@ def get_dataframe(metric, variable, min_year, max_year,
         pop_info = PopulationDemographicsInfo(normalise_by, filters=year_filters, divide_by=divide_by)
         pop_data = pop_info.get_dataframe().set_index(normalise_by + divide_by)
         
-    data_total = None 
+    data_total = None
     
     if normalise_by != []:
         data, data_total = normalise_data(data, pop_data, divide_by, regression, variable)
-        
+
     if is_metric_dids:
         data = ddds_to_dids(data, pop_data, district = "dids" in metric and variable == "district")
         if regression:
@@ -151,15 +161,16 @@ def get_plot(metric, variable, min_year, max_year,
              total=False, regression=False, ascending=None,
              fix_missing_values=False, average=False):
     
-    missing_drugs = {"Antipsicótico": ["Clozapina", "Cariprazina"]}
+    missing_drugs = {"Antipsicótico": ["Clozapina", "Cariprazina"],
+                     "Benzodiazepina ou similar": ["Zolpidem"]}
     
     if average:
         assert min_year == max_year and variable == "district"
     
     if min_year == max_year and max_year < 2020:
-        drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina"]
+        drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina ou similar"]
     else:
-        drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina", "Zolpidem", "Estabilizador De Humor", "Lítio"]
+        drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina ou similar", "Outros", "Estabilizador de humor"]
         
     non_minor_age_groups = ["18-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"]
     drug_class_filters = [{"drug_class": class_} for class_ in drug_classes]
@@ -204,7 +215,7 @@ def get_plot(metric, variable, min_year, max_year,
             plot.plot_graph(data, img_path="../results/" + metric + "_" + variable + "_" + drug_class_file_name)
         
 def get_users_plot(variable, divide_by=None):
-    drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina", "Zolpidem", "Estabilizador De Humor", "Lítio"]
+    drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina ou similar", "Outros", "Estabilizador de humor"]
     if variable == "drug_class":
         class_ = UsersInfoByDrugClass
         filters = [{"drug_class": drug_classes}]
@@ -225,14 +236,14 @@ def get_users_plot(variable, divide_by=None):
 
 
 if __name__ == "__main__":
-    get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", regression=True, fix_missing_values=True)
+    #get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", regression=True, fix_missing_values=True)
     #get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", total=True, fix_missing_values=True)
     #get_plot("prescription_count", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
     #get_plot("sum_regular_price", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
     #get_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
     #get_plot("sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
     #get_plot("sum_dispensed_dids", "spec_group", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
-    #get_plot("sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, average=True, ascending=False)
-    #get_plot("sum_dispensed_dids", "drug_name", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
+    get_plot("sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, average=True, ascending=False)
+    get_plot("sum_dispensed_dids", "drug_name", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
     #get_users_plot("drug_class", "year")
     #get_users_plot("drug_name", "year")

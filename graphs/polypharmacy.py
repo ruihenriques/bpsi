@@ -6,17 +6,7 @@ from multiprocessing import Pool
 from itertools import chain, combinations
 
 root_url = "http://localhost:8000/bpsi"
-limit = 5 * 10**5
-
-#test_data = [{"user_id": 1, "dispensations": [
-#    '1, 1, 2020, 1, 477, "Ácido valpróico", 1, 1.5, 1.23, 0.56, "Psiquiatria", "Barreiro", "Setúbal", "M", "60-69"',
-#    '2, 2, 2020, 3, 470, "Ácido valpróico", 2, 9, 6.46, 3.14, "Neurologia", "Moita", "Setúbal", "M", "70-79"',
-#    '2, 3, 2020, 9, 473, "Ácido valpróico", 2, 9, 7.41, 5.24, "Neurologia", "Moita", "Setúbal", "M", "70-79"',
-#    '3, 4, 2020, 14, 263, "Alprazolam", 2, 3, 12.11, 1.41, "Cardiologia", "Setúbal", "Setúbal", "M", "70-79"',
-#    '3, 5, 2020, 17, 135, "Alprazolam", 2, 3, 7.11, 5.41, "Cardiologia", "Setúbal", "Setúbal", "M", "70-79"',
-#    '3, 6, 2020, 19, 135, "Alprazolam", 2, 3, 2.11, 0.41, "Cardiologia", "Setúbal", "Setúbal", "M", "70-79"',
-#    '4, 7, 2020, 23, 121, "Bromazepam", 2, 3, 9.92, 1.26, "Neurologia", "Seixal", "Setúbal", "M", "70-79"',
-#]}]
+limit = 10**5
 
 def year_and_week_to_week(year, week):
     return (year - 2020) * 53 + week
@@ -95,15 +85,9 @@ def get_estimated_periods_of_exposure(quantile):
         
 #########################################################################################################################
         
-def get_subsets(iterable, min_len=1):
-    s = list(iterable)
-    return list(frozenset(x) for x in chain.from_iterable(combinations(s, r) for r in range(min_len, len(s)+1)))
-
 def add_if_polypharmacy(occurences, overlaps, min_week_overlap, drug_class=None):
     for overlap in overlaps.values():
         if overlap[0] >= min_week_overlap:
-            print(overlap)
-            print()
             if drug_class is None:
                 occurences.append(overlap[1:-1] + [list(overlap[-1])])
             else:
@@ -113,28 +97,27 @@ def add_overlaps(occurences, drug_set, overlaps, week_disps, first_info, min_wee
     
     new_overlaps = {}
     
-    if len(drug_set) > 0:
+    # There is only an overlap if more than a drug is being consumed at the same time
+    # Otherwise there is no need to look for them
+    if len(drug_set) >= 2:
         
-        drug_subsets = get_subsets(drug_set, min_len=2)
-        
-        for drug_subset in drug_subsets:
+        for overlap_drug_set in list(overlaps.keys()):
             
-            if drug_subset not in overlaps:
+            if not overlap_drug_set.issubset(drug_set):
                 continue
             
             # Extract the active combinations
             # and add them a week in the overlap period
             # as well as any new information
-            new_overlaps[drug_subset] = overlaps[drug_subset]
-            del overlaps[drug_subset]
+            new_overlaps[overlap_drug_set] = overlaps[overlap_drug_set]
+            del overlaps[overlap_drug_set]
             
-            new_overlaps[drug_subset][0] += 1
+            new_overlaps[overlap_drug_set][0] += 1
             
             # Only add dispensations related to the drugs in the subset
-            for drug, week_disps_by_drug in week_disps.items():
-                if drug in drug_subset:
-                    for disp in week_disps_by_drug:
-                        new_overlaps[drug_subset][-1].add(disp)
+            for drug in overlap_drug_set:
+                for disp in week_disps[drug]:
+                    new_overlaps[overlap_drug_set][-1].add(disp)
                         
         # Add new overlap if it does not exist yet
         if drug_set not in new_overlaps:
@@ -158,12 +141,9 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
         print(f"No EPE on database for quantile {quantile}, calculating...")
         add_estimated_periods_of_exposure(quantile=quantile)
         epe = get_estimated_periods_of_exposure(quantile)   
-        
-    total_occurrences = [] # [user_id, disp_info, [disp_id]]
-    same_class_occurrences = [] # [user_id, drug_class, disp_info, [disp_id]]
-    multi_class_occurrences = [] # [user_id, disp_info, [disp_id]]
     
     drugs = request_data(root_url + "/drugs") # drug -> (class, subclass)
+    drugs["Pregabalina"][0] = "Benzodiazepina ou similar"
     
     count = 0
     
@@ -172,7 +152,12 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
         print(f"Fetching from {count + 1} to {count + limit}")
         disps = request_data(root_url + "/dispensations/full", json={"offset": count, "limit": limit})
         
+        total_occurrences = [] # [user_id, disp_info, [disp_id]]
+        same_class_occurrences = [] # [user_id, drug_class, disp_info, [disp_id]]
+        multi_class_occurrences = [] # [user_id, disp_info, [disp_id]]
+        
         for pair in disps:
+            
             user_id = pair["user_id"]
             disps_info = pair["dispensations"]
             
@@ -182,7 +167,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
             overall_min_week = None
             drug_max_week = {}
             mod_disps_info = []
-            
+                        
             for disp in disps_info:
                 
                 disp_id, year, week, drug, quantity, municipality, district, age_group, gender = eval(disp)
@@ -213,6 +198,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
             multi_class_overlaps = {} # Drug classes -> [exp_period, [disp_id]]
 
             for week in range(int(overall_min_week), int(overall_max_week) + 1):
+                
                 week_disps = {} # Drug -> [disp_id]
                 week_disps_by_class = {} # Class -> [disp_id]
                 week_drugs_by_class = {} # Class -> [drug]
@@ -244,7 +230,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
 
                 week_drugs = frozenset(week_disps.keys())
                 week_drug_classes = frozenset(week_drugs_by_class.keys())
-                
+                                
                 total_overlaps = add_overlaps(total_occurrences,
                                               week_drugs, total_overlaps,
                                               week_disps, first_info, min_week_overlap)
@@ -268,14 +254,18 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
             for drug_class, overlaps in same_class_overlaps.items():
                 add_if_polypharmacy(same_class_occurrences, overlaps, min_week_overlap, drug_class=drug_class)
 
+        print("Sending polypharmacy events...")
+        request_data(root_url + "/time-polypharmacy/total/add", json={"data": total_occurrences})
+        request_data(root_url + "/time-polypharmacy/same-class/add", json={"data": same_class_occurrences})
+        request_data(root_url + "/time-polypharmacy/multi-class/add", json={"data": multi_class_occurrences})
+        
         if len(disps) < limit:
             break
+        
         count += limit
         
     print("Finished!")
-    request_data(root_url + "/time-polypharmacy/total/add", json={"data": total_occurrences})
-    request_data(root_url + "/time-polypharmacy/same-class/add", json={"data": same_class_occurrences})
-    request_data(root_url + "/time-polypharmacy/multi-class/add", json={"data": multi_class_occurrences})
+    
                 
 if __name__ == "__main__":
     #add_estimated_periods_of_exposure(0.75)

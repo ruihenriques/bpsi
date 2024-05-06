@@ -75,13 +75,12 @@ drug_class_map_en = {"Antidepressivo": "Antidepressant",
                      "Antipsicótico": "Antipsychotic",
                      "Ansiolítico": "Anxiolytic",
                      "Sedativo/Hipnótico": "Sedative/Hypnotic",
-                     "Estabilizador De Humor": "Mood Stabiliser",
-                     "Benzodiazepina": "Benzodiazepine",
-                     "Lítio": "Lithium",
-                     "Zolpidem": "Zolpidem"}
+                     "Estabilizador de humor": "Mood Stabiliser",
+                     "Benzodiazepina ou similar": "Benzodiazepine or similar",
+                     "Outros": "Others"}
 
 drug_class_map = {"EN": drug_class_map_en,
-                  "PT": {"Estabilizador De Humor": "Estabilizador de Humor"}}
+                  "PT": {"Estabilizador de humor": "Estabilizador de humor"}}
 
 drug_map_en = {"Amissulprida": "Amisulpride",
                "Aripiprazol": "Aripiprazole",
@@ -220,8 +219,8 @@ spec_major_map = {"EN": spec_major_map_en,
                   "PT": {}}
 
 label_map = {"med_specialty": spec_map,
-             "med_specialty_group": spec_group_map,
-             "med_specialty_major": spec_major_map,
+             "spec_group": spec_group_map,
+             "spec_major": spec_major_map,
              "drug_name": drug_map,
              "drug_class": drug_class_map}
 

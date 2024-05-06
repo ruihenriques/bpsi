@@ -32,6 +32,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
+DATA_UPLOAD_MAX_MEMORY_SIZE = None
 
 # Application definition
 

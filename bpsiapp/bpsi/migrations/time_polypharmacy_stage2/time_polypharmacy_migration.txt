@@ -15,7 +15,7 @@ class Migration(migrations.Migration):
             SELECT gender, age_group,
                    municipality, district,
                    dispensed_drugs, 
-                   med_specialties, spec_groups, spec_majors
+                   med_specialties, spec_groups, spec_majors,
                    CARDINALITY(dispensed_drugs) AS count_dispensed_drugs,
                    COUNT(*) AS event_count
             FROM (SELECT p.gender, p.age_group,
@@ -27,7 +27,8 @@ class Migration(migrations.Migration):
                   FROM bpsi_time_total_polypharmacy_event AS p
                   JOIN bpsi_full_dispensation_metrics_data_view AS d
                   ON p.dispensation_id = d.dispensation_id
-                  GROUP BY p.event_id)
+                  GROUP BY p.event_id, p.gender, p.age_group,
+                           p.municipality, p.district) AS a
             GROUP BY gender, age_group,
                      municipality, district,
                      dispensed_drugs,
@@ -59,7 +60,7 @@ class Migration(migrations.Migration):
                                copayment
                         FROM bpsi_full_dispensation_metrics_data_view) AS d
                   ON p.dispensation_id = d.dispensation_id
-                  GROUP BY p.dispensation_id)
+                  GROUP BY p.dispensation_id) AS a
             GROUP BY drug_name, drug_subclass, drug_class,
                      gender, age_group,
                      municipality, district,
@@ -72,7 +73,7 @@ class Migration(migrations.Migration):
             SELECT gender, age_group,
                    municipality, district,
                    drug_class, dispensed_drugs, 
-                   med_specialties, spec_groups, spec_majors
+                   med_specialties, spec_groups, spec_majors,
                    CARDINALITY(dispensed_drugs) AS count_dispensed_drugs,
                    COUNT(*) AS event_count
             FROM (SELECT p.gender, p.age_group,
@@ -85,7 +86,8 @@ class Migration(migrations.Migration):
                   FROM bpsi_time_same_class_polypharmacy_event AS p
                   JOIN bpsi_full_dispensation_metrics_data_view AS d
                   ON p.dispensation_id = d.dispensation_id
-                  GROUP BY p.event_id)
+                  GROUP BY p.event_id, p.gender, p.age_group,
+                           p.municipality, p.district) AS a
             GROUP BY gender, age_group,
                      municipality, district,
                      drug_class, dispensed_drugs,
@@ -117,7 +119,7 @@ class Migration(migrations.Migration):
                                copayment
                         FROM bpsi_full_dispensation_metrics_data_view) AS d
                   ON p.dispensation_id = d.dispensation_id
-                  GROUP BY p.dispensation_id)
+                  GROUP BY p.dispensation_id) AS a
             GROUP BY drug_name, drug_subclass, drug_class,
                      gender, age_group,
                      municipality, district,
@@ -130,7 +132,7 @@ class Migration(migrations.Migration):
             SELECT gender, age_group,
                    municipality, district,
                    dispensed_drug_classes, 
-                   med_specialties, spec_groups, spec_majors
+                   med_specialties, spec_groups, spec_majors,
                    CARDINALITY(dispensed_drug_class) AS count_dispensed_drug_classes,
                    COUNT(*) AS event_count
             FROM (SELECT p.gender, p.age_group,
@@ -142,7 +144,8 @@ class Migration(migrations.Migration):
                   FROM bpsi_time_multi_class_polypharmacy_event AS p
                   JOIN bpsi_full_dispensation_metrics_data_view AS d
                   ON p.dispensation_id = d.dispensation_id
-                  GROUP BY p.event_id)
+                  GROUP BY p.event_id, p.gender, p.age_group,
+                           p.municipality, p.districtd) AS a
             GROUP BY gender, age_group,
                      municipality, district,
                      dispensed_drug_classes, 
@@ -174,7 +177,7 @@ class Migration(migrations.Migration):
                                copayment
                         FROM bpsi_full_dispensation_metrics_data_view) AS d
                   ON p.dispensation_id = d.dispensation_id
-                  GROUP BY p.dispensation_id)
+                  GROUP BY p.dispensation_id) AS a
             GROUP BY drug_name, drug_subclass, drug_class,
                      gender, age_group,
                      municipality, district,

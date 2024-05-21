@@ -96,9 +96,6 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                 elif drug == "Ácido valpróico":
                     drug = "Ácido valproico"
                 
-                if drug not in drug_dict:
-                    print("Missing drug:", drug)
-                
                 if location_id not in locations_dict:
                     # Location not checked yet
                     locations_dict.add(location_id)

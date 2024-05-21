@@ -121,13 +121,18 @@ def get_dataframe(metric, variable, min_year, max_year,
                   total, regression, ascending,
                   fix_missing_values, missing_drugs,
                   full_filter, year_filters, age_group_filters):
-    print(full_filter)
+
     df_vars = list(set([variable] + normalise_by + divide_by))
-        
-    if metric == "consumption_ratio":
-        info = PrescriptionInfoConsumptionRatio(variable, extra_variables=normalise_by, filters=full_filter, divide_by=divide_by)
-    else:
-        info = PrescriptionInfo(metric, variable, extra_variables=normalise_by, filters=full_filter, divide_by=divide_by, ascending=ascending)
+    
+    match metric:
+        case "consumption_ratio":
+            info = PrescriptionInfoConsumptionRatio(variable, extra_variables=normalise_by, filters=full_filter, divide_by=divide_by)
+        case "users_drug_name":
+            info = UsersInfoByDrugName(variable, divide_by=divide_by, filters={"drug_class": full_filter["drug_class"]}, ascending=False)
+        case "users_drug_class":
+            info = UsersInfoByDrugClass(variable, divide_by=divide_by, filters={"drug_class": full_filter["drug_class"]})
+        case _:
+            info = PrescriptionInfo(metric, variable, extra_variables=normalise_by, filters=full_filter, divide_by=divide_by, ascending=ascending)
     
     data = info.get_dataframe()
     data = data.set_index(df_vars)
@@ -158,8 +163,8 @@ def get_dataframe(metric, variable, min_year, max_year,
                 
 def get_plot(metric, variable, min_year, max_year, 
              normalise=False, divide_by=None, bar_format="{:.4f}",
-             total=False, regression=False, ascending=None,
-             fix_missing_values=False, average=False):
+             total=False, regression=False, ascending=None, stacked=True,
+             fix_missing_values=False, average=False, large=False):
     
     missing_drugs = {"Antipsicótico": ["Clozapina", "Cariprazina"],
                      "Benzodiazepina ou similar": ["Zolpidem"]}
@@ -170,7 +175,7 @@ def get_plot(metric, variable, min_year, max_year,
     if min_year == max_year and max_year < 2020:
         drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina ou similar"]
     else:
-        drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina ou similar", "Outros", "Estabilizador de humor"]
+        drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina ou similar", "Pregabalina", "Estabilizador de humor"]
         
     non_minor_age_groups = ["18-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"]
     drug_class_filters = [{"drug_class": class_} for class_ in drug_classes]
@@ -179,6 +184,7 @@ def get_plot(metric, variable, min_year, max_year,
     filters = list({**x, **year_filters, **age_group_filters} for x in drug_class_filters)
     divide_by = convert_to_iterable(divide_by)
     normalise_by = ["year", "age_group", "district"] if normalise else []
+    metric_ = "user_count" if "users" in metric else metric
     
     for filter in filters:
         
@@ -208,42 +214,25 @@ def get_plot(metric, variable, min_year, max_year,
                 
             else:
                 average_value = None
-            
-            plot = BarPlot(metric, variable, filters=filter, stacked=True, 
-                           plot_colours=gender_plot_colours, total=total, 
-                           bar_format=bar_format, kind="bar", average=average_value)
-            plot.plot_graph(data, img_path="../results/" + metric + "_" + variable + "_" + drug_class_file_name)
-        
-def get_users_plot(variable, divide_by=None):
-    drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina ou similar", "Outros", "Estabilizador de humor"]
-    if variable == "drug_class":
-        class_ = UsersInfoByDrugClass
-        filters = [{"drug_class": drug_classes}]
-    else:
-        class_ = UsersInfoByDrugName
-        filters = [{"drug_class": class_} for class_ in drug_classes]
-    for filter in filters:
-        info = class_(variable, divide_by=divide_by, filters=filter, ascending=False)
-        data = info.get_dataframe().set_index([variable] + convert_to_iterable(divide_by))
-        plot_filter = filter if len(filters) > 1 else None
-        plot = BarPlot("user_count", variable, filters=plot_filter)
-        path = "../results/" + "user_count" + "_" + variable
-        if plot_filter is not None:
-            path += "_" + filter["drug_class"].replace("/","_")
-        data = info.reshape_dataframe(data)
-        plot.plot_graph(data, img_path=path)
-        
 
+            plot = BarPlot(metric_, 
+                           variable, filters=filter, stacked=stacked, 
+                           plot_colours=gender_plot_colours if divide_by == ["gender"] else None,
+                           total=total, large=large, kind="bar",
+                           bar_format=bar_format, average=average_value)
+            plot.plot_graph(data, img_path="../results/" + metric_ + "_" + variable + "_" + drug_class_file_name)
 
 if __name__ == "__main__":
     #get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", regression=True, fix_missing_values=True)
-    #get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", total=True, fix_missing_values=True)
-    #get_plot("prescription_count", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
-    #get_plot("sum_regular_price", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
-    #get_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
-    #get_plot("sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
-    #get_plot("sum_dispensed_dids", "spec_group", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
-    get_plot("sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, average=True, ascending=False)
-    get_plot("sum_dispensed_dids", "drug_name", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
-    #get_users_plot("drug_class", "year")
-    #get_users_plot("drug_name", "year")
+    get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", total=True, fix_missing_values=True)
+    get_plot("prescription_count", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
+    get_plot("sum_regular_price", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
+    get_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
+    get_plot("sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
+    get_plot("sum_dispensed_dids", "spec_group", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
+    #get_plot("users_drug_class", "year", 2019, 2022, bar_format="%d", total=True)
+    
+    # Big plots
+    #get_plot("users_drug_name", "drug_name", 2019, 2022, divide_by="year", large=True, stacked=False)
+    get_plot("sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, average=True, ascending=False, large=True)
+    get_plot("sum_dispensed_dids", "drug_name", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False, large=True)

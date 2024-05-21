@@ -3,8 +3,6 @@ import matplotlib.pyplot as plt
 from scipy.stats import linregress, t
 from mappings import *
 
-fontsize = 14
-
 class Plot(ABC):
     
     def __init__(self, language, metric, variable, rel_freq,
@@ -70,7 +68,7 @@ class BarPlot(Plot):
                  language="EN", filters=None, divide_by=None, plot_colours=None, 
                  stacked=False, style=None, x_formatter=None, y_formatter=None, 
                  rel_freq=False, rel_freq_labels=False, total=False, 
-                 bar_format="{:.3f}", kind="bar", average=None):
+                 bar_format="{:.3f}", kind="bar", average=None, large=False):
         
         super().__init__(language, metric, variable, rel_freq=rel_freq,
                  filters=filters, divide_by=divide_by, plot_colours=plot_colours)
@@ -84,6 +82,8 @@ class BarPlot(Plot):
         self.bar_format = bar_format
         self.average = average
         self.kind = kind
+        self.large = large
+        self.fontsize = 14 if large else 18
         
         if self.kind == "barh": 
             # Swap x and y axis for horizontal bar charts
@@ -95,9 +95,8 @@ class BarPlot(Plot):
     
     def plot_graph(self, df, img_path=None):
         
-        plt.rcParams["figure.figsize"] = (18, 6)
-        #plt.rcParams["figure.figsize"] = (15, 6)
-        plt.rcParams["font.size"] = fontsize
+        plt.rcParams["figure.figsize"] = (18, 6) if self.large else (15, 6)
+        plt.rcParams["font.size"] = self.fontsize
         
         labels = df.columns.tolist()
         
@@ -152,12 +151,12 @@ class BarPlot(Plot):
                 # Add the annotation
                 axes.bar_label(c, labels=labels, label_type="center", 
                             rotation=0, 
-                            fontsize=fontsize)
+                            fontsize=self.fontsize)
         
         if self.total:
             # annotate the top of the bar with the full count
             axes.bar_label(axes.containers[-1], label_type="edge",
-                        rotation=0, fontsize=fontsize, fmt=self.bar_format)
+                        rotation=0, fontsize=self.fontsize, fmt=self.bar_format)
         
         self.plot_or_save(plt, img_path=img_path)
 

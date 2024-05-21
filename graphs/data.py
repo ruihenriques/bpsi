@@ -91,6 +91,11 @@ class BPSIData(ABC):
             else:
                 df = df.sort_values(ascending=self.ascending)
 
+        if "spec" in self.variables:
+            other_specs_sum = df.iloc[2:].sum()
+            df = df.iloc[:2]
+            df.loc[label_map[self.variables][self.language]["Outras Especialidades"]] = other_specs_sum
+
         return df   
     
 class PrescriptionInfo(BPSIData):
@@ -110,6 +115,7 @@ class PrescriptionInfo(BPSIData):
     def customise_df(self, df):
         if self.divide_by is None and "dids" in self.metric:
             df.columns = [self.metric]
+            
         return df
         
     # TODO: Create out-of-class function that takes DDDs and population metrics

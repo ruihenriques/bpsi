@@ -181,7 +181,8 @@ def get_plot(metric, variable, min_year, max_year,
     drug_class_filters = [{"drug_class": class_} for class_ in drug_classes]
     year_filters = {"year": list(range(min_year, max_year+1))}
     age_group_filters = {"age_group": non_minor_age_groups}
-    filters = list({**x, **year_filters, **age_group_filters} for x in drug_class_filters)
+    gender_filters = {"gender": ["M", "F"]}
+    filters = list({**x, **year_filters, **age_group_filters, **gender_filters} for x in drug_class_filters)
     divide_by = convert_to_iterable(divide_by)
     normalise_by = ["year", "age_group", "district"] if normalise else []
     metric_ = "user_count" if "users" in metric else metric
@@ -224,15 +225,15 @@ def get_plot(metric, variable, min_year, max_year,
 
 if __name__ == "__main__":
     #get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", regression=True, fix_missing_values=True)
-    get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", total=True, fix_missing_values=True)
-    get_plot("prescription_count", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
-    get_plot("sum_regular_price", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
-    get_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
-    get_plot("sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
-    get_plot("sum_dispensed_dids", "spec_group", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
-    #get_plot("users_drug_class", "year", 2019, 2022, bar_format="%d", total=True)
+    #get_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", total=True, fix_missing_values=True)
+    #get_plot("prescription_count", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
+    #get_plot("sum_regular_price", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
+    #get_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
+    #get_plot("sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
+    #get_plot("sum_dispensed_dids", "spec_group", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
+    #get_plot("users_drug_class", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
     
     # Big plots
-    #get_plot("users_drug_name", "drug_name", 2019, 2022, divide_by="year", large=True, stacked=False)
-    get_plot("sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, average=True, ascending=False, large=True)
-    get_plot("sum_dispensed_dids", "drug_name", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False, large=True)
+    get_plot("users_drug_name", "drug_name", 2019, 2022, divide_by="year", large=True, stacked=False)
+    #get_plot("sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, average=True, ascending=False, large=True)
+    #get_plot("sum_dispensed_dids", "drug_name", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False, large=True)

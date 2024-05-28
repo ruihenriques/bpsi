@@ -128,9 +128,9 @@ def get_dataframe(metric, variable, min_year, max_year,
         case "consumption_ratio":
             info = PrescriptionInfoConsumptionRatio(variable, extra_variables=normalise_by, filters=full_filter, divide_by=divide_by)
         case "users_drug_name":
-            info = UsersInfoByDrugName(variable, divide_by=divide_by, filters={"drug_class": full_filter["drug_class"]}, ascending=False)
+            info = UsersInfoByDrugName(variable, divide_by=divide_by, filters={k: full_filter[k] for k in ["drug_class", "gender"]}, ascending=False)
         case "users_drug_class":
-            info = UsersInfoByDrugClass(variable, divide_by=divide_by, filters={"drug_class": full_filter["drug_class"]})
+            info = UsersInfoByDrugClass(variable, divide_by=divide_by, filters={k: full_filter[k] for k in ["drug_class", "gender"]})
         case _:
             info = PrescriptionInfo(metric, variable, extra_variables=normalise_by, filters=full_filter, divide_by=divide_by, ascending=ascending)
     
@@ -188,13 +188,12 @@ def get_plot(metric, variable, min_year, max_year,
     metric_ = "user_count" if "users" in metric else metric
     
     for filter in filters:
-        
         data, data_total = get_dataframe(metric, variable, min_year, max_year,
                                          normalise_by, divide_by, bar_format,
                                          total, regression, ascending,
                                          fix_missing_values, missing_drugs,
                                          filter, year_filters, age_group_filters)
-        
+                
         drug_class_file_name = filter["drug_class"].replace("/", "_")
         if min_year == max_year:
             drug_class_file_name += "_" + str(min_year)
@@ -231,9 +230,9 @@ if __name__ == "__main__":
     #get_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
     #get_plot("sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
     #get_plot("sum_dispensed_dids", "spec_group", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
-    #get_plot("users_drug_class", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
+    get_plot("users_drug_class", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
     
     # Big plots
-    get_plot("users_drug_name", "drug_name", 2019, 2022, divide_by="year", large=True, stacked=False)
+    #get_plot("users_drug_name", "drug_name", 2019, 2022, divide_by="year", large=True, stacked=False)
     #get_plot("sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, average=True, ascending=False, large=True)
     #get_plot("sum_dispensed_dids", "drug_name", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False, large=True)

@@ -20,7 +20,9 @@ variable_map_en = {"gender": "Gender",
                    "med_specialty": "Medical Specialty",
                    "spec_group": "Specialisation Group",
                    "spec_major": "Specialisation Major Group",
-                   "presc_details": "Drug Combination",
+                   "prescribed_drugs": "Drug Combination",
+                   "count_prescribed_drugs": "Number of Simultaneously Prescribed Drugs",
+                   "count_prescribed_drug_classes": "Number of Simultaneously Prescribed Drug Classes",
                    None: "None"}
 
 variable_map_pt = {"gender": "Género",
@@ -36,7 +38,9 @@ variable_map_pt = {"gender": "Género",
                    "med_specialty": "Especialidade Médica",
                    "spec_group": "Grupo de Especialidades",
                    "spec_major": "Grupo Principal de Especialidades",
-                   "presc_details": "Combinação de Medicamentos",
+                   "prescribed_drugs": "Combinação de Medicamentos",
+                   "count_prescribed_drugs": "Nº de Medicamentos Prescritos Simultaneamente",
+                   "count_prescribed_drug_classes": "Nº de Classes Prescritas Simultaneamente",
                    None: "Nenhuma"}
     
 variable_map = {"EN": variable_map_en,

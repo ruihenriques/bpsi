@@ -53,18 +53,21 @@ def get_table_content(request, table, possible_variables, possible_metrics, addi
     # Ensure that the request is valid
     if "filters" in data:
         
-        if len(data["filters"]) != len(set(data["filters"]) & possible_filters):
-            return JsonResponse({"error": "Invalid filters. The appropriate filters are " + str(possible_filters)}, status=400)
+        filtered_fields = [field.split("__")[0] for field in data["filters"]]
         
-        if "municipality" in data["filters"] and \
-           "district" not in data["filters"]:
+        if len(filtered_fields) != len(set(filtered_fields) & possible_filters):
+            return JsonResponse({"error": f"Invalid filters: {[filter for filter in filtered_fields if filter not in possible_filters]}. The appropriate filters are {possible_filters}."}, status=400)
+        
+        if "municipality" in filtered_fields and \
+           "district" not in filtered_fields:
             return JsonResponse({"error": "Invalid filters. Municipality must be paired up with district!"}, status=400)
     
         for filter in data["filters"]:
             filter_name = filter
-            if not filter.endswith("__in"):
+            if "__" not in filter:
                 filter_name += "__in"
-            if type(data["filters"][filter]) not in [list, tuple]:
+            print(filter_name, type(data["filters"][filter]))
+            if "__in" in filter_name and type(data["filters"][filter]) not in [list, tuple]:
                 data["filters"][filter] = [data["filters"][filter]]
             objects = objects.filter(**{filter_name: data["filters"][filter]})
             
@@ -72,9 +75,8 @@ def get_table_content(request, table, possible_variables, possible_metrics, addi
     
     if "variables" in data:
         
-        print(data["variables"], possible_variables)
         if len(set(data["variables"])) != len(set(data["variables"]) & possible_variables):
-            return JsonResponse({"error": "Invalid variables. The appropriate variables are " + str(possible_variables)}, status=400)
+            return JsonResponse({"error": f"Invalid variables: {[variable for variable in data["variables"] if variable not in possible_variables]}. The appropriate variables are " + str(possible_variables)}, status=400)
 
         if "municipality" in data["variables"] and \
            "district" not in data["variables"]:

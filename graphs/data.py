@@ -33,16 +33,18 @@ class BPSIData(ABC):
     
     def get_dataframe(self):
         
-        variables = list(set(self.get_request_variables() + convert_to_iterable(self.extra_variables)))
+        variables = self.get_request_variables() + convert_to_iterable(self.extra_variables)
         if self.divide_by is not None:
             variables = convert_to_iterable(self.divide_by) + variables
+        variables = list(set(variables))
         metrics = convert_to_iterable(self.get_request_metrics())
         json = {"variables": variables, "metrics": metrics}    
-
+        
         if self.filters is not None:
             filters_copy = deepcopy(self.filters)
             for filter_ in filters_copy:
-                filters_copy[filter_] = convert_to_iterable(filters_copy[filter_])
+                if "__" not in filter_:
+                    filters_copy[filter_] = convert_to_iterable(filters_copy[filter_])
             json["filters"] = filters_copy
 
         if self.ascending is not None:
@@ -51,6 +53,8 @@ class BPSIData(ABC):
             
         data = self.request_data(json=json)
         
+        data = self.fix_lists(data)
+
         return pd.DataFrame.from_records(data)
     
     def customise_df(self, df):
@@ -62,7 +66,7 @@ class BPSIData(ABC):
         
         if regression:
             variables.append("age_group")
-        df = df.groupby(level=variables + divide_by).sum().reset_index()
+        df = df.groupby(level=list(set(variables + divide_by))).sum().reset_index()
         
         if self.divide_by:
             df = df.pivot(index=variables, columns=divide_by)
@@ -90,6 +94,9 @@ class BPSIData(ABC):
                 df = df.drop(columns="Total")
             else:
                 df = df.sort_values(ascending=self.ascending)
+            
+            if len(df) > 20:
+                df = df.iloc[:20]
 
         if "spec" in self.variables:
             other_specs_sum = df.iloc[2:].sum()
@@ -97,6 +104,9 @@ class BPSIData(ABC):
             df.loc[label_map[self.variables][self.language]["Outras Especialidades"]] = other_specs_sum
 
         return df   
+    
+    def fix_lists(self, data):
+        return data
     
 class PrescriptionInfo(BPSIData):
     
@@ -117,9 +127,6 @@ class PrescriptionInfo(BPSIData):
             df.columns = [self.metric]
             
         return df
-        
-    # TODO: Create out-of-class function that takes DDDs and population metrics
-    # and converts into DIDs
     
 class PrescriptionInfoConsumptionRatio(PrescriptionInfo):
         
@@ -140,7 +147,7 @@ class PrescriptionInfoConsumptionRatio(PrescriptionInfo):
         df = df.drop(columns=["sum_prescribed_ddds"]) \
                .rename({"sum_dispensed_ddds": "consumption_ratio"})
         return df
-        
+    
 class UsersInfoByDrugName(BPSIData):
     
     def __init__(self, variable,
@@ -161,126 +168,74 @@ class UsersInfoByDrugClass(BPSIData):
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
      
-class SameClassPolypharmacyInfo(BPSIData):
+class PolypharmacyInfo(BPSIData):
 
-    def __init__(self, variable,
+    def __init__(self, metric, variable, polypharmacy_type,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None, extra_variables=None):
+        
+        super().__init__(metric, variable, "/polypharmacy/" + polypharmacy_type,
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending,
+                         extra_variables=extra_variables)
+        
+    def get_request_metrics(self):
+        return self.metric.replace("dids", "ddds")
+        
+    def customise_df(self, df):
+        if self.divide_by is None and "dids" in self.metric:
+            df.columns = [self.metric]
+            
+        return df
+    
+    def fix_lists(self, data):
+        for entry in data:
+            for key in entry:
+                if type(entry[key]) in (list, tuple):
+                    entry[key] = ", ".join(entry[key])
+                    
+        return data
+        
+class PolypharmacyUsersInfo(BPSIData):
+
+    def __init__(self, variable, polypharmacy_type,
                  language="EN", filters=None, divide_by=None, 
                  rel_freq_bars=False, ascending=None):
         
-        super().__init__("count_presc_details", variable, "/polypharmacy/same-class",
+        super().__init__("user_count", variable, "/users/polypharmacy/" + polypharmacy_type,
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
+        
+class TimePolypharmacyInfo(BPSIData):
+
+    def __init__(self, metric, variable, polypharmacy_type,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__(metric, variable, "/time-polypharmacy/" + polypharmacy_type,
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+    
+    def get_request_metrics(self):
+        return self.metric.replace("dids", "ddds")
+        
+    def customise_df(self, df):
+        if self.divide_by is None and "dids" in self.metric:
+            df.columns = [self.metric]
+            
+        return df
+        
+class TimePolypharmacyUsersInfo(BPSIData):
+
+    def __init__(self, variable, polypharmacy_type,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None,extra_variables=None):
+        
+        super().__init__("user_count", variable, "/users/time-polypharmacy/" + polypharmacy_type,
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending,
+                         extra_variables=extra_variables)
       
-class MultiClassPolypharmacyInfo(BPSIData):
-
-    def __init__(self, variable,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
-        
-        super().__init__("count_presc_details", variable, "/polypharmacy/multi-class",
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-        
-class TotalPolypharmacyInfo(BPSIData):
-
-    def __init__(self, variable,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
-        
-        super().__init__("count_presc_details", variable, "/polypharmacy/total",
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-        
-class SameClassPolypharmacyUsersInfo(BPSIData):
-
-    def __init__(self, variable,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
-        
-        super().__init__("user_count", variable, "/users/polypharmacy/same-class",
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-      
-class MultiClassPolypharmacyUsersInfo(BPSIData):
-
-    def __init__(self, variable,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
-        
-        super().__init__("user_count", variable, "/users/polypharmacy/multi-class",
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-        
-class TotalPolypharmacyUsersInfo(BPSIData):
-
-    def __init__(self, variable,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
-        
-        super().__init__("user_count", variable, "/users/polypharmacy/total",
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-        
-class TimeSameClassPolypharmacyInfo(BPSIData):
-
-    def __init__(self, variable,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
-        
-        super().__init__("event_count", variable, "/time-polypharmacy/same-class",
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-      
-class TimeMultiClassPolypharmacyInfo(BPSIData):
-
-    def __init__(self, variable,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
-        
-        super().__init__("event_count", variable, "/time-polypharmacy/multi-class",
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-        
-class TimeTotalPolypharmacyInfo(BPSIData):
-
-    def __init__(self, variable,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
-        
-        super().__init__("event_count", variable, "/time-polypharmacy/total",
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-        
-class TimeSameClassPolypharmacyUsersInfo(BPSIData):
-
-    def __init__(self, variable,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
-        
-        super().__init__("user_count", variable, "/users/time-polypharmacy/same-class",
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-      
-class TimeMultiClassPolypharmacyUsersInfo(BPSIData):
-
-    def __init__(self, variable,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
-        
-        super().__init__("user_count", variable, "/users/time-polypharmacy/multi-class",
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-        
-class TimeTotalPolypharmacyUsersInfo(BPSIData):
-
-    def __init__(self, variable,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
-        
-        super().__init__("user_count", variable, "/users/time-polypharmacy/total",
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-        
 class PopulationDemographicsInfo(BPSIData):
     
     def __init__(self, variable,

@@ -38,15 +38,20 @@ class Plot(ABC):
             title += " {} {}".format(and_str, divide_by_str)
             
         if self.filters:
-            title += " (" + ", ".join(label_map[key][self.language][str(self.filters[key])]
+            
+            filters_text = " (" + ", ".join(label_map[key][self.language][str(self.filters[key])]
                                       for key in self.filters
                                       if key in label_map
                                       and str(self.filters[key]) in label_map[key][self.language])
                     
             if "year" in self.filters and len(self.filters["year"]) == 1:
-                title += ", " + str(self.filters["year"][0])
+                filters_text += ", " + str(self.filters["year"][0])
             
-            title += ")"
+            filters_text += ")"
+            
+            print(filters_text)
+            if filters_text != " ()":
+                title += filters_text
         
         return title
     

@@ -39,19 +39,17 @@ class Plot(ABC):
             
         if self.filters:
             
-            filters_text = " (" + ", ".join(label_map[key][self.language][str(self.filters[key])]
-                                      for key in self.filters
-                                      if key in label_map
-                                      and str(self.filters[key]) in label_map[key][self.language])
+            filters_text_list = [label_map[key][self.language][str(self.filters[key])]
+                                 for key in self.filters
+                                 if key in label_map
+                                 and str(self.filters[key]) in label_map[key][self.language]]
+                
                     
             if "year" in self.filters and len(self.filters["year"]) == 1:
-                filters_text += ", " + str(self.filters["year"][0])
+                filters_text_list.append(str(self.filters["year"][0]))
             
-            filters_text += ")"
-            
-            print(filters_text)
-            if filters_text != " ()":
-                title += filters_text
+            if filters_text_list != []:
+                title += " (" + ", ".join(filters_text_list) + ")"
         
         return title
     
@@ -155,13 +153,14 @@ class BarPlot(Plot):
                 labels = df_rel[label].round(2).astype(str) + "%"
                 # Add the annotation
                 axes.bar_label(c, labels=labels, label_type="center", 
-                            rotation=0, 
-                            fontsize=self.fontsize)
+                               rotation=0, 
+                               fontsize=self.fontsize)
         
         if self.total:
-            # annotate the top of the bar with the full count
-            axes.bar_label(axes.containers[-1], label_type="edge",
-                        rotation=0, fontsize=self.fontsize, fmt=self.bar_format)
+            dummy_bars = axes.bar(df.index, df_total, alpha=0)  # create a "dummy" bar with total height
+            axes.bar_label(dummy_bars, rotation=0, fontsize=self.fontsize, fmt=self.bar_format)
+
+            #axes.bar_label(axes.containers[-1], rotation=0, fontsize=self.fontsize, fmt=self.bar_format)
         
         self.plot_or_save(plt, img_path=img_path)
 

@@ -49,7 +49,7 @@ class BPSIData(ABC):
 
         if self.ascending is not None:
             #json["order_by"] = [(metric, self.ascending) for metric in metrics]
-            json["order_by"] = [("drug_class", self.ascending) for variable in variables]
+            json["order_by"] = [("drug_class", self.ascending) for _ in variables]
             
         data = self.request_data(json=json)
         
@@ -95,8 +95,8 @@ class BPSIData(ABC):
             else:
                 df = df.sort_values(ascending=self.ascending)
             
-            if len(df) > 20:
-                df = df.iloc[:20]
+            #if len(df) > 20:
+            #    df = df.iloc[:20]
 
         if "spec" in self.variables:
             other_specs_sum = df.iloc[2:].sum()

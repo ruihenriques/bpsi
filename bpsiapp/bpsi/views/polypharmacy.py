@@ -5,7 +5,7 @@ from bpsi.models import SameClassPolypharmacyView, MultiClassPolypharmacyView, T
 possible_same_class_polypharmacy_variables = {"year", "drug_class", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender", "prescribed_drugs", "count_prescribed_drugs"}
 possible_multi_class_polypharmacy_variables = {"year", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender", "prescribed_drug_classes", "prescribed_drugs", "count_prescribed_drug_classes"}
 possible_total_polypharmacy_variables = {"year", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender", "prescribed_drugs", "count_prescribed_drugs"}
-possible_polypharmacy_metrics = {"sum_prescribed_ddds", "sum_dispensed_ddds", "sum_regular_price", "sum_copayment", "count_presc_details"}
+possible_polypharmacy_metrics = {"sum_prescribed_ddds", "sum_dispensed_ddds", "sum_regular_price", "sum_copayment", "event_count"}
 
 possible_same_class_polypharmacy_users_variables = {"year", "gender", "drug_class", "max_count_prescribed_drugs"}
 possible_multi_class_polypharmacy_users_variables = {"year", "gender", "max_count_prescribed_drug_classes"}
@@ -20,7 +20,7 @@ def get_same_class_polypharmacy_info(request):
                          med_specialty, spec_group, spec_major,
                          age_group, gender, 
                          prescribed_drug_classes, prescribed_drugs, count_prescribed_drug_classes]
-    Possible metrics: [count_presc_details]"""
+    Possible metrics: [event_count]"""
     
     return get_table_content(request,
                              SameClassPolypharmacyView,
@@ -36,7 +36,7 @@ def get_multi_class_polypharmacy_info(request):
                          med_specialty, spec_group, spec_major,
                          age_group, gender, 
                          prescribed_drug_classes, prescribed_drugs, count_prescribed_drug_classes]
-    Possible metrics: [count_presc_details]"""
+    Possible metrics: [event_count]"""
     
     return get_table_content(request,
                              MultiClassPolypharmacyView,
@@ -52,7 +52,7 @@ def get_total_polypharmacy_info(request):
                          med_specialty, spec_group, spec_major,
                          age_group, gender, 
                          prescribed_drugs, count_prescribed_drugs]
-    Possible metrics: [count_presc_details]"""
+    Possible metrics: [event_count]"""
     
     return get_table_content(request,
                              TotalPolypharmacyView,

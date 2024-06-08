@@ -57,7 +57,14 @@ class BPSIData(ABC):
 
         return pd.DataFrame.from_records(data)
     
-    def customise_df(self, df):
+    def customise_df_step1(self, df):
+        return df
+    
+    def customise_df_step2(self, df):
+        if "spec" in self.variables:
+            other_specs_sum = df.iloc[2:].sum()
+            df = df.iloc[:2]
+            df.loc[label_map[self.variables][self.language]["Outras Especialidades"]] = other_specs_sum
         return df
     
     def reshape_dataframe(self, df, regression=False):
@@ -74,7 +81,7 @@ class BPSIData(ABC):
         else:
             df = df.set_index(self.variables)
         
-        df = self.customise_df(df)
+        df = self.customise_df_step1(df)
         
         try:
             df = df.rename(index=label_map[self.variables][self.language])
@@ -98,10 +105,7 @@ class BPSIData(ABC):
             #if len(df) > 20:
             #    df = df.iloc[:20]
 
-        if "spec" in self.variables:
-            other_specs_sum = df.iloc[2:].sum()
-            df = df.iloc[:2]
-            df.loc[label_map[self.variables][self.language]["Outras Especialidades"]] = other_specs_sum
+        df = self.customise_df_step2(df)
 
         return df   
     
@@ -122,7 +126,7 @@ class PrescriptionInfo(BPSIData):
     def get_request_metrics(self):
         return self.metric.replace("dids", "ddds")
         
-    def customise_df(self, df):
+    def customise_df_step1(self, df):
         if self.divide_by is None and "dids" in self.metric:
             df.columns = [self.metric]
             
@@ -142,7 +146,7 @@ class PrescriptionInfoConsumptionRatio(PrescriptionInfo):
     def get_request_metrics(self):
         return ["sum_dispensed_ddds", "sum_prescribed_ddds"]
     
-    def customise_df(self, df):
+    def customise_df_step1(self, df):
         df["sum_dispensed_ddds"] /= df["sum_prescribed_ddds"]
         df = df.drop(columns=["sum_prescribed_ddds"]) \
                .rename({"sum_dispensed_ddds": "consumption_ratio"})
@@ -168,33 +172,24 @@ class UsersInfoByDrugClass(BPSIData):
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
      
-class PolypharmacyInfo(BPSIData):
+class PolypharmacyInfo(PrescriptionInfo):
 
     def __init__(self, metric, variable, polypharmacy_type,
                  language="EN", filters=None, divide_by=None, 
                  rel_freq_bars=False, ascending=None, extra_variables=None):
         
-        super().__init__(metric, variable, "/polypharmacy/" + polypharmacy_type,
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending,
-                         extra_variables=extra_variables)
-        
-    def get_request_metrics(self):
-        return self.metric.replace("dids", "ddds")
-        
-    def customise_df(self, df):
-        if self.divide_by is None and "dids" in self.metric:
-            df.columns = [self.metric]
-            
-        return df
+        BPSIData().__init__(metric, variable, "/polypharmacy/" + polypharmacy_type,
+                            language=language, filters=filters, divide_by=divide_by, 
+                            rel_freq_bars=rel_freq_bars, ascending=ascending,
+                            extra_variables=extra_variables)
     
-    def fix_lists(self, data):
-        for entry in data:
-            for key in entry:
-                if type(entry[key]) in (list, tuple):
-                    entry[key] = ", ".join(entry[key])
-                    
-        return data
+    def customise_df_step2(self, df):
+        df = super().customise_df_step2(df)
+        if self.metric == "count_prescribed_drugs":
+            six_plus = df.iloc[4:].sum()
+            df = df.iloc[:4] # 2, 3, 4, 5
+            df.loc["6+"] = six_plus
+        return df
         
 class PolypharmacyUsersInfo(BPSIData):
 
@@ -206,24 +201,23 @@ class PolypharmacyUsersInfo(BPSIData):
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
         
-class TimePolypharmacyInfo(BPSIData):
+    def customise_df_step2(self, df):
+        df = super().customise_df_step2(df)
+        if self.metric == "max_count_prescribed_drugs":
+            six_plus = df.iloc[4:].sum()
+            df = df.iloc[:4] # 2, 3, 4, 5
+            df.loc["6+"] = six_plus
+        return df
+        
+class TimePolypharmacyInfo(PolypharmacyInfo):
 
     def __init__(self, metric, variable, polypharmacy_type,
                  language="EN", filters=None, divide_by=None, 
                  rel_freq_bars=False, ascending=None):
         
-        super().__init__(metric, variable, "/time-polypharmacy/" + polypharmacy_type,
-                         language=language, filters=filters, divide_by=divide_by, 
-                         rel_freq_bars=rel_freq_bars, ascending=ascending)
-    
-    def get_request_metrics(self):
-        return self.metric.replace("dids", "ddds")
-        
-    def customise_df(self, df):
-        if self.divide_by is None and "dids" in self.metric:
-            df.columns = [self.metric]
-            
-        return df
+        BPSIData().__init__(metric, variable, "/time-polypharmacy/" + polypharmacy_type,
+                            language=language, filters=filters, divide_by=divide_by, 
+                            rel_freq_bars=rel_freq_bars, ascending=ascending)
         
 class TimePolypharmacyUsersInfo(BPSIData):
 
@@ -246,7 +240,7 @@ class PopulationDemographicsInfo(BPSIData):
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
     
-    def customise_df(self, df):
+    def customise_df_step1(self, df):
         if self.divide_by == "year":
             df = df.stack("year").to_frame()
             df.columns = ["population"]

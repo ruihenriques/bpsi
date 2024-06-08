@@ -21,7 +21,7 @@ class Migration(migrations.Migration):
                         ORDER BY week ASC) AS row_num
                 FROM bpsi_full_prescription_metrics_data_view
                 WHERE age_group <> '0-17'
-            ) subquery
+            ) SUBQUERY
             WHERE row_num = 1
             GROUP BY year, drug_name, drug_subclass, drug_class, gender;
         """),
@@ -37,7 +37,7 @@ class Migration(migrations.Migration):
                         ORDER BY week ASC) AS row_num
                 FROM bpsi_full_prescription_metrics_data_view
                 WHERE age_group <> '0-17'
-            ) subquery
+            ) SUBQUERY
             WHERE row_num = 1
             GROUP BY year, drug_class, gender;
         """)

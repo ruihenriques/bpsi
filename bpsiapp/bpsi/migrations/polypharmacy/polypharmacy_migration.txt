@@ -23,7 +23,7 @@ class Migration(migrations.Migration):
                    SUM(sum_dispensed_ddds) AS sum_dispensed_ddds,
                    SUM(sum_regular_price) AS sum_regular_price,
                    SUM(sum_copayment) AS sum_copayment,
-                   COUNT(*) AS count_presc_details
+                   COUNT(*) AS event_count
             FROM bpsi_drug_class_polypharmacy_view
             GROUP BY year, drug_class,
                      municipality, district, nuts3, nuts2, nuts1,
@@ -44,7 +44,7 @@ class Migration(migrations.Migration):
                    SUM(sum_dispensed_ddds) AS sum_dispensed_ddds,
                    SUM(sum_regular_price) AS sum_regular_price,
                    SUM(sum_copayment) AS sum_copayment,
-                   COUNT(*) AS count_presc_details
+                   COUNT(*) AS event_count
             FROM bpsi_drug_polypharmacy_view
             GROUP BY year,
                      municipality, district, nuts3, nuts2, nuts1,
@@ -65,7 +65,7 @@ class Migration(migrations.Migration):
                    SUM(sum_dispensed_ddds) AS sum_dispensed_ddds,
                    SUM(sum_regular_price) AS sum_regular_price,
                    SUM(sum_copayment) AS sum_copayment,
-                   COUNT(*) AS count_presc_details
+                   COUNT(*) AS event_count
             FROM bpsi_drug_polypharmacy_view
             GROUP BY year,
                      municipality, district, nuts3, nuts2, nuts1,

@@ -330,27 +330,28 @@ if __name__ == "__main__":
     ##################################################
 
     # Polypharmacy
-    ## Consider starting in 2020 due to new considered drugs
     
     for type in ("total", "same-class", "multi-class"):
         
         count_variable = "count_prescribed_drug_classes" if type == "multi-class" else "count_prescribed_drugs"
+        max_count_variable = "max_count_prescribed_drug_classes" if type == "multi-class" else "max_count_prescribed_drugs"
         
-        #get_polypharmacy_plot(type, "count_presc_details", count_variable, 2019, 2022, divide_by="year", stacked=False)
+        #get_polypharmacy_plot(type, "event_count", count_variable, 2020, 2022, divide_by="year", stacked=False)
         
-        #get_polypharmacy_plot(type, "sum_dispensed_dids", count_variable, 2019, 2022, divide_by="year", normalise=True, bar_format="{:.2f}", stacked=False)
-        #get_polypharmacy_plot(type, "sum_regular_price", count_variable, 2019, 2022, divide_by="year", bar_format="{:.2f}", stacked=False)
-        #get_polypharmacy_plot(type, "sum_copayment", count_variable, 2019, 2022, divide_by="year", bar_format="{:.2f}", stacked=False)
+        #get_polypharmacy_plot(type, "sum_dispensed_dids", count_variable, 2020, 2022, divide_by="year", normalise=True, bar_format="{:.2f}", stacked=False)
+        #get_polypharmacy_plot(type, "sum_regular_price", count_variable, 2020, 2022, divide_by="year", bar_format="{:.2f}", stacked=False)
+        #get_polypharmacy_plot(type, "sum_copayment", count_variable, 2020, 2022, divide_by="year", bar_format="{:.2f}", stacked=False)
         
         get_polypharmacy_plot(type, "sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True, use_threshold=True)
         get_polypharmacy_plot(type, "sum_dispensed_dids", "spec_group" , 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False, use_threshold=True)
         get_polypharmacy_plot(type, "sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, large=True, ascending=False, use_threshold=True)
     
+        get_polypharmacy_plot(type, "user_count", max_count_variable, 2020, 2022, divide_by="year", bar_format="%d", stacked=False)
 
     ## TODO: Raises error
-    #get_polypharmacy_plot("total", "count_presc_details", "year", 2019, 2022, use_threshold=True, divide_by="year", stacked=False)
+    #get_polypharmacy_plot("total", "event_count", "year", 2020, 2022, use_threshold=True, divide_by="year", stacked=False)
     
     ## Not working yet (slow)
-    #get_polypharmacy_plot("total", "count_presc_details", "prescribed_drugs", 2019, 2022, divide_by="year", use_threshold=True, stacked=False, ascending=False)
-    #get_polypharmacy_plot("same-class", "count_presc_details", "prescribed_drugs", 2019, 2022, divide_by="year", use_threshold=True, stacked=False, ascending=False)
-    #get_polypharmacy_plot("multi-class", "count_presc_details", "prescribed_drug_classes", 2019, 2022, divide_by="year", use_threshold=True, stacked=False, ascending=False)
+    #get_polypharmacy_plot("total", "event_count", "prescribed_drugs", 2020, 2022, divide_by="year", use_threshold=True, stacked=False, ascending=False)
+    #get_polypharmacy_plot("same-class", "event_count", "prescribed_drugs", 2020, 2022, divide_by="year", use_threshold=True, stacked=False, ascending=False)
+    #get_polypharmacy_plot("multi-class", "event_count", "prescribed_drug_classes", 2020, 2022, divide_by="year", use_threshold=True, stacked=False, ascending=False)

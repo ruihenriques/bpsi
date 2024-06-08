@@ -143,7 +143,9 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
         epe = get_estimated_periods_of_exposure(quantile)   
     
     drugs = request_data(root_url + "/drugs") # drug -> (class, subclass)
-    drugs["Pregabalina"][0] = "Benzodiazepina ou similar"
+    
+    # Pregabalin will not be included to simplify the analysis
+    #drugs["Pregabalina"][0] = "Benzodiazepina ou similar"
     
     count = 0
     

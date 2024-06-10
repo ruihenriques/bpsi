@@ -3,7 +3,7 @@ from bpsi.models import TimeTotalPolypharmacyEvent, TimeSameClassPolypharmacyEve
     TimeSameClassPolypharmacyUsersView, TimeMultiClassPolypharmacyUsersView, TimeTotalPolypharmacyUsersView
 from django.http import JsonResponse, HttpResponse
 from django.db.models import Max
-from .utils import request_has_body, get_table_content
+from .utils import request_has_body, get_table_content, get_top_polypharmacy_combinations
 import json
 
 possible_time_same_class_polypharmacy_variables = {"drug_class", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialties", "spec_groups", "spec_majors", "age_group", "gender", "dispensed_drugs", "count_dispensed_drugs"}
@@ -121,3 +121,21 @@ def get_time_total_polypharmacy_users(request):
                              TimeTotalPolypharmacyUsersView,
                              possible_time_total_polypharmacy_users_variables,
                              possible_time_polypharmacy_users_metrics)
+    
+def get_top_time_same_class_polypharmacy_combinations(request):
+    return get_top_polypharmacy_combinations(request,
+                                             TimeSameClassPolypharmacyView,
+                                             "prescribed_drugs",
+                                             {"drug_class"})
+    
+def get_top_time_multi_class_polypharmacy_combinations(request):
+    return get_top_polypharmacy_combinations(request,
+                                             TimeMultiClassPolypharmacyView,
+                                             "prescribed_drug_classes",
+                                             set())
+
+def get_top_time_total_polypharmacy_combinations(request):
+    return get_top_polypharmacy_combinations(request,
+                                             TimeTotalPolypharmacyView,
+                                             "prescribed_drugs",
+                                             set())

@@ -1,4 +1,4 @@
-from .utils import get_table_content
+from .utils import get_table_content, get_top_polypharmacy_combinations
 from bpsi.models import SameClassPolypharmacyView, MultiClassPolypharmacyView, TotalPolypharmacyView, \
     SameClassPolypharmacyUsersView, MultiClassPolypharmacyUsersView, TotalPolypharmacyUsersView
 
@@ -88,4 +88,22 @@ def get_total_polypharmacy_users(request):
     return get_table_content(request,
                              TotalPolypharmacyUsersView,
                              possible_total_polypharmacy_users_variables,
-                             possible_polypharmacy_users_metrics)
+                             possible_polypharmacy_users_metrics)  
+
+def get_top_same_class_polypharmacy_combinations(request):
+    return get_top_polypharmacy_combinations(request,
+                                             SameClassPolypharmacyView,
+                                             "prescribed_drugs",
+                                             {"drug_class"})
+    
+def get_top_multi_class_polypharmacy_combinations(request):
+    return get_top_polypharmacy_combinations(request,
+                                             MultiClassPolypharmacyView,
+                                             "prescribed_drug_classes",
+                                             set())
+
+def get_top_total_polypharmacy_combinations(request):
+    return get_top_polypharmacy_combinations(request,
+                                             TotalPolypharmacyView,
+                                             "prescribed_drugs",
+                                             set())

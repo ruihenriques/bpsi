@@ -101,9 +101,6 @@ class BPSIData(ABC):
                 df = df.drop(columns="Total")
             else:
                 df = df.sort_values(ascending=self.ascending)
-            
-            #if len(df) > 20:
-            #    df = df.iloc[:20]
 
         df = self.customise_df_step2(df)
 
@@ -245,3 +242,23 @@ class PopulationDemographicsInfo(BPSIData):
             df = df.stack("year").to_frame()
             df.columns = ["population"]
         return df
+
+class TopPolypharmacyCombinations(BPSIData):
+
+    def __init__(self, metric, variable, polypharmacy_type,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__(metric, variable, "/top-combinations/polypharmacy/" + polypharmacy_type,
+                            language=language, filters=filters, divide_by=divide_by, 
+                            rel_freq_bars=rel_freq_bars, ascending=ascending)
+
+class TopTimePolypharmacyCombinations(BPSIData):
+
+    def __init__(self, metric, variable, polypharmacy_type,
+                 language="EN", filters=None, divide_by=None, 
+                 rel_freq_bars=False, ascending=None):
+        
+        super().__init__(metric, variable, "/top-combinations/time-polypharmacy/" + polypharmacy_type,
+                            language=language, filters=filters, divide_by=divide_by, 
+                            rel_freq_bars=rel_freq_bars, ascending=ascending)

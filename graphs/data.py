@@ -31,6 +31,9 @@ class BPSIData(ABC):
     def get_request_metrics(self):
         return convert_to_iterable(self.metric)
     
+    def customise_request(self, json):
+        return json
+    
     def get_dataframe(self):
         
         variables = self.get_request_variables() + convert_to_iterable(self.extra_variables)
@@ -39,6 +42,8 @@ class BPSIData(ABC):
         variables = list(set(variables))
         metrics = convert_to_iterable(self.get_request_metrics())
         json = {"variables": variables, "metrics": metrics}    
+        
+        json = self.customise_request(json)
         
         if self.filters is not None:
             filters_copy = deepcopy(self.filters)
@@ -245,20 +250,32 @@ class PopulationDemographicsInfo(BPSIData):
 
 class TopPolypharmacyCombinations(BPSIData):
 
-    def __init__(self, metric, variable, polypharmacy_type,
+    def __init__(self, metric, variable, polypharmacy_type, limit,
                  language="EN", filters=None, divide_by=None, 
                  rel_freq_bars=False, ascending=None):
         
         super().__init__(metric, variable, "/top-combinations/polypharmacy/" + polypharmacy_type,
-                            language=language, filters=filters, divide_by=divide_by, 
-                            rel_freq_bars=rel_freq_bars, ascending=ascending)
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+        
+        self.limit = limit
+        
+    def customise_request(self, json):
+        json["limit"] = self.limit
+        return json
 
 class TopTimePolypharmacyCombinations(BPSIData):
 
-    def __init__(self, metric, variable, polypharmacy_type,
+    def __init__(self, metric, variable, polypharmacy_type, limit,
                  language="EN", filters=None, divide_by=None, 
                  rel_freq_bars=False, ascending=None):
         
         super().__init__(metric, variable, "/top-combinations/time-polypharmacy/" + polypharmacy_type,
-                            language=language, filters=filters, divide_by=divide_by, 
-                            rel_freq_bars=rel_freq_bars, ascending=ascending)
+                         language=language, filters=filters, divide_by=divide_by, 
+                         rel_freq_bars=rel_freq_bars, ascending=ascending)
+        
+        self.limit = limit
+        
+    def customise_request(self, json):
+        json["limit"] = self.limit
+        return json

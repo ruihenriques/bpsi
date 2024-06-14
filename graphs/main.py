@@ -2,7 +2,8 @@ from data import PrescriptionInfo, PrescriptionInfoConsumptionRatio, \
                  UsersInfoByDrugClass, UsersInfoByDrugName, \
                  PolypharmacyInfo, PolypharmacyUsersInfo, \
                  TimePolypharmacyInfo, TimePolypharmacyUsersInfo, \
-                 PopulationDemographicsInfo
+                 PopulationDemographicsInfo, TopPolypharmacyCombinations, \
+                 TopTimePolypharmacyCombinations
 from plot import BarPlot, Regressor
 from calendar import isleap
 from mappings import gender_plot_colours
@@ -157,13 +158,17 @@ def get_dataframe(metric, variable, min_year, max_year,
             filter_types.append("drug_class")
             
         if time:
-            if metric == "user_count":
+            if "prescribed_drug" in variable:
+                info = TopTimePolypharmacyCombinations(metric, variable, polypharmacy_type, filters=full_filter)
+            elif metric == "user_count":
                 info = TimePolypharmacyUsersInfo(variable, polypharmacy_type, filters=full_filter, divide_by=divide_by)
             else:
                 info = TimePolypharmacyInfo(metric, variable, polypharmacy_type, filters=full_filter,
                                             divide_by=divide_by, extra_variables=normalise_by, ascending=ascending)
         else:
-            if metric == "user_count":
+            if "prescribed_drug" in variable:
+                info = TopPolypharmacyCombinations(metric, variable, polypharmacy_type, filters=full_filter)
+            elif metric == "user_count":
                 info = PolypharmacyUsersInfo(variable, polypharmacy_type, filters=full_filter, divide_by=divide_by)
             else:
                 info = PolypharmacyInfo(metric, variable, polypharmacy_type, filters=full_filter,
@@ -333,6 +338,7 @@ if __name__ == "__main__":
     
     for type in ("total", "same-class", "multi-class"):
         
+        drug_or_class_variable = "prescribed_drug_classes" if type == "multi-class" else "prescribed_drugs"
         count_variable = "count_prescribed_drug_classes" if type == "multi-class" else "count_prescribed_drugs"
         max_count_variable = "max_count_prescribed_drug_classes" if type == "multi-class" else "max_count_prescribed_drugs"
         
@@ -345,6 +351,7 @@ if __name__ == "__main__":
         get_polypharmacy_plot(type, "sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True, use_threshold=True)
         get_polypharmacy_plot(type, "sum_dispensed_dids", "spec_group" , 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False, use_threshold=True)
         get_polypharmacy_plot(type, "sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, large=True, ascending=False, use_threshold=True)
+        get_polypharmacy_plot(type, "event_count", drug_or_class_variable, 2022, 2022, large=True)
     
         get_polypharmacy_plot(type, "user_count", max_count_variable, 2020, 2022, divide_by="year", bar_format="%d", stacked=False)
 

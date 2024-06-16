@@ -9,17 +9,22 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_basic_aggregated_dispensations_by_user_view AS
-            SELECT user_id,
+            SELECT ROW_NUMBER() OVER (ORDER BY user_id) AS id,
+                   user_id,
                    ARRAY_AGG('[' || year || ', ' ||
                              week || ', ' ||
                              '"' || drug_name || '", ' ||
                              dispensed_qty || ']') AS dispensations
             FROM bpsi_full_dispensation_metrics_data_view
-            WHERE drug_name <> 'Pregabalina'
+            WHERE drug_name <> 'Pregabalina' AND age_group <> '0-17'
             GROUP BY user_id
+            ORDER BY user_id
+        """),
+
+        migrations.RunSQL("""
+            CREATE INDEX bpsi_basic_agg_disp_index ON bpsi_basic_aggregated_dispensations_by_user_view (id)
         """),
 
         migrations.RunSQL("""
@@ -36,12 +41,12 @@ class Migration(migrations.Migration):
                              '"' || age_group || '", ' ||
                              '"' || gender || '"]') AS dispensations
             FROM bpsi_full_dispensation_metrics_data_view
-            WHERE drug_name <> 'Pregabalina'
+            WHERE drug_name <> 'Pregabalina' AND age_group <> '0-17'
             GROUP BY user_id
             ORDER BY user_id
         """),
 
         migrations.RunSQL("""
-            CREATE INDEX bpsi_agg_disp_index ON bpsi_full_aggregated_dispensations_by_user_view (id)
+            CREATE INDEX bpsi_full_agg_disp_index ON bpsi_full_aggregated_dispensations_by_user_view (id)
         """),
     ]

@@ -26,7 +26,7 @@ class Migration(migrations.Migration):
                    SUM(copayment) AS sum_copayment
             FROM bpsi_full_prescription_metrics_data_view
             WHERE drug_name <> 'Pregabalina' AND year >= 2020
-            GROUP BY prescription_id, user_id, year,
+            GROUP BY prescription_id, user_id, year, week,
                      municipality, district, nuts3, nuts2, nuts1,
                      med_specialty, spec_group, spec_major,
                      gender, age_group
@@ -46,7 +46,7 @@ class Migration(migrations.Migration):
                    SUM(copayment) AS sum_copayment
             FROM bpsi_full_prescription_metrics_data_view
             WHERE drug_name <> 'Pregabalina' AND year >= 2020
-            GROUP BY prescription_id, user_id, year, drug_class,
+            GROUP BY prescription_id, user_id, year, week, drug_class,
                      municipality, district, nuts3, nuts2, nuts1,
                      med_specialty, spec_group, spec_major,
                      gender, age_group

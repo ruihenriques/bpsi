@@ -6,7 +6,7 @@ import json
 
 def get_table_with_offset(request, table):
     
-    objects = table.objects.all().order_by("user_id")
+    objects = table.objects.all()
     
     if not request_has_body(request):
         return JsonResponse(list(objects.values()), safe=False)
@@ -16,11 +16,11 @@ def get_table_with_offset(request, table):
     except json.JSONDecodeError:
         return JsonResponse({"error": "Invalid JSON"}, status=400)
     
-    if "offset" in data:
-        objects = objects[data["offset"]:]
+    min_id = data["offset"] if "offset" in data else 0
+    objects = objects.filter(id__gte = min_id)
         
     if "limit" in data:
-        objects = objects[:data["limit"]]
+        objects = objects.filter(id__lt = min_id + data["limit"])
         
     return JsonResponse(list(objects.values()), safe=False)
 

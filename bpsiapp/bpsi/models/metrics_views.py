@@ -187,7 +187,7 @@ class TotalPolypharmacyUsersView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
     gender = models.CharField(max_length=1)
-    max_count_prescribed_drug_classes = models.PositiveSmallIntegerField()
+    max_count_prescribed_drugs = models.PositiveSmallIntegerField()
     user_count = models.PositiveIntegerField()
     
     def save(self, *args, **kwargs):
@@ -198,7 +198,8 @@ class TotalPolypharmacyUsersView(models.Model):
         db_table = "bpsi_total_polypharmacy_users_view"
         
 class BasicAggregatedDispensationsByUserView(models.Model):
-    user_id = models.CharField(max_length=35, primary_key=True)
+    id = models.PositiveIntegerField(primary_key=True)
+    user_id = models.CharField(max_length=35)
     dispensations = ArrayField(models.CharField())
     
     class Meta:
@@ -206,7 +207,8 @@ class BasicAggregatedDispensationsByUserView(models.Model):
         db_table = "bpsi_basic_aggregated_dispensations_by_user_view"
         
 class FullAggregatedDispensationsByUserView(models.Model):
-    user_id = models.CharField(max_length=35, primary_key=True)
+    id = models.PositiveIntegerField(primary_key=True)
+    user_id = models.CharField(max_length=35)
     dispensations = ArrayField(models.CharField())
     
     class Meta:

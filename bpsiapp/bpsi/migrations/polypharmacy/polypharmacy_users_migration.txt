@@ -16,13 +16,19 @@ class Migration(migrations.Migration):
                    COUNT(*) AS user_count
             FROM (
                 SELECT year, user_id, gender, drug_class,
-                       MAX(count_prescribed_drugs) as max_count_prescribed_drugs,
                        ROW_NUMBER() OVER (
                             PARTITION BY year, user_id, drug_class
                             ORDER BY week ASC) AS row_num
-                FROM bpsi_drug_polypharmacy_view
+                FROM bpsi_drug_class_polypharmacy_view
                 WHERE age_group <> '0-17'
-            ) SUBQUERY
+            ) AS a
+            JOIN (
+                SELECT user_id,
+                       MAX(count_prescribed_drugs) as max_count_prescribed_drugs
+                FROM bpsi_drug_class_polypharmacy_view
+                WHERE age_group <> '0-17'
+                GROUP BY user_id
+            ) AS b ON a.user_id = b.user_id
             WHERE row_num = 1
             GROUP BY year, drug_class, gender, max_count_prescribed_drugs;
         """),
@@ -31,16 +37,22 @@ class Migration(migrations.Migration):
             CREATE MATERIALIZED VIEW bpsi_multi_class_polypharmacy_users_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year, gender) AS id,
                    year, gender, max_count_prescribed_drug_classes,
-                   COUNT(DISTINCT user_id) AS user_count
+                   COUNT(*) AS user_count
             FROM (
                 SELECT year, user_id, gender,
-                       MAX(count_prescribed_drug_classes) as max_count_prescribed_drugs,
                        ROW_NUMBER() OVER (
                             PARTITION BY year, user_id
                             ORDER BY week ASC) AS row_num
                 FROM bpsi_drug_polypharmacy_view
                 WHERE age_group <> '0-17'
-            ) SUBQUERY
+            ) AS a
+            JOIN (
+                SELECT user_id,
+                       MAX(count_prescribed_drug_classes) as max_count_prescribed_drug_classes
+                FROM bpsi_drug_polypharmacy_view
+                WHERE age_group <> '0-17'
+                GROUP BY user_id
+            ) AS b ON a.user_id = b.user_id
             WHERE row_num = 1
             GROUP BY year, gender, max_count_prescribed_drug_classes;
         """),
@@ -49,16 +61,22 @@ class Migration(migrations.Migration):
             CREATE MATERIALIZED VIEW bpsi_total_polypharmacy_users_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year, gender) AS id,
                    year, gender, max_count_prescribed_drugs,
-                   COUNT(DISTINCT user_id) AS user_count
+                   COUNT(*) AS user_count
             FROM (
                 SELECT year, user_id, gender,
-                       MAX(count_prescribed_drugs) as max_count_prescribed_drugs,
                        ROW_NUMBER() OVER (
                             PARTITION BY year, user_id
                             ORDER BY week ASC) AS row_num
                 FROM bpsi_drug_polypharmacy_view
                 WHERE age_group <> '0-17'
-            ) SUBQUERY
+            ) AS a
+            JOIN (
+                SELECT user_id,
+                       MAX(count_prescribed_drugs) as max_count_prescribed_drugs
+                FROM bpsi_drug_polypharmacy_view
+                WHERE age_group <> '0-17'
+                GROUP BY user_id
+            ) AS b ON a.user_id = b.user_id
             WHERE row_num = 1
             GROUP BY year, gender, max_count_prescribed_drugs;
         """),

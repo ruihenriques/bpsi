@@ -94,16 +94,16 @@ def get_top_same_class_polypharmacy_combinations(request):
     return get_top_polypharmacy_combinations(request,
                                              SameClassPolypharmacyView,
                                              "prescribed_drugs",
-                                             {"drug_class"})
+                                             {"year", "age_group", "gender", "drug_class"})
     
 def get_top_multi_class_polypharmacy_combinations(request):
     return get_top_polypharmacy_combinations(request,
                                              MultiClassPolypharmacyView,
                                              "prescribed_drug_classes",
-                                             set())
+                                             {"year", "age_group", "gender"})
 
 def get_top_total_polypharmacy_combinations(request):
     return get_top_polypharmacy_combinations(request,
                                              TotalPolypharmacyView,
                                              "prescribed_drugs",
-                                             set())
+                                             {"year", "age_group", "gender"})

@@ -13,8 +13,7 @@ def year_and_week_to_week(year, week):
 def week_to_year_and_week(week):
     return 2020 + (week - 1) // 53, (week - 1) % 53 + 1
 
-def calculate_estimated_period_of_exposure(args):
-    drug_epe, drug, quantile = args
+def calculate_estimated_period_of_exposure(drug_epe, drug, quantile):
     print("Calculating EPE for", drug)
         
     try:
@@ -32,13 +31,13 @@ def add_estimated_periods_of_exposure(quantile):
         
     # Drug -> User -> [epe[], current week, last quantity]
     epe = {}
-    count = 0
+    count = 1
     
     while True:
         
-        print(f"Fetching from {count + 1} to {count + limit}")
+        print(f"Fetching from {count} to {count + limit -1}")
         disps = request_data(root_url + "/dispensations/basic", json={"offset": count, "limit": limit})
-        
+
         for pair in disps:
             user_id = pair["user_id"]
             disps_info = pair["dispensations"]
@@ -68,7 +67,7 @@ def add_estimated_periods_of_exposure(quantile):
         
     print("Finished!")
     with Pool() as pool:
-        periods = pool.map(calculate_estimated_period_of_exposure, [(epe[drug], drug, quantile) for drug in epe])
+        periods = pool.starmap(calculate_estimated_period_of_exposure, [(epe[drug], drug, quantile) for drug in epe])
     
     request_data(root_url + "/epe/add", json={"periods": periods})
 
@@ -144,11 +143,11 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
     
     drugs = request_data(root_url + "/drugs") # drug -> (class, subclass)
     
-    count = 0
+    count = 1
     
     while True:
         
-        print(f"Fetching from {count + 1} to {count + limit}")
+        print(f"Fetching from {count} to {count + limit - 1}")
         disps = request_data(root_url + "/dispensations/full", json={"offset": count, "limit": limit})
         
         total_occurrences = [] # [user_id, disp_info, [disp_id]]

@@ -180,7 +180,7 @@ class PolypharmacyInfo(PrescriptionInfo):
                  language="EN", filters=None, divide_by=None, 
                  rel_freq_bars=False, ascending=None, extra_variables=None):
         
-        BPSIData().__init__(metric, variable, "/polypharmacy/" + polypharmacy_type,
+        BPSIData.__init__(self, metric, variable, "/polypharmacy/" + polypharmacy_type,
                             language=language, filters=filters, divide_by=divide_by, 
                             rel_freq_bars=rel_freq_bars, ascending=ascending,
                             extra_variables=extra_variables)
@@ -217,7 +217,7 @@ class TimePolypharmacyInfo(PolypharmacyInfo):
                  language="EN", filters=None, divide_by=None, 
                  rel_freq_bars=False, ascending=None):
         
-        BPSIData().__init__(metric, variable, "/time-polypharmacy/" + polypharmacy_type,
+        BPSIData.__init__(self, metric, variable, "/time-polypharmacy/" + polypharmacy_type,
                             language=language, filters=filters, divide_by=divide_by, 
                             rel_freq_bars=rel_freq_bars, ascending=ascending)
         

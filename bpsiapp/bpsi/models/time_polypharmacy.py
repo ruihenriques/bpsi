@@ -2,7 +2,7 @@ from django.db import models
 
 class TimeTotalPolypharmacyEvent(models.Model):
     event_id = models.PositiveIntegerField()
-    user_id = models.CharField(max_length=35)
+    year = models.PositiveSmallIntegerField()
     gender = models.CharField(max_length=1)
     age_group = models.CharField(max_length=7)
     municipality = models.CharField(max_length=30)
@@ -14,8 +14,8 @@ class TimeTotalPolypharmacyEvent(models.Model):
         
 class TimeSameClassPolypharmacyEvent(models.Model):
     event_id = models.PositiveIntegerField()
+    year = models.PositiveSmallIntegerField()
     drug_class = models.CharField(max_length=25)
-    user_id = models.CharField(max_length=35)
     gender = models.CharField(max_length=1) 
     age_group = models.CharField(max_length=7)
     municipality = models.CharField(max_length=30)
@@ -27,7 +27,7 @@ class TimeSameClassPolypharmacyEvent(models.Model):
         
 class TimeMultiClassPolypharmacyEvent(models.Model):
     event_id = models.PositiveIntegerField()
-    user_id = models.CharField(max_length=35)
+    year = models.PositiveSmallIntegerField()
     gender = models.CharField(max_length=1) 
     age_group = models.CharField(max_length=7)
     municipality = models.CharField(max_length=30)

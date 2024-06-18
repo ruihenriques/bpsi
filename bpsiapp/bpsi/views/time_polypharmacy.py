@@ -56,17 +56,17 @@ def add_polypharmacy_events(request, table, param_names):
 def add_time_total_polypharmacy_events(request):
     
     return add_polypharmacy_events(request, TimeTotalPolypharmacyEvent,
-                                   ["user_id", "gender", "age_group", "municipality", "district"])
+                                   ["year", "gender", "age_group", "municipality", "district"])
 
 def add_time_same_class_polypharmacy_events(request):
     
     return add_polypharmacy_events(request, TimeSameClassPolypharmacyEvent,
-                                   ["drug_class", "user_id", "gender", "age_group", "municipality", "district"])
+                                   ["drug_class", "year", "gender", "age_group", "municipality", "district"])
     
 def add_time_multi_class_polypharmacy_events(request):
     
     return add_polypharmacy_events(request, TimeMultiClassPolypharmacyEvent,
-                                   ["user_id", "gender", "age_group", "municipality", "district"])
+                                   ["year", "gender", "age_group", "municipality", "district"])
 
 def get_time_same_class_polypharmacy_info(request):
     

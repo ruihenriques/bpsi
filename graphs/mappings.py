@@ -21,8 +21,17 @@ variable_map_en = {"gender": "Gender",
                    "spec_group": "Specialisation Group",
                    "spec_major": "Specialisation Major Group",
                    "prescribed_drugs": "Drug Combination",
-                   "count_prescribed_drugs": "Number of Simultaneously Prescribed Drugs",
-                   "count_prescribed_drug_classes": "Number of Simultaneously Prescribed Drug Classes",
+                   "prescribed_drug_classes": "Drug Class Combination",
+                   "count_prescribed_drugs": "Number of Simultaneous Drugs",
+                   "count_prescribed_drug_classes": "Number of Simultaneous Drug Classes",
+                   "max_count_prescribed_drugs": "Maximum Number of Simultaneous Drugs",
+                   "max_count_prescribed_drug_classes": "Maximum Number of Simultaneous Drug Classes",
+                   "dispensed_drugs": "Drug Combination",
+                   "dispensed_drug_classes": "Drug Class Combination",
+                   "count_dispensed_drugs": "Number of Simultaneous Drugs",
+                   "count_dispensed_drug_classes": "Number of Simultaneous Drug Classes",
+                   "max_count_dispensed_drugs": "Maximum Number of Simultaneous Drugs",
+                   "max_count_dispensed_drug_classes": "Maximum Number of Simultaneous Drug Classes",
                    None: "None"}
 
 variable_map_pt = {"gender": "Género",
@@ -39,8 +48,17 @@ variable_map_pt = {"gender": "Género",
                    "spec_group": "Grupo de Especialidades",
                    "spec_major": "Grupo Principal de Especialidades",
                    "prescribed_drugs": "Combinação de Medicamentos",
-                   "count_prescribed_drugs": "Nº de Medicamentos Prescritos Simultaneamente",
-                   "count_prescribed_drug_classes": "Nº de Classes Prescritas Simultaneamente",
+                   "prescribed_drug_classes": "Combinação de Classes de Medicamentos",
+                   "count_prescribed_drugs": "Nº de Medicamentos",
+                   "count_prescribed_drug_classes": "Nº de Classes de Medicamentos",
+                   "max_count_prescribed_drugs": "Nº Máx. de Medicamentos",
+                   "max_count_prescribed_drug_classes": "Nº Máx de Classes",
+                   "dispensed_drugs": "Combinação de Medicamentos",
+                   "dispensed_drug_classes": "Combinação de Classes de Medicamentos",
+                   "count_dispensed_drugs": "Nº de Medicamentos",
+                   "count_dispensed_drug_classes": "Nº de Classes de Medicamentos",
+                   "max_count_dispensed_drugs": "Nº Máx. de Medicamentos",
+                   "max_count_dispensed_drug_classes": "Nº Máx de Classes",
                    None: "Nenhuma"}
     
 variable_map = {"EN": variable_map_en,
@@ -133,10 +151,25 @@ drug_map_en = {"Amissulprida": "Amisulpride",
                "Pirlindol": "Pirlindole",
                "Cariprazina": "Cariprazine",
                "Ácido valproico": "Valproic acid",
-               "Lamotrigina": "Lamotrigine"}
+               "Lamotrigina": "Lamotrigine",
+               "Escitalopram": "Escitalopram",
+               "Mexazolam": "Mexazolam"}
 
 drug_map = {"EN": drug_map_en,
             "PT": {}}
+
+prescribed_drugs_map = {"EN": {**{",".join([k1, k2]): ",".join([v1, v2]) if v1 < v2 else ",".join([v2, v1])
+                                for k1, v1 in drug_map_en.items() 
+                                for k2, v2 in drug_map_en.items()},
+                               **{"Ácido valproico,Lamotrigina,Lítio": "Lamotrigine,Lithium,Valproic acid"}},
+                        "PT": {}}
+
+print({k: v for k, v in prescribed_drugs_map if "Lamotrigina" in k})
+
+prescribed_drug_classes_map = {"EN": {",".join([k1, k2]): ",".join([v1, v2])
+                                for k1, v1 in drug_map_en.items() 
+                                for k2, v2 in drug_map_en.items() if v2 > v1},
+                        "PT": {}}
 
 spec_map_en = {"Desconhecida": "Unknown", 
                "Anatomia Patológica": "Anatomical Pathology", 
@@ -226,7 +259,9 @@ label_map = {"med_specialty": spec_map,
              "spec_group": spec_group_map,
              "spec_major": spec_major_map,
              "drug_name": drug_map,
-             "drug_class": drug_class_map}
+             "drug_class": drug_class_map,
+             "prescribed_drugs": prescribed_drugs_map,
+             "dispensed_drugs": prescribed_drugs_map}
 
 language_map = {"PT": "Português", "EN": "English"}
 

@@ -6,7 +6,7 @@ from mappings import *
 class Plot(ABC):
     
     def __init__(self, language, metric, variable, rel_freq,
-                 filters=None, divide_by=None, plot_colours=None):
+                 filters=None, divide_by=None, plot_colours=None, polypharmacy=False):
 
         self.language = language
         self.metric = metric
@@ -15,6 +15,7 @@ class Plot(ABC):
         self.filters = filters
         self.divide_by = divide_by
         self.plot_colours = plot_colours
+        self.polypharmacy = polypharmacy
         
         self.metric_str = metric_map[self.language][self.metric]
         self.variable_str = variable_map[self.language][self.variable]
@@ -39,7 +40,12 @@ class Plot(ABC):
             
         if self.filters:
             
-            filters_text_list = [label_map[key][self.language][str(self.filters[key])]
+            filters_text_list = []
+            
+            if self.polypharmacy:
+                filters_text_list.append("Polypharmacy")
+            
+            filters_text_list += [label_map[key][self.language][str(self.filters[key])]
                                  for key in self.filters
                                  if key in label_map
                                  and str(self.filters[key]) in label_map[key][self.language]]
@@ -70,10 +76,10 @@ class BarPlot(Plot):
     def __init__(self, metric, variable, 
                  language="EN", filters=None, divide_by=None, plot_colours=None, 
                  stacked=False, style=None, x_formatter=None, y_formatter=None, 
-                 rel_freq=False, rel_freq_labels=False, total=False, 
+                 rel_freq=False, rel_freq_labels=False, total=False, polypharmacy=False,
                  bar_format="{:.3f}", kind="bar", average=None, large=False):
         
-        super().__init__(language, metric, variable, rel_freq=rel_freq,
+        super().__init__(language, metric, variable, rel_freq=rel_freq, polypharmacy=polypharmacy,
                  filters=filters, divide_by=divide_by, plot_colours=plot_colours)
         
         self.stacked = stacked

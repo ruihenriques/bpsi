@@ -7,7 +7,7 @@ class PrescriptionMetricsView(models.Model):
     prescription and dispensation by year, drug class, district, age group, gender, etc."""
     
     id = models.CharField(max_length=35, primary_key=True)
-    year = models.SmallIntegerField()
+    year = models.PositiveSmallIntegerField()
     drug_name = models.CharField(max_length=40)
     drug_subclass = models.CharField(max_length=25)
     drug_class = models.CharField(max_length=25)
@@ -260,11 +260,13 @@ class FullDispensationMetrics(models.Model):
         db_table = "bpsi_full_dispensation_metrics_data_view"
         
 class TimeTotalPolypharmacyView(models.Model):
+    year = models.PositiveSmallIntegerField()
     gender = models.CharField(max_length=1) 
     age_group = models.CharField(max_length=7)
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     dispensed_drugs = models.CharField()
+    count_dispensed_drugs = models.PositiveIntegerField()
     med_specialties = models.CharField()
     spec_groups = models.CharField()
     spec_majors = models.CharField()
@@ -278,12 +280,14 @@ class TimeTotalPolypharmacyView(models.Model):
         db_table = "bpsi_time_total_polypharmacy_view"
         
 class TimeSameClassPolypharmacyView(models.Model):
+    year = models.PositiveSmallIntegerField()
     gender = models.CharField(max_length=1) 
     age_group = models.CharField(max_length=7)
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     drug_class = models.CharField(max_length=25)
     dispensed_drugs = models.CharField()
+    count_dispensed_drugs = models.PositiveIntegerField()
     med_specialties = models.CharField()
     spec_groups = models.CharField()
     spec_majors = models.CharField()
@@ -297,11 +301,13 @@ class TimeSameClassPolypharmacyView(models.Model):
         db_table = "bpsi_time_same_class_polypharmacy_view"
         
 class TimeMultiClassPolypharmacyView(models.Model):
+    year = models.PositiveSmallIntegerField()
     gender = models.CharField(max_length=1) 
     age_group = models.CharField(max_length=7)
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     dispensed_drug_classes = models.CharField()
+    count_dispensed_drug_classes = models.PositiveIntegerField()
     med_specialties = models.CharField()
     spec_groups = models.CharField()
     spec_majors = models.CharField()
@@ -316,6 +322,7 @@ class TimeMultiClassPolypharmacyView(models.Model):
         
 class TimeSameClassPolypharmacyUsersView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
+    year = models.PositiveSmallIntegerField()
     drug_class = models.CharField(max_length=25)
     gender = models.CharField(max_length=1)
     max_count_dispensed_drugs = models.PositiveSmallIntegerField()
@@ -330,6 +337,7 @@ class TimeSameClassPolypharmacyUsersView(models.Model):
         
 class TimeMultiClassPolypharmacyUsersView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
+    year = models.PositiveSmallIntegerField()
     gender = models.CharField(max_length=1)
     max_count_dispensed_drug_classes = models.PositiveSmallIntegerField()
     user_count = models.PositiveIntegerField()
@@ -343,6 +351,7 @@ class TimeMultiClassPolypharmacyUsersView(models.Model):
         
 class TimeTotalPolypharmacyUsersView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
+    year = models.PositiveSmallIntegerField()
     gender = models.CharField(max_length=1)
     max_count_dispensed_drug_classes = models.PositiveSmallIntegerField()
     user_count = models.PositiveIntegerField()
@@ -355,6 +364,7 @@ class TimeTotalPolypharmacyUsersView(models.Model):
         db_table = "bpsi_time_total_polypharmacy_users_view"
         
 class TimeTotalPolypharmacyDispensationsView(models.Model):
+    year = models.PositiveSmallIntegerField()
     drug_name = models.CharField(max_length=40)
     drug_subclass = models.CharField(max_length=25)
     drug_class = models.CharField(max_length=25)
@@ -380,6 +390,7 @@ class TimeTotalPolypharmacyDispensationsView(models.Model):
         db_table = "bpsi_time_total_polypharmacy_disps_view"
         
 class TimeSameClassPolypharmacyDispensationsView(models.Model):
+    year = models.PositiveSmallIntegerField()
     drug_name = models.CharField(max_length=40)
     drug_subclass = models.CharField(max_length=25)
     drug_class = models.CharField(max_length=25)
@@ -405,6 +416,7 @@ class TimeSameClassPolypharmacyDispensationsView(models.Model):
         db_table = "bpsi_time_same_class_polypharmacy_disps_view"
         
 class TimeMultiClassPolypharmacyDispensationsView(models.Model):
+    year = models.PositiveSmallIntegerField()
     drug_name = models.CharField(max_length=40)
     drug_subclass = models.CharField(max_length=25)
     drug_class = models.CharField(max_length=25)

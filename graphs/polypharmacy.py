@@ -121,7 +121,7 @@ def add_overlaps(occurences, drug_set, overlaps, week_disps, first_info, min_wee
     if len(drug_set) >= 2 and drug_set not in new_overlaps:
         
         # Add new overlap if it does not exist yet
-        # week_count, user_id, gender, age_group, municipality, district, [disp_id]
+        # week_count, year, gender, age_group, municipality, district, [disp_id]
         new_overlaps[drug_set] = [1, *first_info, set()]
         
         for week_disps_by_drug in week_disps.values():
@@ -190,7 +190,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
                 drug_max_week[drug] = max_week
                 
                 mod_disps_info.append([drug, week, max_week,
-                                       gender, age_group, municipality, district,
+                                       year, gender, age_group, municipality, district,
                                        disp_id])
                 
                 relevant_weeks.add(week)
@@ -217,9 +217,9 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
                         continue
                     
                     if first_info is None:
-                        first_info = [user_id] + x[3:7]
+                        first_info = x[3:8]
                     
-                    drug, disp = x[0], x[7]
+                    drug, disp = x[0], x[8]
                     
                     if drug in week_disps:
                         print("Should not happen!!!")

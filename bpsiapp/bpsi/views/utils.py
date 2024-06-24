@@ -66,7 +66,6 @@ def get_table_content(request, table, possible_variables, possible_metrics, addi
             filter_name = filter
             if "__" not in filter:
                 filter_name += "__in"
-            print(filter_name, type(data["filters"][filter]))
             if "__in" in filter_name and type(data["filters"][filter]) not in [list, tuple]:
                 data["filters"][filter] = [data["filters"][filter]]
             objects = objects.filter(**{filter_name: data["filters"][filter]})
@@ -128,28 +127,28 @@ def get_top_polypharmacy_combinations(request, table, variable, possible_filters
         return JsonResponse(list(objects.values()), safe=False)
     
     # Ensure that the request is valid
-    if "filters" in data:
+    if "filters" in data and len(data["filters"]) != len(set(data["filters"]) & possible_filters):
+        return JsonResponse({"error": f"Invalid filters: {[filter for filter in data["filters"] if filter not in possible_filters]}. The appropriate filters are {possible_filters}."}, status=400)
         
-        if len(data["filters"]) != len(set(data["filters"]) & possible_filters):
-            return JsonResponse({"error": f"Invalid filters: {[filter for filter in data["filters"] if filter not in possible_filters]}. The appropriate filters are {possible_filters}."}, status=400)
-        
-        data["filters"]["count_" + variable + "__gte"] = 2
-        
-        for filter in data["filters"]:
-            filter_name = filter
-            if "__" not in filter:
-                filter_name += "__in"
-            print(filter_name, type(data["filters"][filter]))
-            if "__in" in filter_name and type(data["filters"][filter]) not in [list, tuple]:
-                data["filters"][filter] = [data["filters"][filter]]
-            objects = objects.filter(**{filter_name: data["filters"][filter]})
+    else:
+        data["filters"] = {}
     
-    try:
-        data = json.loads(request.body)
-    except json.JSONDecodeError:
-        return JsonResponse(list(objects.order_by("-event_count").values("event_count", variable)), safe=False)
+    data["filters"]["count_" + variable + "__gte"] = 2
+    for filter in data["filters"]:
+        filter_name = filter
+        if "__" not in filter:
+            filter_name += "__in"
+        print(filter_name, type(data["filters"][filter]))
+        if "__in" in filter_name and type(data["filters"][filter]) not in [list, tuple]:
+            data["filters"][filter] = [data["filters"][filter]]
+        objects = objects.filter(**{filter_name: data["filters"][filter]})
     
-    if "limit" in data:
-        return JsonResponse(list(objects.order_by("-event_count")[:data["limit"]].values("event_count", variable)), safe=False)
+    objects = objects.values(variable) \
+                     .annotate(event_count=Sum("event_count")) \
+                     .values("event_count", variable) \
+                     .order_by("-event_count")
 
-    return JsonResponse(list(objects.order_by("-event_count").values("event_count", variable)), safe=False)
+    if "limit" in data:
+        objects = objects[:data["limit"]]
+
+    return JsonResponse(list(objects), safe=False)

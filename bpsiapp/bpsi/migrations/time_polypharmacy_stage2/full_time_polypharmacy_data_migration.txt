@@ -37,12 +37,12 @@ class Migration(migrations.Migration):
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_aux_time_total_polypharmacy_view AS
-            SELECT user_id, year, gender, age_group, municipality, district,
-                   STRING_AGG(drug_name, ',' ORDER BY drug_name) AS dispensed_drugs,
-                   CARDINALITY(ARRAY_AGG(drug_name)) AS count_dispensed_drugs,
-                   STRING_AGG(med_specialty, ',' ORDER BY med_specialty) AS med_specialties, 
-                   STRING_AGG(spec_group, ',' ORDER BY spec_group) AS spec_groups, 
-                   STRING_AGG(spec_major, ',' ORDER BY spec_major) AS spec_majors
+            SELECT event_id, user_id, year, gender, age_group, municipality, district,
+                   STRING_AGG(DISTINCT drug_name, ',' ORDER BY drug_name) AS dispensed_drugs,
+                   CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_dispensed_drugs,
+                   STRING_AGG(DISTINCT med_specialty, ',' ORDER BY med_specialty) AS med_specialties, 
+                   STRING_AGG(DISTINCT spec_group, ',' ORDER BY spec_group) AS spec_groups, 
+                   STRING_AGG(DISTINCT spec_major, ',' ORDER BY spec_major) AS spec_majors
             FROM (
                 SELECT event_id, year, dispensation_id, gender, age_group, municipality, district
                 FROM bpsi_time_total_polypharmacy_event
@@ -57,7 +57,7 @@ class Migration(migrations.Migration):
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_aux_time_total_polypharmacy_disps_view AS
-            SELECT p.dispensation_id, disp_occurences,
+            SELECT p.dispensation_id, year, disp_occurences,
                    drug_name, drug_subclass, drug_class,
                    gender, age_group,
                    municipality, district,
@@ -65,7 +65,7 @@ class Migration(migrations.Migration):
                    dispensed_ddds, regular_price, copayment
             FROM (SELECT year, dispensation_id, COUNT(*) AS disp_occurences
                   FROM bpsi_time_total_polypharmacy_event
-                  GROUP BY dispensation_id) AS p
+                  GROUP BY year, dispensation_id) AS p
             JOIN (SELECT dispensation_id, drug_name, drug_subclass, drug_class,
                          gender, age_group,
                          municipality, district,
@@ -78,12 +78,12 @@ class Migration(migrations.Migration):
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_aux_time_same_class_polypharmacy_view AS
-            SELECT user_id, year, gender, age_group, municipality, district, drug_class,
-                   STRING_AGG(drug_name, ',' ORDER BY drug_name) AS dispensed_drugs, 
-                   CARDINALITY(ARRAY_AGG(drug_name)) AS count_dispensed_drugs,
-                   STRING_AGG(med_specialty, ',' ORDER BY med_specialty) AS med_specialties, 
-                   STRING_AGG(spec_group, ',' ORDER BY spec_group) AS spec_groups, 
-                   STRING_AGG(spec_major, ',' ORDER BY spec_major) AS spec_majors
+            SELECT event_id, user_id, year, gender, age_group, municipality, district, drug_class,
+                   STRING_AGG(DISTINCT drug_name, ',' ORDER BY drug_name) AS dispensed_drugs, 
+                   CARDINALITY(ARRAY_AGG(DISTINCT drug_name)) AS count_dispensed_drugs,
+                   STRING_AGG(DISTINCT med_specialty, ',' ORDER BY med_specialty) AS med_specialties, 
+                   STRING_AGG(DISTINCT spec_group, ',' ORDER BY spec_group) AS spec_groups, 
+                   STRING_AGG(DISTINCT spec_major, ',' ORDER BY spec_major) AS spec_majors
             FROM (
                 SELECT event_id, year, dispensation_id, drug_class, gender, age_group, municipality, district
                 FROM bpsi_time_same_class_polypharmacy_event
@@ -98,15 +98,15 @@ class Migration(migrations.Migration):
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_aux_time_same_class_polypharmacy_disps_view AS
-            SELECT p.dispensation_id, disp_occurences,
+            SELECT p.dispensation_id, year, disp_occurences,
                    drug_name, drug_subclass, drug_class,
                    gender, age_group,
                    municipality, district,
                    med_specialty, spec_group, spec_major,
                    dispensed_ddds, regular_price, copayment
-            FROM (SELECT dispensation_id, COUNT(*) AS disp_occurences
+            FROM (SELECT year, dispensation_id, COUNT(*) AS disp_occurences
                   FROM bpsi_time_same_class_polypharmacy_event
-                  GROUP BY dispensation_id) AS p
+                  GROUP BY year, dispensation_id) AS p
             JOIN (SELECT dispensation_id, drug_name, drug_subclass, drug_class,
                          gender, age_group,
                          municipality, district,
@@ -119,18 +119,18 @@ class Migration(migrations.Migration):
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_aux_time_multi_class_polypharmacy_view AS
-            SELECT user_id, year, gender, age_group, municipality, district,
-                   STRING_AGG(drug_class, ',' ORDER BY drug_class) AS dispensed_drug_classes,
-                   CARDINALITY(ARRAY_AGG(drug_class)) AS count_dispensed_drug_classes,
-                   STRING_AGG(med_specialty, ',' ORDER BY med_specialty) AS med_specialties, 
-                   STRING_AGG(spec_group, ',' ORDER BY spec_group) AS spec_groups, 
-                   STRING_AGG(spec_major, ',' ORDER BY spec_major) AS spec_majors
+            SELECT event_id, user_id, year, gender, age_group, municipality, district,
+                   STRING_AGG(DISTINCT drug_class, ',' ORDER BY drug_class) AS dispensed_drug_classes,
+                   CARDINALITY(ARRAY_AGG(DISTINCT drug_class)) AS count_dispensed_drug_classes,
+                   STRING_AGG(DISTINCT med_specialty, ',' ORDER BY med_specialty) AS med_specialties, 
+                   STRING_AGG(DISTINCT spec_group, ',' ORDER BY spec_group) AS spec_groups, 
+                   STRING_AGG(DISTINCT spec_major, ',' ORDER BY spec_major) AS spec_majors
             FROM (
                 SELECT event_id, year, dispensation_id, gender, age_group, municipality, district
                 FROM bpsi_time_multi_class_polypharmacy_event
             ) AS p
             JOIN (
-                SELECT dispensation_id, drug_class, med_specialty, spec_group, spec_major
+                SELECT dispensation_id, user_id, drug_class, med_specialty, spec_group, spec_major
                 FROM bpsi_full_dispensation_metrics_data_view
             ) AS d
             ON p.dispensation_id = d.dispensation_id
@@ -139,15 +139,15 @@ class Migration(migrations.Migration):
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_aux_time_multi_class_polypharmacy_disps_view AS
-            SELECT p.dispensation_id, disp_occurences,
+            SELECT p.dispensation_id, year, disp_occurences,
                    drug_name, drug_subclass, drug_class,
                    gender, age_group,
                    municipality, district,
                    med_specialty, spec_group, spec_major,
                    dispensed_ddds, regular_price, copayment
-            FROM (SELECT dispensation_id, COUNT(*) AS disp_occurences
+            FROM (SELECT year, dispensation_id, COUNT(*) AS disp_occurences
                   FROM bpsi_time_multi_class_polypharmacy_event
-                  GROUP BY dispensation_id) AS p
+                  GROUP BY year, dispensation_id) AS p
             JOIN (SELECT dispensation_id, drug_name, drug_subclass, drug_class,
                          gender, age_group,
                          municipality, district,

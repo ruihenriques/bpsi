@@ -10,13 +10,15 @@ class BPSIData(ABC):
 
     def __init__(self, metric, variables, endpoint, 
                  language="EN", filters=None, divide_by=None,
-                 extra_variables=None, rel_freq_bars=False, ascending=None):
+                 normalise_by=None, extra_variables=None,
+                 rel_freq_bars=False, ascending=None):
         
         self.metric = metric
         self.variables = variables
         self.language = language
         self.filters = filters
         self.divide_by = divide_by
+        self.normalise_by = normalise_by
         self.extra_variables = extra_variables
         self.rel_freq_bars = rel_freq_bars
         self.ascending = ascending
@@ -36,9 +38,10 @@ class BPSIData(ABC):
     
     def get_dataframe(self):
         
-        variables = self.get_request_variables() + convert_to_iterable(self.extra_variables)
-        if self.divide_by is not None:
-            variables = convert_to_iterable(self.divide_by) + variables
+        variables = self.get_request_variables() + \
+                    convert_to_iterable(self.normalise_by) + \
+                    convert_to_iterable(self.extra_variables) + \
+                    convert_to_iterable(self.divide_by)
         variables = list(set(variables))
         metrics = convert_to_iterable(self.get_request_metrics())
         json = {"variables": variables, "metrics": metrics}    
@@ -57,8 +60,6 @@ class BPSIData(ABC):
             json["order_by"] = [("drug_class", self.ascending) for _ in variables]
             
         data = self.request_data(json=json)
-        
-        data = self.fix_lists(data)
 
         return pd.DataFrame.from_records(data)
     
@@ -73,11 +74,8 @@ class BPSIData(ABC):
         return df
     
     def reshape_dataframe(self, df, regression=False):
-        
-        variables, divide_by = convert_to_iterable(self.variables), convert_to_iterable(self.divide_by)
-        
-        if regression:
-            variables.append("age_group")
+        variables = convert_to_iterable(self.variables) + convert_to_iterable(self.extra_variables)
+        divide_by = convert_to_iterable(self.divide_by)
         df = df.groupby(level=list(set(variables + divide_by))).sum().reset_index()
         
         if self.divide_by:
@@ -85,7 +83,6 @@ class BPSIData(ABC):
             df.columns = df.columns.droplevel()
         else:
             df = df.set_index(self.variables)
-        
         df = self.customise_df_step1(df)
         
         try:
@@ -105,24 +102,21 @@ class BPSIData(ABC):
                 df = df.sort_values(by="Total", ascending=self.ascending)
                 df = df.drop(columns="Total")
             else:
-                df = df.sort_values(ascending=self.ascending)
+                df = df.sort_values(ascending=self.ascending, by=self.metric)
 
         df = self.customise_df_step2(df)
-
         return df   
-    
-    def fix_lists(self, data):
-        return data
     
 class PrescriptionInfo(BPSIData):
     
     def __init__(self, metric, variable,
                  language="EN", filters=None, divide_by=None, 
-                 extra_variables=None, rel_freq_bars=False, ascending=None):
+                 normalise_by=None, extra_variables=None,
+                 rel_freq_bars=False, ascending=None):
         
         super().__init__(metric, variable, "/prescriptions",
                          language=language, filters=filters, divide_by=divide_by, 
-                         extra_variables=extra_variables,
+                         normalise_by=normalise_by, extra_variables=extra_variables,
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
         
     def get_request_metrics(self):
@@ -138,11 +132,11 @@ class PrescriptionInfoConsumptionRatio(PrescriptionInfo):
         
     def __init__(self, variable,
                  language="EN", filters=None, divide_by=None, 
-                 extra_variables=None, rel_freq_bars=False, ascending=None):
+                 normalise_by=None, rel_freq_bars=False, ascending=None):
         
         super().__init__("consumption_ratio", variable,
                          language=language, filters=filters, divide_by=divide_by, 
-                         extra_variables=extra_variables,
+                         normalise_by=normalise_by,
                          rel_freq_bars=rel_freq_bars, ascending=ascending)
         
     def get_request_metrics(self):
@@ -177,20 +171,29 @@ class UsersInfoByDrugClass(BPSIData):
 class PolypharmacyInfo(PrescriptionInfo):
 
     def __init__(self, metric, variable, polypharmacy_type,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None, extra_variables=None):
+                 language="EN", filters=None,
+                 divide_by=None, extra_variables=None,
+                 rel_freq_bars=False, ascending=None, normalise_by=None):
         
         BPSIData.__init__(self, metric, variable, "/polypharmacy/" + polypharmacy_type,
-                            language=language, filters=filters, divide_by=divide_by, 
+                            language=language, filters=filters, 
+                            divide_by=divide_by, extra_variables=extra_variables,
                             rel_freq_bars=rel_freq_bars, ascending=ascending,
-                            extra_variables=extra_variables)
+                            normalise_by=normalise_by)
     
     def customise_df_step2(self, df):
         df = super().customise_df_step2(df)
-        if self.metric == "count_prescribed_drugs":
-            six_plus = df.iloc[4:].sum()
-            df = df.iloc[:4] # 2, 3, 4, 5
-            df.loc["6+"] = six_plus
+        if self.variables == "count_prescribed_drugs" \
+        and df.index.get_level_values(self.variables).nunique() > 4:
+            # Works for table output
+            extra = convert_to_iterable(self.extra_variables)
+            if extra == []:
+                df_max = df.loc["4":].sum()
+                df = df.loc[:"3"]
+                df.loc["4+"] = df_max
+            else:
+                df_max = pd.concat({"4+": df["4":].groupby(level=extra).sum()}, names=[self.variables])
+                df = pd.concat([df[:"3"], df_max])
         return df
         
 class PolypharmacyUsersInfo(BPSIData):
@@ -205,32 +208,40 @@ class PolypharmacyUsersInfo(BPSIData):
         
     def customise_df_step2(self, df):
         df = super().customise_df_step2(df)
-        if self.metric == "max_count_prescribed_drugs":
-            six_plus = df.iloc[4:].sum()
-            df = df.iloc[:4] # 2, 3, 4, 5
-            df.loc["6+"] = six_plus
+        if self.variables == "max_count_prescribed_drugs" \
+        and df.index.get_level_values("max_count_prescribed_drugs").nunique() > 4:
+            extra = convert_to_iterable(self.extra_variables)
+            if extra == []:
+                df_max = df.loc["4":].sum()
+                df = df.loc[:"3"]
+                df.loc["4+"] = df_max
+            else:
+                df_max = pd.concat({"4+": df["4":].groupby(level=extra).sum()}, names=[self.variables])
+                df = pd.concat([df[:"3"], df_max])
         return df
         
 class TimePolypharmacyInfo(PolypharmacyInfo):
 
     def __init__(self, metric, variable, polypharmacy_type,
-                 language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None):
+                 language="EN", filters=None,
+                 divide_by=None, extra_variables=None,
+                 rel_freq_bars=False, ascending=None, normalise_by=None):
         
         BPSIData.__init__(self, metric, variable, "/time-polypharmacy/" + polypharmacy_type,
-                            language=language, filters=filters, divide_by=divide_by, 
-                            rel_freq_bars=rel_freq_bars, ascending=ascending)
+                            language=language, filters=filters, divide_by=divide_by,
+                            extra_variables=extra_variables, rel_freq_bars=rel_freq_bars,
+                            ascending=ascending, normalise_by=normalise_by)
         
 class TimePolypharmacyUsersInfo(BPSIData):
 
     def __init__(self, variable, polypharmacy_type,
                  language="EN", filters=None, divide_by=None, 
-                 rel_freq_bars=False, ascending=None,extra_variables=None):
+                 rel_freq_bars=False, ascending=None,normalise_by=None):
         
         super().__init__("user_count", variable, "/users/time-polypharmacy/" + polypharmacy_type,
                          language=language, filters=filters, divide_by=divide_by, 
                          rel_freq_bars=rel_freq_bars, ascending=ascending,
-                         extra_variables=extra_variables)
+                         normalise_by=normalise_by)
       
 class PopulationDemographicsInfo(BPSIData):
     

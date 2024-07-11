@@ -158,7 +158,6 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
         
         for pair in disps:
             
-            user_id = pair["user_id"]
             disps_info = pair["dispensations"]
             
             if len(disps_info) == 1:
@@ -219,7 +218,8 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
                         continue
                     
                     if first_info is None:
-                        first_info = [user_id] + x[3:7]
+                        year, _ = week_to_year_and_week(relevant_weeks[i])
+                        first_info = [year] + x[3:7]
                     
                     drug, disp = x[0], x[7]
                     
@@ -274,6 +274,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
             break
         
         count += limit
+        break
         
     print("Finished!")
     

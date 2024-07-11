@@ -5,6 +5,17 @@
 @version 1.0
 """
 
+from itertools import chain, combinations
+import locale
+import functools
+
+def get_subsets(iterable, min_len=1, max_len=None):
+    s = list(iterable)
+    if max_len is None:
+       max_len = len(s)
+    return chain.from_iterable(combinations(s, r) for r in range(min_len, max_len+1))
+
+locale.setlocale(locale.LC_ALL, 'en_US.UTF-8')
 gender_plot_colours = {"M": "#2E88B6", "F": "#EFA7AC", "I": "orange"}
 
 variable_map_en = {"gender": "Gender",
@@ -101,8 +112,24 @@ drug_class_map_en = {"Antidepressivo": "Antidepressant",
                      "Benzodiazepina ou similar": "Benzodiazepine or similar",
                      "Pregabalina": "Pregabalin"}
 
+short_drug_class_map_en = {"Antidepressivo": "Antidep",
+                           "Antipsicótico": "Antips",
+                           "Ansiolítico": "Anxiol",
+                           "Sedativo/Hipnótico": "SedHypn",
+                           "Estabilizador de humor": "MS",
+                           "Benzodiazepina ou similar": "BZD+",
+                           "Pregabalina": "Preg"}
+
+short_drug_class_map_pt = {"Antidepressivo": "Antidep",
+                           "Antipsicótico": "Antips",
+                           "Ansiolítico": "Ansiol",
+                           "Sedativo/Hipnótico": "Sed/Hipn",
+                           "Estabilizador de humor": "EstHum",
+                           "Benzodiazepina ou similar": "BZD+",
+                           "Pregabalina": "Preg"}
+
 drug_class_map = {"EN": drug_class_map_en,
-                  "PT": {"Estabilizador de humor": "Estabilizador de humor"}}
+                  "PT": {}}
 
 drug_map_en = {"Amissulprida": "Amisulpride",
                "Aripiprazol": "Aripiprazole",
@@ -153,23 +180,25 @@ drug_map_en = {"Amissulprida": "Amisulpride",
                "Ácido valproico": "Valproic acid",
                "Lamotrigina": "Lamotrigine",
                "Escitalopram": "Escitalopram",
+               "Citalopram": "Citalopram",
+               "Haloperidol": "Haloperidol",
                "Mexazolam": "Mexazolam"}
 
 drug_map = {"EN": drug_map_en,
             "PT": {}}
 
-prescribed_drugs_map = {"EN": {**{",".join([k1, k2]): ",".join([v1, v2]) if v1 < v2 else ",".join([v2, v1])
-                                for k1, v1 in drug_map_en.items() 
-                                for k2, v2 in drug_map_en.items()},
+prescribed_drugs_map = {"EN": {**{",".join(k): 
+                                  ",".join(sorted(drug_map_en[x] for x in k))
+                                  for k in get_subsets(sorted(drug_map_en.keys(), key=functools.cmp_to_key(locale.strcoll)), min_len=2, max_len=2)},
                                **{"Ácido valproico,Lamotrigina,Lítio": "Lamotrigine,Lithium,Valproic acid"}},
                         "PT": {}}
 
-print({k: v for k, v in prescribed_drugs_map if "Lamotrigina" in k})
-
-prescribed_drug_classes_map = {"EN": {",".join([k1, k2]): ",".join([v1, v2])
-                                for k1, v1 in drug_map_en.items() 
-                                for k2, v2 in drug_map_en.items() if v2 > v1},
-                        "PT": {}}
+prescribed_drug_classes_map = {"EN": {",".join(k): 
+                                      ",".join(sorted(short_drug_class_map_en[x] for x in k))
+                                      for k in get_subsets(sorted(short_drug_class_map_en.keys(), key=functools.cmp_to_key(locale.strcoll)), min_len=2, max_len=4)},
+                               "PT": {",".join(k): 
+                                      ",".join(sorted(short_drug_class_map_pt[x] for x in k))
+                                      for k in get_subsets(sorted(short_drug_class_map_pt.keys(), key=functools.cmp_to_key(locale.strcoll)), min_len=2, max_len=4)}}
 
 spec_map_en = {"Desconhecida": "Unknown", 
                "Anatomia Patológica": "Anatomical Pathology", 
@@ -261,7 +290,9 @@ label_map = {"med_specialty": spec_map,
              "drug_name": drug_map,
              "drug_class": drug_class_map,
              "prescribed_drugs": prescribed_drugs_map,
-             "dispensed_drugs": prescribed_drugs_map}
+             "dispensed_drugs": prescribed_drugs_map,
+             "prescribed_drug_classes": prescribed_drug_classes_map,
+             "dispensed_drug_classes": prescribed_drug_classes_map}
 
 language_map = {"PT": "Português", "EN": "English"}
 

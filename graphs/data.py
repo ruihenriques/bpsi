@@ -73,7 +73,7 @@ class BPSIData(ABC):
             df.loc[label_map[self.variables][self.language]["Outras Especialidades"]] = other_specs_sum
         return df
     
-    def reshape_dataframe(self, df, regression=False):
+    def reshape_dataframe(self, df):
         variables = convert_to_iterable(self.variables) + convert_to_iterable(self.extra_variables)
         divide_by = convert_to_iterable(self.divide_by)
         df = df.groupby(level=list(set(variables + divide_by))).sum().reset_index()
@@ -183,17 +183,18 @@ class PolypharmacyInfo(PrescriptionInfo):
     
     def customise_df_step2(self, df):
         df = super().customise_df_step2(df)
+        threshold = 5
         if self.variables == "count_prescribed_drugs" \
-        and df.index.get_level_values(self.variables).nunique() > 4:
+        and df.index.get_level_values(self.variables).nunique() > threshold:
             # Works for table output
             extra = convert_to_iterable(self.extra_variables)
             if extra == []:
-                df_max = df.loc["4":].sum()
-                df = df.loc[:"3"]
-                df.loc["4+"] = df_max
+                df_max = df.loc[str(threshold):].sum()
+                df = df.loc[:str(threshold-1)]
+                df.loc[f"{threshold}+"] = df_max
             else:
-                df_max = pd.concat({"4+": df["4":].groupby(level=extra).sum()}, names=[self.variables])
-                df = pd.concat([df[:"3"], df_max])
+                df_max = pd.concat({f"{threshold}+": df[str(threshold):].groupby(level=extra).sum()}, names=[self.variables])
+                df = pd.concat([df[:str(threshold-1)], df_max])
         return df
         
 class PolypharmacyUsersInfo(BPSIData):
@@ -208,16 +209,17 @@ class PolypharmacyUsersInfo(BPSIData):
         
     def customise_df_step2(self, df):
         df = super().customise_df_step2(df)
+        threshold = 5
         if self.variables == "max_count_prescribed_drugs" \
-        and df.index.get_level_values("max_count_prescribed_drugs").nunique() > 4:
+        and df.index.get_level_values("max_count_prescribed_drugs").nunique() > threshold:
             extra = convert_to_iterable(self.extra_variables)
             if extra == []:
-                df_max = df.loc["4":].sum()
-                df = df.loc[:"3"]
-                df.loc["4+"] = df_max
+                df_max = df.loc[str(threshold):].sum()
+                df = df.loc[:str(threshold-1)]
+                df.loc[f"{threshold}+"] = df_max
             else:
-                df_max = pd.concat({"4+": df["4":].groupby(level=extra).sum()}, names=[self.variables])
-                df = pd.concat([df[:"3"], df_max])
+                df_max = pd.concat({f"{threshold}+": df[str(threshold):].groupby(level=extra).sum()}, names=[self.variables])
+                df = pd.concat([df[:str(threshold-1)], df_max])
         return df
         
 class TimePolypharmacyInfo(PolypharmacyInfo):

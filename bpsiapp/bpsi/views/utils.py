@@ -130,7 +130,7 @@ def get_top_polypharmacy_combinations(request, table, variable, possible_filters
     if "filters" in data and len(data["filters"]) != len(set(data["filters"]) & possible_filters):
         return JsonResponse({"error": f"Invalid filters: {[filter for filter in data["filters"] if filter not in possible_filters]}. The appropriate filters are {possible_filters}."}, status=400)
         
-    else:
+    elif "filters" not in data:
         data["filters"] = {}
     
     data["filters"]["count_" + variable + "__gte"] = 2

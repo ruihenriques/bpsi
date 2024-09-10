@@ -114,7 +114,7 @@ def get_table_content(request, table, possible_variables, possible_metrics, addi
               
     return JsonResponse(list(objects.values(*columns)), safe=False)
 
-def get_top_polypharmacy_combinations(request, table, variable, possible_filters):
+def get_polypharmacy_combinations(request, table, variable, possible_filters):
     
     objects = table.objects.all()
     
@@ -134,11 +134,11 @@ def get_top_polypharmacy_combinations(request, table, variable, possible_filters
         data["filters"] = {}
     
     data["filters"]["count_" + variable + "__gte"] = 2
+        
     for filter in data["filters"]:
         filter_name = filter
         if "__" not in filter:
             filter_name += "__in"
-        print(filter_name, type(data["filters"][filter]))
         if "__in" in filter_name and type(data["filters"][filter]) not in [list, tuple]:
             data["filters"][filter] = [data["filters"][filter]]
         objects = objects.filter(**{filter_name: data["filters"][filter]})
@@ -147,8 +147,5 @@ def get_top_polypharmacy_combinations(request, table, variable, possible_filters
                      .annotate(event_count=Sum("event_count")) \
                      .values("event_count", variable) \
                      .order_by("-event_count")
-
-    if "limit" in data:
-        objects = objects[:data["limit"]]
 
     return JsonResponse(list(objects), safe=False)

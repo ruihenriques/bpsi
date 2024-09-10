@@ -36,7 +36,6 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
     presc_info, disp_info = [], []
     found_presc_info = {}
     
-    drug_dict = set(Drug.objects.values_list("name", flat=True))
     drug_box_dict = {box[1:]: box[0] for box in DrugBox.objects.values_list("id", "drug", "mode", "box", "dosage_per_unit")}
     missing_drug_boxes, partly_disp_drug_boxes, fully_disp_drug_boxes = {}, {}, {}
     
@@ -115,10 +114,6 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                 if csv_written:
                     continue
                 
-                # TODO: REMOVE THIS FOR FINAL RESULTS!!!!!!!!!!!!!
-                #if district != "Lisboa":
-                #    continue
-                
                 # The rest of this code block is only relevant when the CSV files haven't been created yet
                     
                 med_specialty = check_med_specialty_name(med_specialty)
@@ -147,20 +142,22 @@ def populate_prescriptions(min_year, max_year, locations_dict, municipalities, m
                             fully_disp_drug_boxes[(presc_id, drug_box_id)] = partly_disp_drug_boxes[(presc_id, drug_box_id)]
                             del partly_disp_drug_boxes[(presc_id, drug_box_id)]
                     except KeyError:
-                        if presc_id not in found_presc_info:
-                            found_presc_info[presc_id] = 1
-                            presc_info.append([presc_id, week, year, user_id, age_group, gender, location_id, med_specialty])
-                        else:
-                            found_presc_info[presc_id] += 1
                         presc_array = fully_disp_drug_boxes if prescribed_qty == dispensed_qty else partly_disp_drug_boxes
                         presc_array[(presc_id, drug_box_id)] = [presc_id, drug_box_id, prescribed_qty, dispensed_qty, regular_price, copayment]
+                        
+                    if presc_id not in found_presc_info:
+                        found_presc_info[presc_id] = 1
+                        presc_info.append([presc_id, week, year, user_id, age_group, gender, location_id, med_specialty])
+                    else:
+                        found_presc_info[presc_id] += 1
                 
                 except KeyError:
                     missing_drug_boxes[(drug, drug_mode, drug_box, drug_dosage)] = True
                     
                 if year >= 2020:
-                    disp_info.append([presc_id, presc_id + str(found_presc_info[presc_id]), week, year, user_id, age_group, gender, location_id, med_specialty,
-                                  drug_box_id, dispensed_qty, regular_price, copayment])
+                    disp_info.append([presc_id, presc_id + str(found_presc_info[presc_id]),
+                                      week, year, user_id, age_group, gender, location_id, med_specialty,
+                                      drug_box_id, dispensed_qty, regular_price, copayment])
                 
             if not csv_written:     
                 print("\t\tWriting data to CSV...")

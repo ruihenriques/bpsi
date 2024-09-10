@@ -1,4 +1,4 @@
-from .utils import get_table_content, get_top_polypharmacy_combinations
+from .utils import get_table_content, get_polypharmacy_combinations
 from bpsi.models import SameClassPolypharmacyView, MultiClassPolypharmacyView, TotalPolypharmacyView, \
     SameClassPolypharmacyUsersView, MultiClassPolypharmacyUsersView, TotalPolypharmacyUsersView
 
@@ -90,20 +90,20 @@ def get_total_polypharmacy_users(request):
                              possible_total_polypharmacy_users_variables,
                              possible_polypharmacy_users_metrics)  
 
-def get_top_same_class_polypharmacy_combinations(request):
-    return get_top_polypharmacy_combinations(request,
-                                             SameClassPolypharmacyView,
-                                             "prescribed_drugs",
-                                             {"year", "age_group", "gender", "drug_class"})
+def get_same_class_polypharmacy_combinations(request):
+    return get_polypharmacy_combinations(request,
+                                         SameClassPolypharmacyView,
+                                         "prescribed_drugs",
+                                         {"year", "age_group", "gender", "drug_class"})
     
-def get_top_multi_class_polypharmacy_combinations(request):
-    return get_top_polypharmacy_combinations(request,
-                                             MultiClassPolypharmacyView,
-                                             "prescribed_drug_classes",
-                                             {"year", "age_group", "gender"})
+def get_multi_class_polypharmacy_combinations(request):
+    return get_polypharmacy_combinations(request,
+                                         MultiClassPolypharmacyView,
+                                         "prescribed_drug_classes",
+                                         {"year", "age_group", "gender"})
 
-def get_top_total_polypharmacy_combinations(request):
-    return get_top_polypharmacy_combinations(request,
-                                             TotalPolypharmacyView,
-                                             "prescribed_drugs",
-                                             {"year", "age_group", "gender"})
+def get_total_polypharmacy_combinations(request):
+    return get_polypharmacy_combinations(request,
+                                         TotalPolypharmacyView,
+                                         "prescribed_drugs",
+                                         {"year", "age_group", "gender"})

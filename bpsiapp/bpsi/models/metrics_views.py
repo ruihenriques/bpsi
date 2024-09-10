@@ -353,7 +353,7 @@ class TimeTotalPolypharmacyUsersView(models.Model):
     id = models.CharField(max_length=35, primary_key=True)
     year = models.PositiveSmallIntegerField()
     gender = models.CharField(max_length=1)
-    max_count_dispensed_drug_classes = models.PositiveSmallIntegerField()
+    max_count_dispensed_drugs = models.PositiveSmallIntegerField()
     user_count = models.PositiveIntegerField()
     
     def save(self, *args, **kwargs):

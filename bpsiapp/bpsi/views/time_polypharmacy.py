@@ -4,13 +4,18 @@ from bpsi.models import TimeTotalPolypharmacyEvent, TimeSameClassPolypharmacyEve
     TimeSameClassPolypharmacyDispensationsView, TimeMultiClassPolypharmacyDispensationsView, TimeTotalPolypharmacyDispensationsView
 from django.http import JsonResponse, HttpResponse
 from django.db.models import Max
-from .utils import request_has_body, get_table_content, get_top_polypharmacy_combinations
+from .utils import request_has_body, get_table_content, get_polypharmacy_combinations
 import json
 
-possible_time_same_class_polypharmacy_variables = {"year", "drug_class", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender", "dispensed_drugs", "count_dispensed_drugs"}
-possible_time_multi_class_polypharmacy_variables = {"year", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender", "dispensed_drug_classes", "dispensed_drugs", "count_dispensed_drug_classes"}
-possible_time_total_polypharmacy_variables = {"year", "municipality", "district", "nuts3", "nuts2", "nuts1", "med_specialty", "spec_group", "spec_major", "age_group", "gender", "dispensed_drugs", "count_dispensed_drugs"}
-possible_time_polypharmacy_metrics = {"sum_dispensed_ddds", "sum_dispensed_ddds", "sum_regular_price", "sum_copayment", "event_count"}
+possible_time_same_class_polypharmacy_variables = {"year", "age_group", "gender", "municipality", "district", "drug_class", "dispensed_drugs", "count_dispensed_drugs", "med_specialties", "spec_groups", "spec_majors"}
+possible_time_multi_class_polypharmacy_variables = {"year", "age_group", "gender", "municipality", "district", "dispensed_drug_classes", "count_dispensed_drug_classes", "med_specialties", "spec_groups", "spec_majors"}
+possible_time_total_polypharmacy_variables = {"year", "age_group", "gender", "municipality", "district", "dispensed_drugs", "count_dispensed_drugs", "med_specialties", "spec_groups", "spec_majors"}
+possible_time_polypharmacy_metrics = {"event_count"}
+
+possible_time_same_class_polypharmacy_dispensations_variables = {"year", "drug_name", "drug_subclass", "drug_class", "age_group", "gender", "municipality", "district", "med_specialty", "spec_group", "spec_major", "disp_occurences"}
+possible_time_multi_class_polypharmacy_dispensations_variables = {"year", "drug_name", "drug_subclass", "drug_class", "age_group", "gender", "municipality", "district", "med_specialty", "spec_group", "spec_major", "disp_occurences"}
+possible_time_total_polypharmacy_dispensations_variables = {"year", "drug_name", "drug_subclass", "drug_class", "age_group", "gender", "municipality", "district", "med_specialty", "spec_group", "spec_major", "disp_occurences"}
+possible_time_polypharmacy_dispensations_metrics = {"sum_dispensed_ddds", "sum_regular_price", "sum_copayment"}
 
 possible_time_same_class_polypharmacy_users_variables = {"year", "gender", "drug_class", "max_count_dispensed_drugs"}
 possible_time_multi_class_polypharmacy_users_variables = {"year", "gender", "max_count_dispensed_drug_classes"}
@@ -57,17 +62,17 @@ def add_polypharmacy_events(request, table, param_names):
 def add_time_total_polypharmacy_events(request):
     
     return add_polypharmacy_events(request, TimeTotalPolypharmacyEvent,
-                                   ["year", "gender", "age_group", "municipality", "district"])
+                                   ["year", "gender", "age_group", "municipality", "district", "prescription_count"])
 
 def add_time_same_class_polypharmacy_events(request):
     
     return add_polypharmacy_events(request, TimeSameClassPolypharmacyEvent,
-                                   ["drug_class", "year", "gender", "age_group", "municipality", "district"])
+                                   ["drug_class", "year", "gender", "age_group", "municipality", "district", "prescription_count"])
     
 def add_time_multi_class_polypharmacy_events(request):
     
     return add_polypharmacy_events(request, TimeMultiClassPolypharmacyEvent,
-                                   ["year", "gender", "age_group", "municipality", "district"])
+                                   ["year", "gender", "age_group", "municipality", "district", "prescription_count"])
 
 def get_time_same_class_polypharmacy_info(request):
     
@@ -84,16 +89,20 @@ def get_time_same_class_polypharmacy_info(request):
         
     metric = data["metrics"][0]
     
-    if metric in ["count_dispensed_drugs", "event_count"]:
+    if metric == "event_count":
         table = TimeSameClassPolypharmacyView
+        possible_variables = possible_time_same_class_polypharmacy_variables
+        possible_metrics = possible_time_polypharmacy_metrics
     else:
         table = TimeSameClassPolypharmacyDispensationsView
+        possible_variables = possible_time_same_class_polypharmacy_dispensations_variables
+        possible_metrics = possible_time_polypharmacy_dispensations_metrics
         
     
     return get_table_content(request,
                              table,
-                             possible_time_same_class_polypharmacy_variables,
-                             possible_time_polypharmacy_metrics,
+                             possible_variables,
+                             possible_metrics,
                              aggregate=True)
 
 def get_time_multi_class_polypharmacy_info(request):
@@ -111,15 +120,19 @@ def get_time_multi_class_polypharmacy_info(request):
         
     metric = data["metrics"][0]
     
-    if metric in ["count_dispensed_drugs", "event_count"]:
+    if metric == "event_count":
         table = TimeMultiClassPolypharmacyView
+        possible_variables = possible_time_multi_class_polypharmacy_variables
+        possible_metrics = possible_time_polypharmacy_metrics
     else:
         table = TimeMultiClassPolypharmacyDispensationsView
+        possible_variables = possible_time_multi_class_polypharmacy_dispensations_variables
+        possible_metrics = possible_time_polypharmacy_dispensations_metrics
     
     return get_table_content(request,
                              table,
-                             possible_time_multi_class_polypharmacy_variables,
-                             possible_time_polypharmacy_metrics,
+                             possible_variables,
+                             possible_metrics,
                              aggregate=True)
 
 def get_time_total_polypharmacy_info(request):
@@ -137,15 +150,19 @@ def get_time_total_polypharmacy_info(request):
         
     metric = data["metrics"][0]
     
-    if metric in ["count_dispensed_drugs", "event_count"]:
+    if metric == "event_count":
         table = TimeTotalPolypharmacyView
+        possible_variables = possible_time_total_polypharmacy_variables
+        possible_metrics = possible_time_polypharmacy_metrics
     else:
         table = TimeTotalPolypharmacyDispensationsView
+        possible_variables = possible_time_total_polypharmacy_dispensations_variables
+        possible_metrics = possible_time_polypharmacy_dispensations_metrics
     
     return get_table_content(request,
                              table,
-                             possible_time_total_polypharmacy_variables,
-                             possible_time_polypharmacy_metrics,
+                             possible_variables,
+                             possible_metrics,
                              aggregate=True)
 
 def get_time_same_class_polypharmacy_users(request):
@@ -178,20 +195,20 @@ def get_time_total_polypharmacy_users(request):
                              possible_time_total_polypharmacy_users_variables,
                              possible_time_polypharmacy_users_metrics)
     
-def get_top_time_same_class_polypharmacy_combinations(request):
-    return get_top_polypharmacy_combinations(request,
-                                             TimeSameClassPolypharmacyView,
-                                             "dispensed_drugs",
-                                             {"year", "age_group", "gender", "drug_class"})
+def get_time_same_class_polypharmacy_combinations(request):
+    return get_polypharmacy_combinations(request,
+                                         TimeSameClassPolypharmacyView,
+                                         "dispensed_drugs",
+                                         {"year", "age_group", "gender", "drug_class"})
     
-def get_top_time_multi_class_polypharmacy_combinations(request):
-    return get_top_polypharmacy_combinations(request,
-                                             TimeMultiClassPolypharmacyView,
-                                             "dispensed_drug_classes",
-                                             {"year", "age_group", "gender"})
+def get_time_multi_class_polypharmacy_combinations(request):
+    return get_polypharmacy_combinations(request,
+                                         TimeMultiClassPolypharmacyView,
+                                         "dispensed_drug_classes",
+                                         {"year", "age_group", "gender"})
 
-def get_top_time_total_polypharmacy_combinations(request):
-    return get_top_polypharmacy_combinations(request,
-                                             TimeTotalPolypharmacyView,
-                                             "dispensed_drugs",
-                                             {"year", "age_group", "gender"})
+def get_time_total_polypharmacy_combinations(request):
+    return get_polypharmacy_combinations(request,
+                                         TimeTotalPolypharmacyView,
+                                         "dispensed_drugs",
+                                         {"year", "age_group", "gender"})

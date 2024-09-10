@@ -12,7 +12,9 @@ import functools
 def get_subsets(iterable, min_len=1, max_len=None):
     s = list(iterable)
     if max_len is None:
-       max_len = len(s)
+        max_len = len(s)
+    if len(iterable) < min_len or len(iterable) < max_len:
+        return []
     return chain.from_iterable(combinations(s, r) for r in range(min_len, max_len+1))
 
 locale.setlocale(locale.LC_ALL, 'en_US.UTF-8')
@@ -178,19 +180,86 @@ drug_map_en = {"Amissulprida": "Amisulpride",
                "Pirlindol": "Pirlindole",
                "Cariprazina": "Cariprazine",
                "Ácido valproico": "Valproic acid",
-               "Lamotrigina": "Lamotrigine",
-               "Escitalopram": "Escitalopram",
-               "Citalopram": "Citalopram",
-               "Haloperidol": "Haloperidol",
-               "Mexazolam": "Mexazolam"}
+               "Lamotrigina": "Lamotrigine"}
 
 drug_map = {"EN": drug_map_en,
             "PT": {}}
 
-prescribed_drugs_map = {"EN": {**{",".join(k): 
-                                  ",".join(sorted(drug_map_en[x] for x in k))
-                                  for k in get_subsets(sorted(drug_map_en.keys(), key=functools.cmp_to_key(locale.strcoll)), min_len=2, max_len=2)},
-                               **{"Ácido valproico,Lamotrigina,Lítio": "Lamotrigine,Lithium,Valproic acid"}},
+all_drugs = [
+   "Escitalopram",
+   "Brotizolam",
+   "Diazepam",
+   "Paroxetina",
+   "Sertralina",
+   "Haloperidol",
+   "Trazodona",
+   "Amitriptilina",
+   "Fluoxetina",
+   "Lorazepam",
+   "Bromazepam",
+   "Midazolam",
+   "Clorazepato dipotássico",
+   "Alprazolam",
+   "Flurazepam",
+   "Levomepromazina",
+   "Clobazam",
+   "Quetiapina",
+   "Olanzapina",
+   "Mirtazapina",
+   "Sulpirida",
+   "Fluvoxamina",
+   "Cloxazolam",
+   "Oxazepam",
+   "Tiaprida",
+   "Venlafaxina",
+   "Mexazolam",
+   "Clomipramina",
+   "Amissulprida",
+   "Temazepam",
+   "Maprotilina",
+   "Dosulepina",
+   "Estazolam",
+   "Risperidona",
+   "Ciamemazina",
+   "Citalopram",
+   "Duloxetina",
+   "Aripiprazol",
+   "Loprazolam",
+   "Cetazolam",
+   "Imipramina",
+   "Vortioxetina",
+   "Clorodiazepóxido",
+   "Melperona",
+   "Clorpromazina",
+   "Moclobemida",
+   "Nortriptilina",
+   "Zuclopentixol",
+   "Paliperidona",
+   "Trimipramina",
+   "Zotepina",
+   "Flupentixol",
+   "Milnaciprano",
+   "Ziprasidona",
+   "Reboxetina",
+   "Pimozida",
+   "Pirlindol",
+   "Prazepam",
+   "Mianserina",
+   "Triazolam",
+   "Flufenazina",
+   "Cariprazina",
+   "Clorodiazepóxido + Brometo de clidínio",
+   "Clozapina",
+   "Lamotrigina",
+   "Lítio",
+   "Pregabalina",
+   "Zolpidem",
+   "Ácido valproico"
+]
+
+prescribed_drugs_map = {"EN": {",".join(k): 
+                               ",".join(sorted(drug_map_en[x] if x in drug_map_en else x for x in k))
+                               for k in get_subsets(sorted(all_drugs, key=functools.cmp_to_key(locale.strcoll)), min_len=2, max_len=2)},
                         "PT": {}}
 
 prescribed_drug_classes_map = {"EN": {",".join(k): 

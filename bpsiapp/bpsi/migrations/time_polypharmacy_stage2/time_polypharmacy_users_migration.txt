@@ -12,72 +12,51 @@ class Migration(migrations.Migration):
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_time_same_class_polypharmacy_users_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year, gender) AS id,
-                   year, drug_class, gender, max_count_dispensed_drugs,
+                   year, drug_class, gender,
                    COUNT(*) AS user_count
             FROM (
                 SELECT year, user_id, gender, drug_class,
                        ROW_NUMBER() OVER (
                             PARTITION BY year, user_id, drug_class
-                            ORDER BY event_id ASC) AS row_num
-                FROM bpsi_aux_time_same_class_polypharmacy_view
+                            ORDER BY age_group ASC) AS row_num
+                FROM bpsi_aux_time_same_class_polypharmacy_disps_view
                 WHERE age_group <> '0-17'
-            ) AS a
-            JOIN (
-                SELECT user_id,
-                       MAX(count_dispensed_drugs) as max_count_dispensed_drugs
-                FROM bpsi_aux_time_same_class_polypharmacy_view
-                WHERE age_group <> '0-17'
-                GROUP BY user_id
-            ) AS b ON a.user_id = b.user_id
+            ) SUBQUERY
             WHERE row_num = 1
-            GROUP BY year, drug_class, gender, max_count_dispensed_drugs;
+            GROUP BY year, drug_class, gender;
         """),
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_time_multi_class_polypharmacy_users_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year, gender) AS id,
-                   year, gender, max_count_dispensed_drug_classes,
+                   year, gender,
                    COUNT(*) AS user_count
             FROM (
                 SELECT year, user_id, gender,
                        ROW_NUMBER() OVER (
                             PARTITION BY year, user_id
-                            ORDER BY event_id ASC) AS row_num
-                FROM bpsi_aux_time_multi_class_polypharmacy_view
+                            ORDER BY age_group ASC) AS row_num
+                FROM bpsi_aux_time_multi_class_polypharmacy_disps_view
                 WHERE age_group <> '0-17'
-            ) AS a
-            JOIN (
-                SELECT user_id,
-                       MAX(count_dispensed_drug_classes) as max_count_dispensed_drug_classes
-                FROM bpsi_aux_time_multi_class_polypharmacy_view
-                WHERE age_group <> '0-17'
-                GROUP BY user_id
-            ) AS b ON a.user_id = b.user_id
+            ) SUBQUERY
             WHERE row_num = 1
-            GROUP BY year, gender, max_count_dispensed_drug_classes;
+            GROUP BY year, gender;
         """),
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_time_total_polypharmacy_users_view AS
             SELECT ROW_NUMBER() OVER (ORDER BY year, gender) AS id,
-                   year, gender, max_count_dispensed_drugs,
+                   year, gender,
                    COUNT(*) AS user_count
             FROM (
                 SELECT year, user_id, gender,
                        ROW_NUMBER() OVER (
                             PARTITION BY year, user_id
-                            ORDER BY event_id ASC) AS row_num
-                FROM bpsi_aux_time_total_polypharmacy_view
+                            ORDER BY age_group ASC) AS row_num
+                FROM bpsi_aux_time_total_polypharmacy_disps_view
                 WHERE age_group <> '0-17'
-            ) AS a
-            JOIN (
-                SELECT user_id,
-                       MAX(count_dispensed_drugs) as max_count_dispensed_drugs
-                FROM bpsi_aux_time_total_polypharmacy_view
-                WHERE age_group <> '0-17'
-                GROUP BY user_id
-            ) AS b ON a.user_id = b.user_id
+            ) SUBQUERY
             WHERE row_num = 1
-            GROUP BY year, gender, max_count_dispensed_drugs;
+            GROUP BY year, gender;
         """),
     ]

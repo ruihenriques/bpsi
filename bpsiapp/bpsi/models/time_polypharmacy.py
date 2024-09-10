@@ -8,6 +8,7 @@ class TimeTotalPolypharmacyEvent(models.Model):
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     dispensation_id = models.CharField(max_length=48)
+    prescription_count = models.PositiveSmallIntegerField()
     
     class Meta:
         db_table = "bpsi_time_total_polypharmacy_event"
@@ -21,6 +22,7 @@ class TimeSameClassPolypharmacyEvent(models.Model):
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     dispensation_id = models.CharField(max_length=48)
+    prescription_count = models.PositiveSmallIntegerField()
     
     class Meta:
         db_table = "bpsi_time_same_class_polypharmacy_event"
@@ -33,6 +35,7 @@ class TimeMultiClassPolypharmacyEvent(models.Model):
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
     dispensation_id = models.CharField(max_length=48)
+    prescription_count = models.PositiveSmallIntegerField()
     
     class Meta:
         db_table = "bpsi_time_multi_class_polypharmacy_event"

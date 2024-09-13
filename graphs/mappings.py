@@ -5,17 +5,9 @@
 @version 1.0
 """
 
-from itertools import chain, combinations
 import locale
 import functools
-
-def get_subsets(iterable, min_len=1, max_len=None):
-    s = list(iterable)
-    if max_len is None:
-        max_len = len(s)
-    if len(iterable) < min_len or len(iterable) < max_len:
-        return []
-    return chain.from_iterable(combinations(s, r) for r in range(min_len, max_len+1))
+from utils import get_subsets
 
 locale.setlocale(locale.LC_ALL, 'en_US.UTF-8')
 gender_plot_colours = {"M": "#2E88B6", "F": "#EFA7AC", "I": "orange"}

@@ -1,11 +1,11 @@
 import numpy as np
 import operator
 from functools import reduce
-from utils import request_data
+from utils import request_data, get_subsets
 from multiprocessing import Pool
 
 root_url = "http://localhost:8000/bpsi"
-limit = 10**5
+limit = 5 * 10**4
 
 def year_and_week_to_week(year, week):
     return (year - 2020) * 53 + week
@@ -96,41 +96,28 @@ def add_overlaps(occurences, drug_set, overlaps, week_disps, first_info, min_wee
     new_overlaps = {}
         
     for overlap_drug_set in list(overlaps.keys()):
-
         # All combinations must have their exposure period updated
         # no matter if still active or not
         overlaps[overlap_drug_set][0] += delta_week
-        if not overlap_drug_set.issubset(drug_set):
-            continue
-        
-        # Extract the active combinations
-        # and add them a week in the overlap period
-        # as well as any new information
-        new_overlaps[overlap_drug_set] = overlaps[overlap_drug_set]
-        del overlaps[overlap_drug_set]
-        
-        new_overlaps[overlap_drug_set][0] += 1
-        
-        # Only add dispensations related to the drugs in the subset
-        for drug in overlap_drug_set:
-            for (presc_id, disp_id) in week_disps[drug]:
-                new_overlaps[overlap_drug_set][-2].add(presc_id)
-                new_overlaps[overlap_drug_set][-1].add(disp_id)
     
-    # There is only an overlap if more than a drug is being consumed at the same time
-    # Otherwise there is no need to look for them               
-    # Ignore new combinations that may "appear" after 2022
-    # (they are just the result of previous cases being progressively phased out)
-    if len(drug_set) >= threshold and drug_set not in new_overlaps and first_info[0] <= 2022:
-        
-        # Add new overlap if it does not exist yet
-        # week_count, year, gender, age_group, municipality, district, [presc_id], [disp_id]
-        new_overlaps[drug_set] = [1, *first_info, set(), set()]
-        
-        for week_disps_by_drug in week_disps.values():
-            for (presc_id, disp_id) in week_disps_by_drug:
-                new_overlaps[drug_set][-2].add(presc_id)
-                new_overlaps[drug_set][-1].add(disp_id)
+    if len(drug_set) >= threshold:
+        if first_info[0] <= 2022:
+            for drug_subset in get_subsets(drug_set, min_len=threshold):
+                if drug_subset in overlaps:
+                    # Extract the active combinations
+                    # and add them a week in the overlap period
+                    # as well as any new information
+                    new_overlaps[drug_subset] = overlaps[drug_subset]
+                    del overlaps[drug_subset]      
+                    new_overlaps[drug_subset][0] += 1
+                    
+                else:
+                    new_overlaps[drug_subset] = [1, *first_info, set(), set()]
+                    
+                for drug in drug_subset:
+                    for (presc_id, disp_id) in week_disps[drug]:
+                        new_overlaps[drug_subset][-2].add(presc_id)
+                        new_overlaps[drug_subset][-1].add(disp_id)
                 
     # Process overlaps that have been interrupted
     add_if_polypharmacy(occurences, overlaps, min_week_overlap, drug_class=drug_class)

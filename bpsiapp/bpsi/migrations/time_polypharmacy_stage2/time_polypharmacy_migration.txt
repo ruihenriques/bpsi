@@ -12,20 +12,6 @@ class Migration(migrations.Migration):
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_time_total_polypharmacy_view AS
-            SELECT year, gender, age_group,
-                   municipality, district, prescription_count,
-                   dispensed_drugs, count_dispensed_drugs,
-                   med_specialties, spec_groups, spec_majors,
-                   COUNT(*) AS event_count
-            FROM bpsi_aux_time_total_polypharmacy_view
-            GROUP BY year, gender, age_group,
-                     municipality, district, prescription_count,
-                     dispensed_drugs, count_dispensed_drugs,
-                     med_specialties, spec_groups, spec_majors
-        """),
-
-        migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_time_total_polypharmacy_disps_view AS
             SELECT year, drug_name, drug_subclass, drug_class,
                    gender, age_group,
                    municipality, district,
@@ -34,7 +20,7 @@ class Migration(migrations.Migration):
                    SUM(dispensed_ddds) AS sum_dispensed_ddds,
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment
-            FROM bpsi_aux_time_total_polypharmacy_disps_view
+            FROM bpsi_aux_time_total_polypharmacy_view
             GROUP BY year, drug_name, drug_subclass, drug_class,
                      gender, age_group,
                      municipality, district,
@@ -44,20 +30,6 @@ class Migration(migrations.Migration):
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_time_same_class_polypharmacy_view AS
-            SELECT year, gender, age_group,
-                   municipality, district, prescription_count,
-                   drug_class, dispensed_drugs, count_dispensed_drugs,
-                   med_specialties, spec_groups, spec_majors,
-                   COUNT(*) AS event_count
-            FROM bpsi_aux_time_same_class_polypharmacy_view
-            GROUP BY year, gender, age_group,
-                     municipality, district, prescription_count,
-                     drug_class, dispensed_drugs, count_dispensed_drugs,
-                     med_specialties, spec_groups, spec_majors
-        """),
-
-        migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_time_same_class_polypharmacy_disps_view AS
             SELECT year, drug_name, drug_subclass, drug_class,
                    gender, age_group,
                    municipality, district,
@@ -66,7 +38,7 @@ class Migration(migrations.Migration):
                    SUM(dispensed_ddds) AS sum_dispensed_ddds,
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment
-            FROM bpsi_aux_time_same_class_polypharmacy_disps_view
+            FROM bpsi_aux_time_same_class_polypharmacy_view
             GROUP BY year, drug_name, drug_subclass, drug_class,
                      gender, age_group,
                      municipality, district,
@@ -76,20 +48,6 @@ class Migration(migrations.Migration):
 
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_time_multi_class_polypharmacy_view AS
-            SELECT year, gender, age_group,
-                   municipality, district, prescription_count,
-                   dispensed_drug_classes, count_dispensed_drug_classes,
-                   med_specialties, spec_groups, spec_majors,
-                   COUNT(*) AS event_count
-            FROM bpsi_aux_time_multi_class_polypharmacy_view
-            GROUP BY year, gender, age_group,
-                     municipality, district, prescription_count,
-                     dispensed_drug_classes, count_dispensed_drug_classes,
-                     med_specialties, spec_groups, spec_majors
-        """),
-
-        migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_time_multi_class_polypharmacy_disps_view AS
             SELECT year, drug_name, drug_subclass, drug_class,
                    gender, age_group,
                    municipality, district,
@@ -98,7 +56,7 @@ class Migration(migrations.Migration):
                    SUM(dispensed_ddds) AS sum_dispensed_ddds,
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment
-            FROM bpsi_aux_time_multi_class_polypharmacy_disps_view
+            FROM bpsi_aux_time_multi_class_polypharmacy_view
             GROUP BY year, drug_name, drug_subclass, drug_class,
                      gender, age_group,
                      municipality, district,

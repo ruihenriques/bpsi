@@ -1,4 +1,4 @@
-from bpsi.models import TimeTotalPolypharmacyEvent, TimeSameClassPolypharmacyEvent, TimeMultiClassPolypharmacyEvent, \
+from bpsi.models import TimeTotalPolypharmacyDispensation, TimeSameClassPolypharmacyDispensation, TimeMultiClassPolypharmacyDispensation, \
     TimeSameClassPolypharmacyView, TimeMultiClassPolypharmacyView, TimeTotalPolypharmacyView, \
     TimeSameClassPolypharmacyUsersView, TimeMultiClassPolypharmacyUsersView, TimeTotalPolypharmacyUsersView, \
     TimeSameClassPolypharmacyDispensationsView, TimeMultiClassPolypharmacyDispensationsView, TimeTotalPolypharmacyDispensationsView
@@ -22,7 +22,7 @@ possible_time_multi_class_polypharmacy_users_variables = {"year", "gender", "max
 possible_time_total_polypharmacy_users_variables = {"year", "gender", "max_count_dispensed_drugs"}
 possible_time_polypharmacy_users_metrics = {"user_count"}
 
-def add_polypharmacy_events(request, table, param_names):
+def add_polypharmacy_events(request, table, drug_class=False):
     
     if not request_has_body(request):
         return JsonResponse({"error": "Invalid JSON"}, status=400)
@@ -37,23 +37,14 @@ def add_polypharmacy_events(request, table, param_names):
     
     events = []
     
-    event_id = table.objects.aggregate(Max("event_id")).get("event_id__max")
-    if event_id is None:
-        event_id = -1
-    
     for event in data["data"]:
-        
-        event_id += 1
-        
-        event, disps = event[:-1], event[-1]
-        params_dict = {"event_id": event_id}
-        
-        for param_name, event_param in zip(param_names, event, strict=True):
-            params_dict[param_name] = event_param
             
-        for disp_id in disps:
-            params_dict["dispensation_id"] = disp_id
-            events.append(table(**params_dict))
+        if drug_class:
+            params_dict = {"drug_class": event[0], "dispensation_id": event[1]}
+        else:
+            params_dict = {"dispensation_id": event}
+            
+        events.append(table(**params_dict))
             
     table.objects.bulk_create(events)
     
@@ -61,108 +52,38 @@ def add_polypharmacy_events(request, table, param_names):
 
 def add_time_total_polypharmacy_events(request):
     
-    return add_polypharmacy_events(request, TimeTotalPolypharmacyEvent,
-                                   ["year", "gender", "age_group", "municipality", "district", "prescription_count"])
+    return add_polypharmacy_events(request, TimeTotalPolypharmacyDispensation)
 
 def add_time_same_class_polypharmacy_events(request):
     
-    return add_polypharmacy_events(request, TimeSameClassPolypharmacyEvent,
-                                   ["drug_class", "year", "gender", "age_group", "municipality", "district", "prescription_count"])
+    return add_polypharmacy_events(request, TimeSameClassPolypharmacyDispensation, drug_class=True)
     
 def add_time_multi_class_polypharmacy_events(request):
     
-    return add_polypharmacy_events(request, TimeMultiClassPolypharmacyEvent,
-                                   ["year", "gender", "age_group", "municipality", "district", "prescription_count"])
+    return add_polypharmacy_events(request, TimeMultiClassPolypharmacyDispensation)
 
 def get_time_same_class_polypharmacy_info(request):
     
-    if not request_has_body(request):
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
-    
-    try:
-        data = json.loads(request.body)
-    except json.JSONDecodeError:
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
-    
-    if "metrics" not in data:
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
-        
-    metric = data["metrics"][0]
-    
-    if metric == "event_count":
-        table = TimeSameClassPolypharmacyView
-        possible_variables = possible_time_same_class_polypharmacy_variables
-        possible_metrics = possible_time_polypharmacy_metrics
-    else:
-        table = TimeSameClassPolypharmacyDispensationsView
-        possible_variables = possible_time_same_class_polypharmacy_dispensations_variables
-        possible_metrics = possible_time_polypharmacy_dispensations_metrics
-        
-    
     return get_table_content(request,
-                             table,
-                             possible_variables,
-                             possible_metrics,
+                             TimeSameClassPolypharmacyDispensationsView,
+                             possible_time_same_class_polypharmacy_dispensations_variables,
+                             possible_time_polypharmacy_dispensations_metrics,
                              aggregate=True)
 
 def get_time_multi_class_polypharmacy_info(request):
-    
-    if not request_has_body(request):
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
-    
-    try:
-        data = json.loads(request.body)
-    except json.JSONDecodeError:
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
-    
-    if "metrics" not in data:
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
-        
-    metric = data["metrics"][0]
-    
-    if metric == "event_count":
-        table = TimeMultiClassPolypharmacyView
-        possible_variables = possible_time_multi_class_polypharmacy_variables
-        possible_metrics = possible_time_polypharmacy_metrics
-    else:
-        table = TimeMultiClassPolypharmacyDispensationsView
-        possible_variables = possible_time_multi_class_polypharmacy_dispensations_variables
-        possible_metrics = possible_time_polypharmacy_dispensations_metrics
-    
+
     return get_table_content(request,
-                             table,
-                             possible_variables,
-                             possible_metrics,
+                             TimeMultiClassPolypharmacyDispensationsView,
+                             possible_time_multi_class_polypharmacy_dispensations_variables,
+                             possible_time_polypharmacy_dispensations_metrics,
                              aggregate=True)
 
 def get_time_total_polypharmacy_info(request):
     
-    if not request_has_body(request):
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
-    
-    try:
-        data = json.loads(request.body)
-    except json.JSONDecodeError:
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
-    
-    if "metrics" not in data:
-        return JsonResponse({"error": "Invalid JSON"}, status=400)
-        
-    metric = data["metrics"][0]
-    
-    if metric == "event_count":
-        table = TimeTotalPolypharmacyView
-        possible_variables = possible_time_total_polypharmacy_variables
-        possible_metrics = possible_time_polypharmacy_metrics
-    else:
-        table = TimeTotalPolypharmacyDispensationsView
-        possible_variables = possible_time_total_polypharmacy_dispensations_variables
-        possible_metrics = possible_time_polypharmacy_dispensations_metrics
-    
     return get_table_content(request,
-                             table,
-                             possible_variables,
-                             possible_metrics,
+                             TimeTotalPolypharmacyDispensationsView,
+                             possible_time_total_polypharmacy_dispensations_variables,
+                             possible_time_polypharmacy_dispensations_metrics,
                              aggregate=True)
 
 def get_time_same_class_polypharmacy_users(request):
@@ -194,21 +115,3 @@ def get_time_total_polypharmacy_users(request):
                              TimeTotalPolypharmacyUsersView,
                              possible_time_total_polypharmacy_users_variables,
                              possible_time_polypharmacy_users_metrics)
-    
-def get_time_same_class_polypharmacy_combinations(request):
-    return get_polypharmacy_combinations(request,
-                                         TimeSameClassPolypharmacyView,
-                                         "dispensed_drugs",
-                                         {"year", "age_group", "gender", "drug_class"})
-    
-def get_time_multi_class_polypharmacy_combinations(request):
-    return get_polypharmacy_combinations(request,
-                                         TimeMultiClassPolypharmacyView,
-                                         "dispensed_drug_classes",
-                                         {"year", "age_group", "gender"})
-
-def get_time_total_polypharmacy_combinations(request):
-    return get_polypharmacy_combinations(request,
-                                         TimeTotalPolypharmacyView,
-                                         "dispensed_drugs",
-                                         {"year", "age_group", "gender"})

@@ -37,14 +37,14 @@ def add_polypharmacy_events(request, table, drug_class=False):
     
     events = []
     
-    for event in data["data"]:
+    if drug_class:
+        for (drug_class, disps) in data["data"]:
+            for disp in disps:
+                events.append(table(drug_class=drug_class, dispensation_id=disp))
             
-        if drug_class:
-            params_dict = {"drug_class": event[0], "dispensation_id": event[1]}
-        else:
-            params_dict = {"dispensation_id": event}
-            
-        events.append(table(**params_dict))
+    else:
+        for disp in data["data"]:
+            events.append(table(dispensation_id=disp))
             
     table.objects.bulk_create(events)
     

@@ -35,10 +35,6 @@ urlpatterns = [
     path("top-combinations/polypharmacy/multi-class", polypharmacy.get_multi_class_polypharmacy_combinations),
     path("top-combinations/polypharmacy/total", polypharmacy.get_total_polypharmacy_combinations),
     
-    path("top-combinations/time-polypharmacy/same-class", time_polypharmacy.get_time_same_class_polypharmacy_combinations),
-    path("top-combinations/time-polypharmacy/multi-class", time_polypharmacy.get_time_multi_class_polypharmacy_combinations),
-    path("top-combinations/time-polypharmacy/total", time_polypharmacy.get_time_total_polypharmacy_combinations),
-    
     path("demographics", demographics.get_demographics_info),
     
     path("drugs", base_data.get_drugs),

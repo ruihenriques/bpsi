@@ -5,7 +5,7 @@ from utils import request_data, get_subsets
 from multiprocessing import Pool
 
 root_url = "http://localhost:8000/bpsi"
-limit = 5 * 10**4
+limit = 10**4
 
 def year_and_week_to_week(year, week):
     return (year - 2020) * 53 + week
@@ -83,15 +83,17 @@ def get_estimated_periods_of_exposure(quantile):
         
 #########################################################################################################################
         
-def add_if_polypharmacy(occurences, overlaps, min_week_overlap, drug_class=None):
+def add_if_polypharmacy(occurrences, overlaps, min_week_overlap, drug_class=None):
     for overlap in overlaps.values():
         if overlap[0] >= min_week_overlap:
             if drug_class is None:
-                occurences += overlaps[1]
+                occurrences |= overlap[1]
             else:
-                occurences[drug_class] += (drug_class, overlaps[1])
+                if drug_class not in occurrences:
+                    occurrences[drug_class] = set()
+                occurrences[drug_class] |= overlap[1]
 
-def add_overlaps(occurences, drug_set, overlaps, week_disps, min_week_overlap, delta_week, threshold, drug_class=None):
+def add_overlaps(occurrences, drug_set, overlaps, week_disps, min_week_overlap, delta_week, threshold, drug_class=None):
     
     new_overlaps = {}
         
@@ -116,9 +118,9 @@ def add_overlaps(occurences, drug_set, overlaps, week_disps, min_week_overlap, d
             for drug in drug_subset:
                 for disp_id in week_disps[drug]:
                     new_overlaps[drug_subset][1].add(disp_id)
-                
+                    
     # Process overlaps that have been interrupted
-    add_if_polypharmacy(occurences, overlaps, min_week_overlap, drug_class=drug_class)
+    add_if_polypharmacy(occurrences, overlaps, min_week_overlap, drug_class=drug_class)
     return new_overlaps
     
 def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
@@ -132,7 +134,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
     
     drugs = request_data(root_url + "/drugs") # drug -> (class, subclass)
     
-    count = 1
+    count = 400001
     
     while True:
         
@@ -140,7 +142,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
         disps = request_data(root_url + "/dispensations/full", json={"offset": count, "limit": limit})
         
         total_occurrences = set() # [disp_id]
-        same_class_occurrences = set() # [drug_class, disp_id]
+        same_class_occurrences = {} # drug_class -> [disp_id]
         multi_class_occurrences = set() # [disp_id]
         
         for pair in disps:
@@ -214,11 +216,14 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
                     week_drugs_by_class[drug_class].append(drug)
                 
                 week_drugs = frozenset(week_disps.keys())
+                if count == 400001:
+                    print(len(week_drugs))
+                
                 total_overlaps = add_overlaps(total_occurrences, week_drugs,
                                               total_overlaps,
                                               week_disps, min_week_overlap,
-                                              delta_week, 4)                
-                
+                                              delta_week, 4)
+                                
                 week_drug_classes = frozenset(week_drugs_by_class.keys())
                 multi_class_overlaps = add_overlaps(multi_class_occurrences, week_drug_classes,
                                                     multi_class_overlaps, 
@@ -232,7 +237,11 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
                                                                    same_class_overlaps[drug_class],
                                                                    week_disps, min_week_overlap,
                                                                    delta_week, 3, drug_class=drug_class)
-            
+        
+        total_occurrences = tuple(total_occurrences)
+        same_class_occurrences = [(k, tuple(v)) for k, v in same_class_occurrences.items()]
+        multi_class_occurrences = tuple(multi_class_occurrences)
+        
         print("Sending polypharmacy events...")
         request_data(root_url + "/time-polypharmacy/total/add", json={"data": total_occurrences})
         request_data(root_url + "/time-polypharmacy/same-class/add", json={"data": same_class_occurrences})

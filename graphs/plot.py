@@ -147,6 +147,7 @@ class BarPlot(Plot):
         #    y_axis.set_major_formatter(y_formatter)
         
         df_total = df.sum(axis=1)
+        axes.set_ylim(0, max(df_total) * 1.1)
         
         if self.rel_freq_labels:
             
@@ -164,9 +165,9 @@ class BarPlot(Plot):
                                fontsize=self.fontsize)
         
         if self.total:
+            print(df_total)
             dummy_bars = axes.bar(df.index, df_total, alpha=0)  # create a "dummy" bar with total height
             axes.bar_label(dummy_bars, rotation=0, fontsize=self.fontsize, fmt=self.bar_format)
-
             #axes.bar_label(axes.containers[-1], rotation=0, fontsize=self.fontsize, fmt=self.bar_format)
         
         self.plot_or_save(plt, img_path=img_path)

@@ -5,7 +5,7 @@ from utils import request_data, get_subsets
 from multiprocessing import Pool
 
 root_url = "http://localhost:8000/bpsi"
-limit = 10**4
+limit = 10**5
 
 def year_and_week_to_week(year, week):
     return (year - 2020) * 53 + week
@@ -83,17 +83,12 @@ def get_estimated_periods_of_exposure(quantile):
         
 #########################################################################################################################
         
-def add_if_polypharmacy(occurrences, overlaps, min_week_overlap, drug_class=None):
+def add_if_polypharmacy(occurrences, overlaps, min_week_overlap):
     for overlap in overlaps.values():
         if overlap[0] >= min_week_overlap:
-            if drug_class is None:
-                occurrences |= overlap[1]
-            else:
-                if drug_class not in occurrences:
-                    occurrences[drug_class] = set()
-                occurrences[drug_class] |= overlap[1]
+            occurrences |= overlap[1]
 
-def add_overlaps(occurrences, drug_set, overlaps, week_disps, min_week_overlap, delta_week, threshold, drug_class=None):
+def add_overlaps(occurrences, drug_set, overlaps, week_disps, min_week_overlap, delta_week, threshold):
     
     new_overlaps = {}
         
@@ -120,7 +115,7 @@ def add_overlaps(occurrences, drug_set, overlaps, week_disps, min_week_overlap, 
                     new_overlaps[drug_subset][1].add(disp_id)
                     
     # Process overlaps that have been interrupted
-    add_if_polypharmacy(occurrences, overlaps, min_week_overlap, drug_class=drug_class)
+    add_if_polypharmacy(occurrences, overlaps, min_week_overlap)
     return new_overlaps
     
 def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
@@ -134,7 +129,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
     
     drugs = request_data(root_url + "/drugs") # drug -> (class, subclass)
     
-    count = 400001
+    count = 1
     
     while True:
         
@@ -216,9 +211,6 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
                     week_drugs_by_class[drug_class].append(drug)
                 
                 week_drugs = frozenset(week_disps.keys())
-                if count == 400001:
-                    print(len(week_drugs))
-                
                 total_overlaps = add_overlaps(total_occurrences, week_drugs,
                                               total_overlaps,
                                               week_disps, min_week_overlap,
@@ -236,10 +228,10 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
                     same_class_overlaps[drug_class] = add_overlaps(same_class_occurrences, frozenset(week_drugs),
                                                                    same_class_overlaps[drug_class],
                                                                    week_disps, min_week_overlap,
-                                                                   delta_week, 3, drug_class=drug_class)
+                                                                   delta_week, 3)
         
         total_occurrences = tuple(total_occurrences)
-        same_class_occurrences = [(k, tuple(v)) for k, v in same_class_occurrences.items()]
+        same_class_occurrences = tuple(same_class_occurrences)
         multi_class_occurrences = tuple(multi_class_occurrences)
         
         print("Sending polypharmacy events...")

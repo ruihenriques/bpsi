@@ -178,7 +178,7 @@ class PolypharmacyInfo(PrescriptionInfo):
     
     def customise_df_step2(self, df):
         df = super().customise_df_step2(df)
-        threshold = 3
+        threshold = 5
         if self.variables == "count_prescribed_drugs" \
         and df.index.get_level_values(self.variables).nunique() > threshold:
             # Works for table output

@@ -16,7 +16,6 @@ class Migration(migrations.Migration):
                    gender, age_group,
                    municipality, district,
                    med_specialty, spec_group, spec_major,
-                   disp_occurences,
                    SUM(dispensed_ddds) AS sum_dispensed_ddds,
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment
@@ -24,8 +23,7 @@ class Migration(migrations.Migration):
             GROUP BY year, drug_name, drug_subclass, drug_class,
                      gender, age_group,
                      municipality, district,
-                     med_specialty, spec_group, spec_major,
-                     disp_occurences
+                     med_specialty, spec_group, spec_major
         """),
 
         migrations.RunSQL("""
@@ -34,7 +32,6 @@ class Migration(migrations.Migration):
                    gender, age_group,
                    municipality, district,
                    med_specialty, spec_group, spec_major,
-                   disp_occurences,
                    SUM(dispensed_ddds) AS sum_dispensed_ddds,
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment
@@ -42,8 +39,7 @@ class Migration(migrations.Migration):
             GROUP BY year, drug_name, drug_subclass, drug_class,
                      gender, age_group,
                      municipality, district,
-                     med_specialty, spec_group, spec_major,
-                     disp_occurences
+                     med_specialty, spec_group, spec_major
         """),
 
         migrations.RunSQL("""
@@ -52,7 +48,6 @@ class Migration(migrations.Migration):
                    gender, age_group,
                    municipality, district,
                    med_specialty, spec_group, spec_major,
-                   disp_occurences,
                    SUM(dispensed_ddds) AS sum_dispensed_ddds,
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment
@@ -60,7 +55,6 @@ class Migration(migrations.Migration):
             GROUP BY year, drug_name, drug_subclass, drug_class,
                      gender, age_group,
                      municipality, district,
-                     med_specialty, spec_group, spec_major,
-                     disp_occurences
+                     med_specialty, spec_group, spec_major
         """)
     ]

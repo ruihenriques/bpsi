@@ -261,15 +261,21 @@ class FullDispensationMetrics(models.Model):
         
 class TimeTotalPolypharmacyView(models.Model):
     year = models.PositiveSmallIntegerField()
-    gender = models.CharField(max_length=1) 
-    age_group = models.CharField(max_length=7)
+    drug_name = models.CharField(max_length=40)
+    drug_subclass = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
+    gender = models.CharField(max_length=1) # This might change with time (transgender people)!
+    age_group = models.CharField(max_length=7) # This might change with time!
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
-    dispensed_drugs = models.CharField()
-    count_dispensed_drugs = models.PositiveIntegerField()
-    med_specialties = models.CharField()
-    spec_groups = models.CharField()
-    spec_majors = models.CharField()
+    med_specialty = models.CharField(max_length=45)
+    spec_group = models.CharField(max_length=30)
+    spec_major = models.CharField(max_length=30)
+    disp_occurences = models.PositiveSmallIntegerField()
+    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_regular_price = models.DecimalField(max_digits=12, decimal_places=2)
+    sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
     event_count = models.PositiveSmallIntegerField()
     
     def save(self, *args, **kwargs):
@@ -281,16 +287,21 @@ class TimeTotalPolypharmacyView(models.Model):
         
 class TimeSameClassPolypharmacyView(models.Model):
     year = models.PositiveSmallIntegerField()
-    gender = models.CharField(max_length=1) 
-    age_group = models.CharField(max_length=7)
+    drug_name = models.CharField(max_length=40)
+    drug_subclass = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
+    gender = models.CharField(max_length=1) # This might change with time (transgender people)!
+    age_group = models.CharField(max_length=7) # This might change with time!
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
-    drug_class = models.CharField(max_length=25)
-    dispensed_drugs = models.CharField()
-    count_dispensed_drugs = models.PositiveIntegerField()
-    med_specialties = models.CharField()
-    spec_groups = models.CharField()
-    spec_majors = models.CharField()
+    med_specialty = models.CharField(max_length=45)
+    spec_group = models.CharField(max_length=30)
+    spec_major = models.CharField(max_length=30)
+    disp_occurences = models.PositiveSmallIntegerField()
+    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_regular_price = models.DecimalField(max_digits=12, decimal_places=2)
+    sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
     event_count = models.PositiveSmallIntegerField()
     
     def save(self, *args, **kwargs):
@@ -302,15 +313,21 @@ class TimeSameClassPolypharmacyView(models.Model):
         
 class TimeMultiClassPolypharmacyView(models.Model):
     year = models.PositiveSmallIntegerField()
-    gender = models.CharField(max_length=1) 
-    age_group = models.CharField(max_length=7)
+    drug_name = models.CharField(max_length=40)
+    drug_subclass = models.CharField(max_length=25)
+    drug_class = models.CharField(max_length=25)
+    gender = models.CharField(max_length=1) # This might change with time (transgender people)!
+    age_group = models.CharField(max_length=7) # This might change with time!
     municipality = models.CharField(max_length=30)
     district = models.CharField(max_length=20)
-    dispensed_drug_classes = models.CharField()
-    count_dispensed_drug_classes = models.PositiveIntegerField()
-    med_specialties = models.CharField()
-    spec_groups = models.CharField()
-    spec_majors = models.CharField()
+    med_specialty = models.CharField(max_length=45)
+    spec_group = models.CharField(max_length=30)
+    spec_major = models.CharField(max_length=30)
+    disp_occurences = models.PositiveSmallIntegerField()
+    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
+    sum_regular_price = models.DecimalField(max_digits=12, decimal_places=2)
+    sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
     event_count = models.PositiveSmallIntegerField()
     
     def save(self, *args, **kwargs):
@@ -362,81 +379,3 @@ class TimeTotalPolypharmacyUsersView(models.Model):
     class Meta:
         managed = False
         db_table = "bpsi_time_total_polypharmacy_users_view"
-        
-class TimeTotalPolypharmacyDispensationsView(models.Model):
-    year = models.PositiveSmallIntegerField()
-    drug_name = models.CharField(max_length=40)
-    drug_subclass = models.CharField(max_length=25)
-    drug_class = models.CharField(max_length=25)
-    gender = models.CharField(max_length=1) # This might change with time (transgender people)!
-    age_group = models.CharField(max_length=7) # This might change with time!
-    municipality = models.CharField(max_length=30)
-    district = models.CharField(max_length=20)
-    med_specialty = models.CharField(max_length=45)
-    spec_group = models.CharField(max_length=30)
-    spec_major = models.CharField(max_length=30)
-    disp_occurences = models.PositiveSmallIntegerField()
-    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
-    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
-    sum_regular_price = models.DecimalField(max_digits=12, decimal_places=2)
-    sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
-    event_count = models.PositiveSmallIntegerField()
-    
-    def save(self, *args, **kwargs):
-        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
-    
-    class Meta:
-        managed = False
-        db_table = "bpsi_time_total_polypharmacy_disps_view"
-        
-class TimeSameClassPolypharmacyDispensationsView(models.Model):
-    year = models.PositiveSmallIntegerField()
-    drug_name = models.CharField(max_length=40)
-    drug_subclass = models.CharField(max_length=25)
-    drug_class = models.CharField(max_length=25)
-    gender = models.CharField(max_length=1) # This might change with time (transgender people)!
-    age_group = models.CharField(max_length=7) # This might change with time!
-    municipality = models.CharField(max_length=30)
-    district = models.CharField(max_length=20)
-    med_specialty = models.CharField(max_length=45)
-    spec_group = models.CharField(max_length=30)
-    spec_major = models.CharField(max_length=30)
-    disp_occurences = models.PositiveSmallIntegerField()
-    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
-    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
-    sum_regular_price = models.DecimalField(max_digits=12, decimal_places=2)
-    sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
-    event_count = models.PositiveSmallIntegerField()
-    
-    def save(self, *args, **kwargs):
-        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
-    
-    class Meta:
-        managed = False
-        db_table = "bpsi_time_same_class_polypharmacy_disps_view"
-        
-class TimeMultiClassPolypharmacyDispensationsView(models.Model):
-    year = models.PositiveSmallIntegerField()
-    drug_name = models.CharField(max_length=40)
-    drug_subclass = models.CharField(max_length=25)
-    drug_class = models.CharField(max_length=25)
-    gender = models.CharField(max_length=1) # This might change with time (transgender people)!
-    age_group = models.CharField(max_length=7) # This might change with time!
-    municipality = models.CharField(max_length=30)
-    district = models.CharField(max_length=20)
-    med_specialty = models.CharField(max_length=45)
-    spec_group = models.CharField(max_length=30)
-    spec_major = models.CharField(max_length=30)
-    disp_occurences = models.PositiveSmallIntegerField()
-    sum_prescribed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
-    sum_dispensed_ddds = models.DecimalField(max_digits=9, decimal_places=3)
-    sum_regular_price = models.DecimalField(max_digits=12, decimal_places=2)
-    sum_copayment = models.DecimalField(max_digits=12, decimal_places=2)
-    event_count = models.PositiveSmallIntegerField()
-    
-    def save(self, *args, **kwargs):
-        raise NotSupportedError("This model is tied to a view, it cannot be saved.")
-    
-    class Meta:
-        managed = False
-        db_table = "bpsi_time_multi_class_polypharmacy_disps_view"

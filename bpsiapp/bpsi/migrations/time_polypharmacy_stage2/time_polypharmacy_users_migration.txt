@@ -19,7 +19,7 @@ class Migration(migrations.Migration):
                        ROW_NUMBER() OVER (
                             PARTITION BY year, user_id, drug_class
                             ORDER BY age_group ASC) AS row_num
-                FROM bpsi_aux_time_same_class_polypharmacy_disps_view
+                FROM bpsi_aux_time_same_class_polypharmacy_view
                 WHERE age_group <> '0-17'
             ) SUBQUERY
             WHERE row_num = 1
@@ -36,7 +36,7 @@ class Migration(migrations.Migration):
                        ROW_NUMBER() OVER (
                             PARTITION BY year, user_id
                             ORDER BY age_group ASC) AS row_num
-                FROM bpsi_aux_time_multi_class_polypharmacy_disps_view
+                FROM bpsi_aux_time_multi_class_polypharmacy_view
                 WHERE age_group <> '0-17'
             ) SUBQUERY
             WHERE row_num = 1
@@ -53,7 +53,7 @@ class Migration(migrations.Migration):
                        ROW_NUMBER() OVER (
                             PARTITION BY year, user_id
                             ORDER BY age_group ASC) AS row_num
-                FROM bpsi_aux_time_total_polypharmacy_disps_view
+                FROM bpsi_aux_time_total_polypharmacy_view
                 WHERE age_group <> '0-17'
             ) SUBQUERY
             WHERE row_num = 1

@@ -18,7 +18,7 @@ class Migration(migrations.Migration):
                              '"' || drug_name || '", ' ||
                              dispensed_qty || ']') AS dispensations
             FROM bpsi_full_dispensation_metrics_data_view
-            WHERE drug_name <> 'Pregabalina' AND age_group <> '0-17'
+            WHERE drug_name <> 'Pregabalina' AND age_group <> '0-17' AND year < 2023
             GROUP BY user_id
             ORDER BY user_id
         """),

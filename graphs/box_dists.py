@@ -2,7 +2,6 @@ import numpy as np
 import operator
 from functools import reduce
 from utils import request_data
-from multiprocessing import Pool
 import matplotlib.pyplot as plt
 from scipy.stats import kurtosis
 
@@ -75,4 +74,5 @@ def get_drug_box_distributions():
         plt.savefig("../box_dists/" + drug_box, bbox_inches="tight")
         plt.clf()
         
-get_drug_box_distributions()
+if __name__ == "__main__":
+    get_drug_box_distributions()

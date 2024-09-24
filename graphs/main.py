@@ -262,7 +262,7 @@ def get_prescription_polypharmacy_plot(type, metric, variable, min_year, max_yea
             if "multi-class" in type:
                 threshold = {"count_prescribed_drug_classes__gte": 3}
             else:
-                threshold = {"count_prescribed_drugs__gte": 4} 
+                threshold = {"count_prescribed_drugs__gte": 4}
             filters = [{**year_filters, **age_group_filters, **gender_filters, **threshold}]
         else:
             filters = [{**year_filters, **age_group_filters, **gender_filters}]
@@ -340,7 +340,10 @@ def get_time_polypharmacy_plot(type, metric, variable, min_year, max_year,
         filters = list({**x, **year_filters, **age_group_filters, **gender_filters} for x in drug_class_filters)
             
     else:
-        filters = [{**year_filters, **age_group_filters, **gender_filters}]
+        #drug_classes = ["Antidepressivo", "Antipsicótico", "Benzodiazepina ou similar", "Estabilizador de humor"]
+        #drug_class_filters = [{"drug_class": class_} for class_ in drug_classes]
+        #filters = list({**x, **year_filters, **age_group_filters, **gender_filters} for x in drug_class_filters)
+        filters = {**year_filters, **age_group_filters, **gender_filters}
         
     divide_by = convert_to_iterable(divide_by)
     normalise_by = ["year", "age_group", "gender", "district"] if normalise else []
@@ -362,7 +365,7 @@ def get_time_polypharmacy_plot(type, metric, variable, min_year, max_year,
                                 filter, year_filters, age_group_filters,
                                 extra_variables=extra_variables)
                 
-        drug_class_file_name = filter["drug_class"].replace("ó","o") if "same-class" in type else ""
+        drug_class_file_name = filter["drug_class"].replace("ó","o") if "drug_class" in filter else ""
         
         if min_year == max_year:
             drug_class_file_name += "_" + str(min_year)
@@ -375,6 +378,7 @@ def get_time_polypharmacy_plot(type, metric, variable, min_year, max_year,
             plot.plot_graph(data, img_path="../results/" + "_".join(["time", type, metric_, variable, drug_class_file_name]))
             
         else:
+            #data = data.stack("gender").groupby("year").sum()
             data.to_csv("../results/" + "_".join(["time", type, metric_, variable, drug_class_file_name]) + ".csv")
 
 
@@ -425,21 +429,20 @@ def get_all_time_polypharmacy_plots():
     
     for type in ("total", "same-class", "multi-class"):
                 
-        #get_time_polypharmacy_plot(type, "sum_dispensed_dids", "year", 2020, 2022, divide_by="gender", normalise=True, extra_variables=["age_group"], output="csv")
+        get_time_polypharmacy_plot(type, "sum_dispensed_dids", "year", 2020, 2022, divide_by="gender", normalise=True, extra_variables=["age_group"], output="csv")
         
-        # FIXME: For some reason their labels are not showing up
-        #get_time_polypharmacy_plot(type, "sum_dispensed_dids", "year", 2020, 2022, divide_by="gender", normalise=True, bar_format="{:.2f}", total=True)
-        #get_time_polypharmacy_plot(type, "sum_regular_price", "year", 2020, 2022, divide_by="gender", bar_format="{:.2f}", total=True)
+        get_time_polypharmacy_plot(type, "sum_dispensed_dids", "year", 2020, 2022, divide_by="gender", normalise=True, total=True)
+        get_time_polypharmacy_plot(type, "sum_regular_price", "year", 2020, 2022, divide_by="gender", bar_format="{:.2f}", total=True)
         get_time_polypharmacy_plot(type, "sum_copayment", "year", 2020, 2022, divide_by="gender", bar_format="{:.2f}", total=True)
-        
-        get_time_polypharmacy_plot(type, "sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
-        #get_time_polypharmacy_plot(type, "sum_dispensed_dids", "spec_group" , 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
-        #get_time_polypharmacy_plot(type, "sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, large=True, ascending=False)
     
-        #get_time_polypharmacy_plot(type, "user_count", "year", 2020, 2022, bar_format="%d", stacked=False)
+        get_time_polypharmacy_plot(type, "sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
+        get_time_polypharmacy_plot(type, "sum_dispensed_dids", "spec_group" , 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
+        get_time_polypharmacy_plot(type, "sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, large=True, ascending=False)
+    
+        get_time_polypharmacy_plot(type, "user_count", "year", 2020, 2022, divide_by="gender", bar_format="%d", total=True)
 
 
 if __name__ == "__main__":
-    #get_all_prescription_trends_plots()
-    #get_all_prescription_polypharmacy_plots()
+    get_all_prescription_trends_plots()
+    get_all_prescription_polypharmacy_plots()
     get_all_time_polypharmacy_plots()

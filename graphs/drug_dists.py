@@ -18,9 +18,11 @@ def calculate_estimated_period_of_exposure(drug_epe, drug, quantile):
     print(drug)
     result = np.array(reduce(operator.add, [x[0] for x in drug_epe.values()]), ndmin=1)
     plt.hist(result, np.arange(0, max(result) + 1, 1))
-    plt.title(f"Time between consumptions per package ({drug_map_en[drug] if drug in drug_map_en else drug})")
+    plt.title(f"Time between dispensations per package ({drug_map_en[drug] if drug in drug_map_en else drug})")
+    plt.xlabel("Number of weeks")
+    plt.ylabel("Number of occurrences")
     plt.axvline(round(np.quantile(result, quantile)), linestyle="--", color="orange")
-    plt.savefig("../drug_dists/" + drug, bbox_inches="tight")
+    plt.savefig("../drug_dists/" + drug + "_parsed", bbox_inches="tight")
     plt.clf()
 
 def get_drug_distributions(quantile):
@@ -40,6 +42,10 @@ def get_drug_distributions(quantile):
             
             for disp in disps_info:
                 year, week, drug, quantity = eval(disp)
+                
+                if drug not in ["Cloxazolam", "Clozapina"]:
+                    continue
+                
                 week = year_and_week_to_week(year, week)
                 
                 if drug not in epe:
@@ -62,7 +68,7 @@ def get_drug_distributions(quantile):
         count += limit
         
     print("Finished!")
-    for drug in ["Escitalopram", "Alprazolam", "Risperidona", "Lítio"]:
+    for drug in epe:
         calculate_estimated_period_of_exposure(epe[drug], drug, quantile)
         
 if __name__ == "__main__":

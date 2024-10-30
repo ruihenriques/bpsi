@@ -165,9 +165,9 @@ class BarPlot(Plot):
         
         if self.total:
             axes.set_ylim(0, max(df_total) * 1.1)
-            #dummy_bars = axes.bar(df.index, df_total, alpha=0)  # create a "dummy" bar with total height
-            #axes.bar_label(dummy_bars, rotation=0, fontsize=self.fontsize, fmt=self.bar_format)
-            axes.bar_label(axes.containers[-1], rotation=0, fontsize=self.fontsize, fmt=self.bar_format)
+            dummy_bars = axes.bar(df.index, df_total, alpha=0)  # create a "dummy" bar with total height
+            axes.bar_label(dummy_bars, rotation=0, fontsize=self.fontsize, fmt=self.bar_format)
+            #axes.bar_label(axes.containers[-1], rotation=0, fontsize=self.fontsize, fmt=self.bar_format)
         
         self.plot_or_save(plt, img_path=img_path)
 
@@ -269,15 +269,18 @@ class Graph(Plot):
         for _, row in df.iterrows():
             k, v = row[self.variable].split(","), row[self.metric]
             for i in range(len(k)):
+                node1 = drug_map[self.language][k[i]] if k[i] in drug_map[self.language] else k[i]
+                create_or_add(node_sizes, node1, v)
                 for j in range(i + 1, len(k)):
-                    node1 = drug_map[self.language][k[i]] if k[i] in drug_map[self.language] else k[i]
                     node2 = drug_map[self.language][k[j]] if k[j] in drug_map[self.language] else k[j]
                     if node2 < node1:
                         node1, node2 = node2, node1
-                    create_or_add(node_sizes, node1, v)
-                    create_or_add(node_sizes, node2, v)
                     create_or_add(edge_weights, (node1, node2), v)
         
+        for k, v in node_sizes.items():
+            print(f"{k},{v}")
+        print()
+        return
         # Get the top_n strongest edges
         sorted_edges = sorted(edge_weights.items(), key=lambda x: x[1], reverse=True)
         max_edge = sorted_edges[0][1]
@@ -289,7 +292,8 @@ class Graph(Plot):
         G = nx.Graph()
         for (node1, node2), weight in sorted_edges:
             G.add_edge(node1, node2, weight=weight)
-            
+        
+        
         node_sizes = [node_sizes[node] for node in G.nodes()]
         max_node = max(node_sizes)
         node_sizes = [400 * x / max_node for x in node_sizes]

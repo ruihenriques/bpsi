@@ -2,8 +2,7 @@ from data import PrescriptionInfo, PrescriptionInfoConsumptionRatio, \
                  UsersInfoByDrugClass, UsersInfoByDrugName, \
                  PolypharmacyInfo, PolypharmacyUsersInfo, \
                  TimePolypharmacyInfo, TimePolypharmacyUsersInfo, \
-                 PopulationDemographicsInfo, PolypharmacyCombinations, \
-                 TimePolypharmacyCombinations
+                 PopulationDemographicsInfo, PolypharmacyCombinations
 from plot import BarPlot, Regressor, Graph
 from calendar import isleap
 from mappings import gender_plot_colours
@@ -409,21 +408,22 @@ def get_all_prescription_polypharmacy_plots():
         count_variable = "count_" + drug_or_class_variable
         max_count_variable = "max_" + count_variable
         
-        #get_prescription_polypharmacy_plot(type, "event_count", count_variable, 2020, 2022, divide_by="gender", extra_variables=["year", "age_group"], output="csv")
+        get_prescription_polypharmacy_plot(type, "event_count", count_variable, 2020, 2022, divide_by="gender", extra_variables=["year", "age_group"], output="csv")
         get_prescription_polypharmacy_plot(type, "sum_dispensed_dids", count_variable, 2020, 2022, normalise=True, divide_by="gender", extra_variables=["year", "age_group"], output="csv")
         
-        #get_prescription_polypharmacy_plot(type, "event_count", count_variable, 2020, 2022, divide_by="year", stacked=False)
+        get_prescription_polypharmacy_plot(type, "event_count", count_variable, 2020, 2022, divide_by="year", stacked=False)
         
-        #get_prescription_polypharmacy_plot(type, "sum_dispensed_dids", count_variable, 2020, 2022, divide_by="year", normalise=True, bar_format="{:.2f}", stacked=False)
-        #get_prescription_polypharmacy_plot(type, "sum_regular_price", count_variable, 2020, 2022, divide_by="year", bar_format="{:.2f}", stacked=False)
-        #get_prescription_polypharmacy_plot(type, "sum_copayment", count_variable, 2020, 2022, divide_by="year", bar_format="{:.2f}", stacked=False)
-        #get_prescription_polypharmacy_plot(type, "sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True, use_threshold=True)
-        #get_prescription_polypharmacy_plot(type, "sum_dispensed_dids", "spec_group" , 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False, use_threshold=True)
-        #get_prescription_polypharmacy_plot(type, "sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, large=True, ascending=False, use_threshold=True)
+        get_prescription_polypharmacy_plot(type, "sum_dispensed_dids", count_variable, 2020, 2022, divide_by="year", normalise=True, bar_format="{:.2f}", stacked=False)
+        get_prescription_polypharmacy_plot(type, "sum_regular_price", count_variable, 2020, 2022, divide_by="year", bar_format="{:.2f}", stacked=False)
+        get_prescription_polypharmacy_plot(type, "sum_copayment", count_variable, 2020, 2022, divide_by="year", bar_format="{:.2f}", stacked=False)
         
-        #get_prescription_polypharmacy_plot(type, "event_count", drug_or_class_variable, 2022, 2022, ascending=False, large=True, output="graph")
+        get_prescription_polypharmacy_plot(type, "sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True, use_threshold=True)
+        get_prescription_polypharmacy_plot(type, "sum_dispensed_dids", "spec_group" , 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False, use_threshold=True)
+        get_prescription_polypharmacy_plot(type, "sum_dispensed_dids", "district", 2022, 2022, divide_by="gender", normalise=True, total=True, large=True, ascending=False, use_threshold=True)
         
-        #get_prescription_polypharmacy_plot(type, "user_count", max_count_variable, 2020, 2022, divide_by="year", bar_format="%d", stacked=False)
+        get_prescription_polypharmacy_plot(type, "event_count", drug_or_class_variable, 2022, 2022, ascending=False, large=True, output="graph")
+        
+        get_prescription_polypharmacy_plot(type, "user_count", max_count_variable, 2020, 2022, divide_by="year", bar_format="%d", stacked=False)
     
     
 def get_all_time_polypharmacy_plots():
@@ -444,6 +444,6 @@ def get_all_time_polypharmacy_plots():
 
 
 if __name__ == "__main__":
-    #get_all_prescription_trends_plots()
+    get_all_prescription_trends_plots()
     get_all_prescription_polypharmacy_plots()
-    #get_all_time_polypharmacy_plots()
+    get_all_time_polypharmacy_plots()

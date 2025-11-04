@@ -1,6 +1,7 @@
 # BPSI
 
-## MSc Thesis - David Belchior - Instituto Superior Técnico - MEIC-A
+## David Belchior MSc Thesis at Instituto Superior Técnico 
+(supervised by Rui Henriques)
 
 ## About this project
 

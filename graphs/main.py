@@ -9,6 +9,7 @@ from mappings import gender_plot_colours
 from utils import convert_to_iterable
 import pandas as pd
 import numpy as np
+import statsmodels.formula.api as smf
 
 non_minor_age_groups = ["18-29", "30-39", "40-49", "50-59", "60-69", "70-79", "80+"]
                 
@@ -75,17 +76,18 @@ def extrapolate_drug(data, missing_drug, year_filters, age_group_filters, metric
     slopes = []
     for regressor in regressors:
         slopes.append(regressor.get_slope())
-    extra_data.loc[2019] = extra_data.loc[2020] - slopes 
-    extra_data = extra_data.loc[[2019]] \
-                        .stack(list(set(df_vars) - {"year"})) \
+    
+    for i in range(4):
+        extra_data.loc[2019-i] = extra_data.loc[2020-i] - slopes
+
+    extra_data = extra_data.loc[[2019,2016]].stack(list(set(df_vars) - {"year"})) \
                         .reset_index().set_index(df_vars)
     
     # To avoid negative values in extrapolation
     extra_data_num = extra_data._get_numeric_data()
     extra_data_num[extra_data_num < 0] = 0
     
-    data = data.add(extra_data, fill_value=0)
-    
+    data = data.add(extra_data_num, fill_value=0)    
     return data
 
 def ddds_to_dids(data, pop_data, extra=None):
@@ -212,6 +214,7 @@ def get_prescription_trends_plot(metric, variable, min_year, max_year,
             drug_class_file_name += "_" + str(min_year)
         
         if regression:
+            get_its(data, metric, variable, drug_class_file_name)
             get_regression(data, metric, variable, drug_class_file_name)
             get_regression(data_total, metric, variable, drug_class_file_name, total=True)
             
@@ -236,6 +239,25 @@ def get_prescription_trends_plot(metric, variable, min_year, max_year,
                            bar_format=bar_format, average=average_value)
             plot.plot_graph(data, img_path="../results/" + "_".join([metric_, variable, drug_class_file_name]))            
 
+def get_its(old_df, metric, variable, drug_class_file_name):
+    df = old_df.reset_index().melt(id_vars=['year', 'age_group'], 
+                value_vars=['F', 'M'],
+                var_name='gender', 
+                value_name='DID')
+    df['time'] = df['year'] - 2016
+    df['pandemic'] = (df['year'] >= 2020).astype(int)
+    df['time_after_pandemic'] = df['year'].apply(lambda y: y - 2019 if y >= 2020 else 0)
+    
+    with open("../results/" + "_".join([metric, variable, drug_class_file_name]) + ".txt", "w") as f:
+        model = smf.ols('DID ~ time + pandemic + time_after_pandemic + age_group + gender', data=df).fit()
+        f.write(str(model.summary()))
+    
+    with open("../results/" + "_".join([metric, variable, drug_class_file_name]) + "_total.txt", "w") as f:
+        model_int = smf.ols(
+            "DID ~ time + pandemic + time_after_pandemic + C(age_group) + C(gender) * (pandemic + time_after_pandemic)", 
+            data=df
+        ).fit()
+        f.write(str(model_int.summary()))
 
 def get_prescription_polypharmacy_plot(type, metric, variable, min_year, max_year,
                           use_threshold=False, divide_by=None, stacked=True, total=False,
@@ -384,14 +406,14 @@ def get_time_polypharmacy_plot(type, metric, variable, min_year, max_year,
 
 def get_all_prescription_trends_plots():
 
-    get_prescription_trends_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", regression=True, extra_variables=["age_group"], fix_missing_values=True)
-    get_prescription_trends_plot("sum_dispensed_dids", "year", 2019, 2022, normalise=True, divide_by="gender", total=True, fix_missing_values=True)
-    get_prescription_trends_plot("prescription_count", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
-    get_prescription_trends_plot("sum_regular_price", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
-    get_prescription_trends_plot("sum_copayment", "year", 2019, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
+    get_prescription_trends_plot("sum_dispensed_dids", "year", 2016, 2022, normalise=True, divide_by="gender", regression=True, extra_variables=["age_group"], fix_missing_values=True)
+    get_prescription_trends_plot("sum_dispensed_dids", "year", 2016, 2022, normalise=True, divide_by="gender", total=True, fix_missing_values=True)
+    get_prescription_trends_plot("prescription_count", "year", 2016, 2022, divide_by="gender", bar_format="%d", total=True)
+    get_prescription_trends_plot("sum_regular_price", "year", 2016, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
+    get_prescription_trends_plot("sum_copayment", "year", 2016, 2022, divide_by="gender", bar_format="{:.2f}", total=True, fix_missing_values=True)
     get_prescription_trends_plot("sum_dispensed_dids", "age_group", 2022, 2022, divide_by="gender", normalise=True, total=True)
     get_prescription_trends_plot("sum_dispensed_dids", "spec_group", 2022, 2022, divide_by="gender", normalise=True, total=True, ascending=False)
-    get_prescription_trends_plot("users_drug_class", "year", 2019, 2022, divide_by="gender", bar_format="%d", total=True)
+    get_prescription_trends_plot("users_drug_class", "year", 2016, 2022, divide_by="gender", bar_format="%d", total=True)
     
     #Big plots
     get_prescription_trends_plot("users_drug_name", "drug_name", 2019, 2022, divide_by="year", large=True, stacked=False)

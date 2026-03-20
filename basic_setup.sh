@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-# Create virtual environment
+# Create and activate virtual environment
 python -m venv bpsienv
 source bpsienv/bin/activate
 
@@ -24,8 +25,8 @@ python manage.py migrate
 # Populate database
 python manage.py populate
 
-# Create views
-cd bpsi/migrations/prescriptions
+# Create basic views
+cd bpsi/migrations/basic
 for file in *.txt; do
     cp -- "$file" "../${file%.txt}.py"
 done

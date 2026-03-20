@@ -1,9 +1,8 @@
-Django
-matplotlib
-networkx
-numpy
-pandas
-psycopg2-binary
-python-dotenv
-requests
-scipy
+Django==5.1.5
+matplotlib==3.10.0
+numpy==2.2.2
+pandas==2.2.3
+psycopg2-binary==2.9.10
+python-dotenv==1.0.1
+requests==2.32.3
+scipy==1.15.1

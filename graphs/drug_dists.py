@@ -15,7 +15,7 @@ def week_to_year_and_week(week):
     return 2020 + (week - 1) // 53, (week - 1) % 53 + 1
 
 def calculate_estimated_period_of_exposure(drug_epe, drug, quantile):
-    print(drug)
+    print("Calculating EPE for drug", drug)
     result = np.array(reduce(operator.add, [x[0] for x in drug_epe.values()]), ndmin=1)
     plt.hist(result, np.arange(0, max(result) + 1, 1))
     plt.title(f"Time between dispensations per package ({drug_map_en[drug] if drug in drug_map_en else drug})")

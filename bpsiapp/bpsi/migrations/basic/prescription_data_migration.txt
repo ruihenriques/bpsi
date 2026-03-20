@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.RunSQL("""
-            CREATE MATERIALIZED VIEW bpsi_full_prescription_metrics_data_view AS
+            CREATE MATERIALIZED VIEW bpsi_prescription_data_view AS
             SELECT prescription_drug_box.id,
                    prescription.prescription_id,
                    prescription.user_id,
@@ -63,12 +63,12 @@ class Migration(migrations.Migration):
                  ON prescription.med_specialty = med_specialty.name
         """),
         migrations.RunSQL("""
-             CREATE INDEX bpsi_full_prescription_metrics_data_view_id_idx
-             ON bpsi_full_prescription_metrics_data_view USING hash (id)
+             CREATE INDEX bpsi_prescription_data_view_id_idx
+             ON bpsi_prescription_data_view USING hash (id)
         """),
         migrations.RunSQL("""
-            CREATE INDEX bpsi_full_prescription_metrics_data_view_prescription_id_idx
-            ON bpsi_full_prescription_metrics_data_view USING hash (prescription_id)
+            CREATE INDEX bpsi_prescription_data_view_prescription_id_idx
+            ON bpsi_prescription_data_view USING hash (prescription_id)
         """),
         migrations.RunSQL("""
             CREATE MATERIALIZED VIEW bpsi_full_dispensation_metrics_data_view AS

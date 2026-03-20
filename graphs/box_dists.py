@@ -12,8 +12,7 @@ def year_and_week_to_week(year, week):
     return (year - 2020) * 53 + week
 
 def calculate_estimated_period_of_exposure(drug_box_epe, drug_box):
-    #print("Calculating EPE for drug box", drug_box)
-    
+    print("Calculating EPE for drug box", drug_box)
     result = np.array(reduce(operator.add, [x[0] for x in drug_box_epe.values()]), ndmin=1)
     if len(result) == 0:
         print(drug_box, "has no EPE values")

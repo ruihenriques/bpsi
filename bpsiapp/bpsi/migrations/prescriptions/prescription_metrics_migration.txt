@@ -5,7 +5,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('bpsi', 'full_prescription_data_migration'),
+        ('bpsi', 'prescription_data_migration'),
     ]
 
     operations = [
@@ -23,7 +23,7 @@ class Migration(migrations.Migration):
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment,
                    COUNT(*) AS prescription_count
-            FROM bpsi_full_prescription_metrics_data_view
+            FROM bpsi_prescription_data_view
             GROUP BY year, drug_name, drug_subclass, drug_class,
                      municipality, district, nuts3, nuts2, nuts1,
                      med_specialty, spec_group, spec_major,

@@ -5,7 +5,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('bpsi', 'prescription_users_migrations'),
+        ('bpsi', 'prescription_data_migration'),
     ]
 
     operations = [
@@ -24,7 +24,7 @@ class Migration(migrations.Migration):
                    SUM(dispensed_qty * ddds_per_box) AS sum_dispensed_ddds,
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment
-            FROM bpsi_full_prescription_metrics_data_view
+            FROM bpsi_prescription_data_view
             WHERE drug_name <> 'Pregabalina' AND year >= 2020
             GROUP BY prescription_id, user_id, year, week,
                      municipality, district, nuts3, nuts2, nuts1,
@@ -44,7 +44,7 @@ class Migration(migrations.Migration):
                    SUM(dispensed_qty * ddds_per_box) AS sum_dispensed_ddds,
                    SUM(regular_price) AS sum_regular_price,
                    SUM(copayment) AS sum_copayment
-            FROM bpsi_full_prescription_metrics_data_view
+            FROM bpsi_prescription_data_view
             WHERE drug_name <> 'Pregabalina' AND year >= 2020
             GROUP BY prescription_id, user_id, year, week, drug_class,
                      municipality, district, nuts3, nuts2, nuts1,

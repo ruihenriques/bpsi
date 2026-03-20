@@ -1,42 +1,27 @@
 # BPSI
 
-## David Belchior MSc Thesis at Instituto Superior Técnico 
-(supervised by Rui Henriques)
+## Team
+
+- Prof. Rui Henriques: Supervisor
+- David Belchior -- 2023-24 MSc Thesis
+- Inês Trigueiro -- 2025-26 MSc Thesis
+- Mariana Carvalho -- 2025-26 MSc Thesis
 
 ## About this project
 
-This project aims to make an extensive profiling of the prescription (including contentious occasions) and usage of psychiatric drugs in Portugal since 2016.
+This project makes an extensive profiling of the prescription, usage and polypharmacy related to psychiatric drugs in Portugal since 2016.
 
-### Current stage
+## Basic setup
 
-As of **17th September 2023**:
-
-- Only the general profiling metrics are available, ranging between 2016 and 2019.
-    - The data between 2020 and 2022 will be ready to examine very soon!
-- The contentious prescription exploration is currently ongoing.
-
-## Requirements
-
-- Python 3+
-- Python is Python 3 (alias for `python3` command)
-- Python-Venv (to create the virtual environment)
-- Pip 3+ (to install packages for Python)
-- PostgreSQL 14+ (DBMS)
-- The dependencies in the `requirements.txt` file (installable via the `quick_start.sh` script)
-
-## Environment setup instructions
-
-- Make sure the aforementioned packages are installed
-    - Example for Debian-based Linux distributions:
-
-        ```sudo apt install python3 python-is-python3 python3.10-venv pip postgresql```
-
-- Run the `quick_start.sh` script:
-
-    ```./quick_start.sh```
-    
-    - The script will create the virtual environment and the system's dependencies, along with the database with all data and migrations.
-    - To comply with data privacy regulations, only a bogus data sample **will be available (coming soon!)** for demonstration purposes.
+- Request the prescription and dispensation data from the Portuguese Ministry of Health to Prof. Rui Henriques
+- Install the following packages (example for Debian-based Linux distributions):
+    ```sudo apt install python3 pip postgresql```
+- The following packages may also be required:
+    ```sudo apt install python-is-python3 python3-venv```
+- Run the `basic_setup.sh` script (`./basic_setup.sh`), which:
+    - Creates the virtual environment and adds the project's Python dependencies
+    - Creates and populates the database's basic tables
+    - Runs the basic migrations
 
 ## Run the backend
 
@@ -45,8 +30,20 @@ cd bpsiapp
 python manage.py runserver
 ```
 
-## Generate visualisation graphs
+## Feature setup
 
+- Prescription metrics (`./prescription_metrics_setup.sh`)
+    - Runs the required migrations
+- Prescription-based polypharmacy metrics (`./prescription_polypharmacy_setup.sh`)
+    - Runs the required migrations
+- Time-sensitive polypharmacy metrics (./time_polypharmacy.sh)
+    - Runs the first required migration
+    - Runs the time-sensitive polypharmacy identification algorithm (`frontend/time_polypharmacy_algorithm.py`)
+    - Runs the metrics-related migrations
+
+## Generate visualisation graphs and statistics
+
+- **Important**: The backend must be running!
 - Prescription metrics
     ```
     cd graphs
@@ -55,11 +52,8 @@ python manage.py runserver
     - Available metrics
         - By year, age group, gender and drug name/class **only**
             - Number of patients
-        - By year, drug name, drug class, district, municipality (only when combined with district), NUTS III, NUTS II, NUTS I, age group and gender
+        - By year, drug name, drug class, district, municipality + district, NUTS III, NUTS II, NUTS I, age group and gender
             - Prescribed/Dispensed boxes
             - Prescribed/Dispensed DDDs
             - MSRP/Government copayment
             - Prescription count
-    - CLI coming soon!
-
-- More metrics coming soon!

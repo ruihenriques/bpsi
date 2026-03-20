@@ -132,7 +132,7 @@ def add_overlaps(occurences, drug_set, overlaps, week_disps, first_info, min_wee
     add_if_polypharmacy(occurences, overlaps, min_week_overlap, drug_class=drug_class)
     return new_overlaps
     
-def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
+def get_polypharmacy_info(quantile=0.75, min_week_overlap=8, num_procs=None):
     
     epe = get_estimated_periods_of_exposure(quantile)
     
@@ -145,7 +145,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
     
     count = 1
     
-    pool = Pool()
+    pool = Pool(num_procs) # Set num_procs for 
     
     while True:
         
@@ -173,7 +173,7 @@ def get_polypharmacy_info(quantile=0.75, min_week_overlap=8):
                 disp_id, year, week, drug, quantity, municipality, district, age_group, gender = eval(disp)
                 
                 if drug == "Pregabalina":
-                    continue
+                    continue # Ignore for our analysis
                     
                 week = year_and_week_to_week(year, week)
                 

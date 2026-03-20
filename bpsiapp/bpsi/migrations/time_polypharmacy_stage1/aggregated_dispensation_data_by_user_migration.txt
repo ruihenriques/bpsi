@@ -5,7 +5,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('bpsi', 'polypharmacy_users_migration'),
+        ('bpsi', 'prescription_data_migration'),
     ]
 
     operations = [

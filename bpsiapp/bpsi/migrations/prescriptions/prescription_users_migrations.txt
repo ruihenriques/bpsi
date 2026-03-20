@@ -19,7 +19,7 @@ class Migration(migrations.Migration):
                     ROW_NUMBER() OVER (
                         PARTITION BY year, user_id, drug_name, drug_subclass, drug_class
                         ORDER BY week ASC) AS row_num
-                FROM bpsi_full_prescription_metrics_data_view
+                FROM bpsi_prescription_data_view
                 WHERE age_group <> '0-17'
             ) SUBQUERY
             WHERE row_num = 1
@@ -35,7 +35,7 @@ class Migration(migrations.Migration):
                     ROW_NUMBER() OVER (
                         PARTITION BY year, user_id, drug_class
                         ORDER BY week ASC) AS row_num
-                FROM bpsi_full_prescription_metrics_data_view
+                FROM bpsi_prescription_data_view
                 WHERE age_group <> '0-17'
             ) SUBQUERY
             WHERE row_num = 1
